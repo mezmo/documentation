@@ -92,51 +92,72 @@ You can attach multiple pieces of context to a single prompt. The Mezmo Assistan
 
 ## Use Slash Commands
 
-Slash commands give you quick access to common prompts and actions.
+Slash commands start common investigations and run chat actions without typing a full prompt.
 
-1. Type `/` in the prompt input.
-2. Select a category from the menu, such as **Pipeline prompts** or **Log Analysis prompts**.
-3. Select a prompt to add it to your message.
+1. Type `/` in the prompt input to open the command menu.
+2. Keep typing to filter the menu by command name. For example, type `/rca`.
+3. Select a command.
 
-The default prompts change based on where you open the Mezmo Assistant:
+Type `/help` to list the commands available to you in the current chat.
 
-- **Pipeline pages**: Pipeline-related prompts
-- **Log Analysis or Live Tail pages**: Log Analysis prompts
+### Investigation Commands
 
-When you attach context with `@` mentions, the available prompts update to match.
+These commands add a ready-made prompt to the input. Review or change it, then send it.
 
-## View Tool Call Progress
+| Command | What it does |
+| --- | --- |
+| `/rca` | Finds the root cause of the current problem from recent error logs. With trace analysis, it starts from traces to find the failing service, then explains the failure with that service's error logs. |
+| `/health` | Gives a health check of log volume by severity and the apps with the most errors. It also covers service failure rates and pipeline health when you have access to that data. |
+| `/timeline` | Builds a correlated timeline of logs across apps to show which source had errors first and how the errors spread. |
+| `/slow` | Lists service calls whose latency degraded compared with a baseline, worst first. Requires trace analysis. |
+| `/failed-traces` | Lists recent failed traces grouped by service, then walks through the spans of the most recent one. Requires trace analysis. |
+| `/query` | Writes a Mezmo log search query from your description and explains each part. Type your description after the prompt. |
+| `/reduce-noise` | Finds the apps and repeated messages producing the most log volume, checks your exclusion rules, and suggests what to drop. It doesn't change anything. |
+| `/pipeline-health` | Checks the pipeline you're viewing, or all of your pipelines, for components with errors or dropped events. Requires permission to read pipelines. |
 
-When the Mezmo Assistant performs operations like analyzing logs or querying data, you'll see progress indicators showing:
+If you're viewing a service, pipeline, or investigation, `/rca` and `/health` focus on it.
 
-- Which tool is currently running
-- Progress updates as the operation proceeds
-- Results when the operation completes
+### Change Placeholders in a Prompt
 
-You can cancel long-running requests by clicking the stop button.
+Some prompts contain placeholders for values such as the time window, the period to compare with, or where to look. Each placeholder starts with a default value, for example "the last hour."
 
-## View Completed Tool Calls
+- Press `Tab` to move to the next placeholder, or `Shift+Tab` to move to the previous one.
+- Type a new value, or select one of the suggested values. Use the arrow keys and `Enter` to select a suggestion, or `Escape` to close the suggestions.
+- Leave a placeholder unchanged to send its default value.
 
-After the Mezmo Assistant responds, you can review the tools used during the conversation. A collapsible section below the response shows how many tools were called.
+### Chat Commands
 
-### Tool Summary
+| Command | What it does |
+| --- | --- |
+| `/go` | Opens a page in the AI and Insights areas you have access to. |
+| `/model` | Switches the model Aura uses in this chat. Appears when more than one model is available. |
+| `/history` | Opens your chat history. |
+| `/rename` | Renames the active chat tab. You can also double-click a tab's title to rename it. |
+| `/fork` | Copies the chat into a new tab so you can continue from there. |
+| `/retry` | Sends your last request again. Appears after a request fails. |
+| `/help` | Lists the slash commands and what they do. |
 
-Click **"X tools used"** to expand or collapse the list. Use **Expand all** and **Collapse all** to control all tool details at once.
+The command menu also includes these actions:
 
-### Tool Details
+- **Helpful Prompts**: Prompts for your current page and attached context, such as pipeline prompts on pipeline pages and Log Analysis prompts on Log Analysis or Live Tail pages
+- **New Tab**: Starts a new chat
+- **Copy agent's last response**: Copies the latest response to your clipboard
+- **Export markdown conversation to clipboard**: Copies the whole chat as Markdown
+- **Aura Documentation** and **MCP Documentation**: Open the related documentation
 
-Each tool displays:
+## Follow a Response
 
-- **Status**: Green checkmark for success, red X for error
-- **Tool name**: What the tool does
-- **Duration**: How long the tool took to run
+While the Mezmo Assistant works on a request, a status line below the chat shows what it's doing and how long the request has taken. Select **Stop** to cancel the request.
 
-Click any tool to expand its details:
+The response shows its text, reasoning, and tool calls in the order they happened.
 
-- **Tool**: The specific tool that was called
-- **Arguments**: Parameters passed to the tool
-- **Result**: Output returned (successful calls)
-- **Error**: Error message (failed calls)
+- **Reasoning**: Shows **Thinking…** while the assistant reasons and **Thought for** followed by the duration when it finishes. Select it to read the reasoning.
+- **Tool calls**: Each tool call shows its status, the tool and a summary of its arguments, and how long it took. The line below shows the tool's progress while it runs, and a summary of what it found when it finishes. A green checkmark marks a successful call and a red X marks a failed one.
+- **Tasks**: For a request the assistant splits into several tasks, each task shows with its own tool calls. Later rounds of tasks are labeled **Follow-up round** followed by the round number.
+
+Select a tool call to see the tool name, its full arguments, and its result or error.
+
+After the response finishes, several tool calls in a row fold into one line, such as **Ran 4 tools · 12.4s · 1 failed**. Select the line to show the individual calls. Several tasks fold the same way into a **Ran 3 tasks** line.
 
 ## What the Mezmo Assistant Can Do
 
@@ -208,8 +229,8 @@ The Mezmo Assistant provides responses in formatted markdown, including:
 - **Be specific**: Include relevant details like time ranges, field names, or error messages
 - **Use context**: Attach pipelines or other context with `@` mentions for more accurate responses
 - **Ask follow-up questions**: The Mezmo Assistant remembers your conversation context
-- **Try slash commands**: Use `/` to discover common prompts and actions
+- **Try slash commands**: Type `/` to discover common prompts and actions, or `/help` to list them
 
 ## Cancel Requests
 
-If a request is taking too long or you want to stop the current operation, click the **Stop** button while the Mezmo Assistant is processing. The partial response will remain visible, and a "Cancelled" message will indicate the request was stopped. You can then start a new prompt or refine your question.
+If a request is taking too long or you want to stop the current operation, select **Stop** in the status line while the Mezmo Assistant is processing. The partial response will remain visible, and a "Cancelled" message will indicate the request was stopped. You can then start a new prompt or refine your question.
