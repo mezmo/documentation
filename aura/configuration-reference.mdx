@@ -611,11 +611,11 @@ filesystem = true
 
 ## `[hitl]`
 
-Human-in-the-loop (HITL) approval gates let an agent ask for permission before running selected MCP tools. `[hitl]` is the enable bit — there is no separate `enabled` field; presence of the table turns it on, and `route` is required when it's present. See [HITL](/aura/hitl) for the full route contracts, SSE lifecycle events, and current scope (single-agent vs. orchestration worker gating).
+Human-in-the-loop (HITL) approval gates let an agent ask for permission before running selected tools. `[hitl]` is the enable bit — there is no separate `enabled` field; presence of the table turns it on, and `route` is required when it's present. See [HITL](/aura/hitl) for the full route contracts, SSE lifecycle events, and current scope (single-agent vs. orchestration worker gating).
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `require_approval` | list of strings | `[]` | [Tool-name patterns](#tool-name-patterns) that gate a matching MCP tool call behind approval. Accepts `<namespace>:<name>` to gate tools from one MCP server. |
+| `require_approval` | list of strings | `[]` | [Tool-name patterns](#tool-name-patterns) that gate a matching MCP or native tool call, such as `slack_post_message`, behind approval. Accepts `<namespace>:<name>` to gate tools from one MCP server. |
 | `route` | table | *required* | The decision route: see `[hitl.route]` below. |
 
 ### `[hitl.route]`
@@ -705,7 +705,7 @@ memory_dir = "/tmp/aura-orchestration"   # legacy flat field; prefer top-level m
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `per_call_timeout_secs` | integer | `0` (disabled) | Per-call timeout for coordinator and worker LLM calls. Set to a positive value to enable. |
+| `per_call_timeout_secs` | integer | `0` (disabled) | Per-call timeout for coordinator and worker LLM calls. A worker that times out before calling `submit_result` fails its task as a timeout without a retry, and the failure keeps the worker's partial output and tool results. Set to a positive value to enable. |
 | `stream_inactivity_timeout_secs` | integer | `0` (disabled) | Max seconds of silence between stream items on coordinator and worker orchestration streams before Aura fails the affected task with a no-stream-progress error. Suspends during tool execution and re-arms on each stream item. Must be below `per_call_timeout_secs` (when set) to take effect. Set to a positive value to enable. |
 
 See [request lifecycle](/aura/request-lifecycle) for the operational guidance and caveats on this timeout.

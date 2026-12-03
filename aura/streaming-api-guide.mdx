@@ -238,8 +238,10 @@ data:
 
 Note:
 - Successful tool results include the `result` field (truncated per `TOOL_RESULT_MAX_LENGTH`, default 1000 chars)
-- Tool errors are automatically detected from Rig's error format prefixes (`ToolCallError:`, `JsonError:`, `Tool returned an error:`)
-- When detected, `success` is set to `false` and the `error` field contains the full error message
+- `success` is `false` when the call returned an error, the MCP server marked its result as an error, or a person denied the call through a [HITL approval gate](./hitl). Output that only looks like an error, such as text that starts with `Tool execution failed:`, still reports `success: true`.
+- The `error` field holds the text the call produced, such as `Tool returned an error: 401 Unauthorized`. It is truncated per `TOOL_RESULT_MAX_LENGTH`, like `result`.
+
+<Warning>**Changed in v0.3.0**: earlier servers prefixed `error` with a type label, such as `ToolError: 401 Unauthorized`, and never truncated it. If your client parses that label, read the text as it is instead. `aura.orchestrator.tool_call_completed` also changed: an internal tool's string output now arrives as plain text, not as a JSON-quoted string.</Warning>
 
 **Reasoning** (requires both flags):
 ```bash

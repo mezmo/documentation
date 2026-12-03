@@ -68,7 +68,8 @@
               "aura/ollama-guide",
               "aura/telemetry",
               "aura/request-lifecycle",
-              "aura/tracing-spans"
+              "aura/tracing-spans",
+            "aura/metrics"
             ]
           },
           {

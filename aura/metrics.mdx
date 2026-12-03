@@ -1,0 +1,169 @@
+---
+title: "Metrics"
+description: "Scrape AURA web server metrics with Prometheus or push them over OTLP. Covers metric names, labels, Helm scrape settings, and Grafana dashboards."
+---
+
+The AURA web server records operational metrics for agent runs, LLM calls, tools, and MCP servers. It also covers the scratchpad, orchestration, and human-in-the-loop (HITL) approvals. Use them to watch error rates, latency, and token spend across agents, and to alert when an MCP server disconnects or approvals pile up.
+
+Metrics follow the OpenTelemetry [GenAI](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-metrics.md) and [MCP](https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/mcp.md) semantic conventions where one exists, and use `aura.*` names otherwise. For per-request detail, use [tracing](./tracing-spans) instead.
+
+Only `aura webserver` records metrics. The standalone CLI, which runs agents in process, records none.
+
+## Scrape the Metrics Endpoint
+
+The web server serves metrics in Prometheus text format at `GET /metrics` on its API port. The endpoint is on by default and needs no configuration. It has no authentication, and it keeps answering while the server drains after a shutdown signal.
+
+Check it locally after you send one chat completion:
+
+```bash
+curl -s localhost:8080/metrics
+```
+
+The Docker image listens on port `3030`, so its endpoint is `:3030/metrics`.
+
+### Serve Metrics on a Separate Port
+
+When the API port is public, move metrics to their own listener with `--metrics-listen` or `AURA_METRICS_LISTEN`. The value is an IP address and port, such as `0.0.0.0:9464`. Hostnames are not accepted.
+
+When this is set:
+
+- The API port returns `404` for `/metrics`.
+- The metrics listener serves `/metrics` and a `/health` endpoint that returns `503` while the server drains.
+- If the port is already in use, the server fails to start.
+
+## Push Metrics over OTLP
+
+When `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` or `OTEL_EXPORTER_OTLP_ENDPOINT` is set, the server also pushes the same metrics to that OTLP endpoint. The metrics-specific variable takes precedence. The push runs alongside the scrape endpoint, which keeps working even if the OTLP exporter fails to start.
+
+- **Protocol**: `OTEL_EXPORTER_OTLP_METRICS_PROTOCOL`, then `OTEL_EXPORTER_OTLP_PROTOCOL`. The default is gRPC. An `https://` endpoint uses TLS.
+- **Interval**: the OpenTelemetry SDK default of 60 seconds. Change it with `OTEL_METRIC_EXPORT_INTERVAL`, in milliseconds.
+- **Resource**: `service.name` defaults to `aura` and `service.instance.id` is a random ID for each process. Override them with `OTEL_SERVICE_NAME` and `OTEL_RESOURCE_ATTRIBUTES`. On a Prometheus scrape, these attributes appear on the `target_info` series.
+
+<Warning>
+**Traces-only collectors**: if you already set `OTEL_EXPORTER_OTLP_ENDPOINT` to export traces to a backend that accepts only traces, such as Phoenix, the server also tries to push metrics there and logs an export failure every interval. Turn off the push with `--metrics-otlp false` or `AURA_METRICS_OTLP=false`. Traces and the `/metrics` endpoint are unaffected.
+</Warning>
+
+## Metric Names
+
+Each metric has a dotted OpenTelemetry name. The Prometheus name replaces dots with underscores, adds `_seconds` to metrics measured in seconds, and adds `_total` to counters. Histograms expose `_bucket`, `_sum`, and `_count` series. For example, `gen_ai.client.inference.usage.input_tokens` scrapes as `gen_ai_client_inference_usage_input_tokens_total`.
+
+### Runs and HTTP
+
+| Metric | Type | Measures |
+|---|---|---|
+| `http.server.request.duration` | Histogram (s) | HTTP request duration. For a streaming response, timing ends when headers are sent. Requests to unknown paths are not recorded. |
+| `gen_ai.invoke_agent.duration` | Histogram (s) | One agent run, from request to final event |
+| `gen_ai.invoke_agent.inference_calls` | Histogram | LLM calls in one run |
+| `gen_ai.invoke_agent.tool_calls` | Histogram | Tool calls in one run. Recorded for single-agent runs only. |
+| `aura.runs.active` | Gauge | Runs in progress, by ingress |
+
+### LLM Calls and Tokens
+
+| Metric | Type | Measures |
+|---|---|---|
+| `gen_ai.client.inference.duration` | Histogram (s) | One LLM call, not counting tool execution |
+| `gen_ai.client.inference.usage.input_tokens` | Counter | Input tokens billed by the provider, including cached tokens |
+| `gen_ai.client.inference.usage.output_tokens` | Counter | Output tokens |
+| `gen_ai.client.inference.usage.cache_read.input_tokens` | Counter | Input tokens served from the prompt cache |
+| `gen_ai.client.inference.usage.cache_write.input_tokens` | Counter | Input tokens written to the prompt cache |
+| `gen_ai.client.inference.operation.input_tokens` | Histogram | Input tokens per LLM call |
+| `gen_ai.client.inference.operation.output_tokens` | Histogram | Output tokens per LLM call |
+
+### Tools, MCP, and the Scratchpad
+
+| Metric | Type | Measures |
+|---|---|---|
+| `mcp.client.operation.duration` | Histogram (s) | One MCP `tools/call` request |
+| `gen_ai.execute_tool.duration` | Histogram (s) | Tool execution as the agent sees it, including middleware. Scratchpad reads are excluded. |
+| `aura.mcp.server.connected` | Gauge | `1` when the latest connection attempt to an MCP server succeeded, `0` when it failed. Servers that use `headers_from_request` are not reported. |
+| `aura.mcp.server.tools` | Gauge | Tools discovered on an MCP server |
+| `aura.scratchpad.intercepted_tokens` | Histogram | Tokens of a tool output that the [scratchpad](./scratchpad) kept out of context |
+| `aura.scratchpad.extracted_tokens` | Histogram | Tokens one scratchpad read returned to context |
+
+### Orchestration and HITL
+
+| Metric | Type | Measures |
+|---|---|---|
+| `aura.orchestration.routing` | Counter | Coordinator routing decisions |
+| `aura.orchestration.planning_cycles` | Histogram | Planning cycles in an orchestrated run that reached a final result |
+| `aura.orchestration.task.duration` | Histogram (s) | One worker task |
+| `aura.hitl.pending` | Gauge | Tool calls waiting for a human decision |
+| `aura.hitl.decision.duration` | Histogram (s) | Time from an approval request to its decision |
+
+When a config loads, the token counters and, for orchestration configs, the routing counters start at `0`, so the first increase shows in `rate()`. Histograms appear with their first sample.
+
+## Labels
+
+Label values come only from your configuration and a fixed set of outcomes, so the number of series stays bounded. Session, request, run, and user IDs never become labels.
+
+| Label (Prometheus) | Values |
+|---|---|
+| `aura_agent` | The loaded config's `[agent].alias`, or `[agent].name` when no alias is set |
+| `gen_ai_agent_name` | The agent that did the work: the same value as `aura_agent` for the main agent, or the worker name |
+| `aura_ingress` | `http`, `a2a`, or `slack` |
+| `aura_mode` | `single` or `orchestration` |
+| `gen_ai_provider_name`, `gen_ai_request_model` | The configured provider and model. Bedrock reports as `aws.bedrock` and Gemini as `gcp.gemini`. |
+| `aura_mcp_server` | The MCP server key from `[mcp.servers]` |
+| `gen_ai_tool_name` | The tool name |
+| `aura_worker` | The worker that ran an orchestration task |
+| `aura_outcome` | Worker task outcome: `completed`, `soft_failure` (the worker didn't submit a result), `agent_timeout`, `failed`, or `blocked` (waiting on approval) |
+| `aura_decision` | On routing: `direct_answer`, `clarification`, `orchestrated`, `coordinator_timeout`, `coordinator_turn_budget_exhausted`, or `coordinator_error`. On HITL: `approved`, `denied`, `timeout`, `cancelled`, or `error`. |
+| `error_type` | Present only on failures, for example `timeout`, `client_disconnect`, `stream_error`, `tool_error`, or `transport_error` |
+| `http_route`, `http_request_method`, `http_response_status_code` | The matched route template, the method (`_OTHER` for an unknown method), and the status code |
+
+## Configure Scraping in Kubernetes
+
+The [Helm chart](https://github.com/mezmo/aura/tree/main/deployment/helm/aura) adds Prometheus scrape annotations to the pod by default. Set these values to change how metrics are exposed:
+
+| Value | Default | Effect |
+|---|---|---|
+| `metrics.port` | `""` | Empty keeps `/metrics` on the API port. When set, the chart sets `AURA_METRICS_LISTEN`, adds a `metrics` container port, and creates a separate ClusterIP Service with a `-metrics` suffix. It must differ from `server.httpPort`, and `server.host` must be an IP address. |
+| `metrics.otlpPush` | `true` | Sets `AURA_METRICS_OTLP` |
+| `metrics.podAnnotations.enabled` | `true` | Adds `prometheus.io/scrape`, `prometheus.io/path`, and `prometheus.io/port` annotations. A key you already set in `podAnnotations` keeps your value. |
+| `metrics.serviceMonitor.enabled` | `false` | Creates a ServiceMonitor. Requires the Prometheus Operator CRDs. |
+| `metrics.serviceMonitor.interval` | `30s` | Scrape interval |
+| `metrics.serviceMonitor.scrapeTimeout` | `10s` | Scrape timeout |
+| `metrics.serviceMonitor.labels` | `{}` | Extra labels, such as the `release` label your Prometheus Operator selects on |
+| `metrics.serviceMonitor.namespace` | `""` | Namespace for the ServiceMonitor. Defaults to the release namespace. |
+| `metrics.serviceMonitor.relabelings` | `[]` | Endpoint `relabelings` |
+| `metrics.serviceMonitor.metricRelabelings` | `[]` | Endpoint `metricRelabelings` |
+
+For example, to scrape AURA with the Prometheus Operator:
+
+```bash
+helm upgrade --install aura ./deployment/helm/aura \
+  --set metrics.serviceMonitor.enabled=true \
+  --set metrics.serviceMonitor.labels.release=prometheus
+```
+
+## Grafana Dashboards
+
+The repository ships two starter dashboards in [`deployment/grafana/`](https://github.com/mezmo/aura/tree/main/deployment/grafana). Import them into a Grafana instance with a Prometheus data source. Both filter by instance, config, and agent.
+
+- **`aura-overview.json`**: runs and HTTP traffic, LLM calls and tokens, the scratchpad, tools and MCP servers, and orchestration and HITL activity.
+- **`aura-agents.json`**: one section for each agent, including workers, with its LLM, token, tool, and worker task panels.
+
+### Try the Dashboards Locally
+
+The `compose/metrics/metrics.yml` overlay runs Prometheus on `localhost:9090` and Grafana on `localhost:3000`, with both dashboards loaded and the overview as the home dashboard. Run these commands from the repository root.
+
+To scrape a server running on your machine, bind it to `0.0.0.0` so the Prometheus container can reach it:
+
+```bash
+HOST=0.0.0.0 AURA_METRICS_OTLP=false cargo run --bin aura -- webserver
+docker compose -f compose/metrics/metrics.yml up -d
+```
+
+To scrape the Docker Compose stack instead, set `AURA_SCRAPE_TARGET`:
+
+```bash
+AURA_SCRAPE_TARGET=aura-web-server:8080 docker compose \
+  -f compose/base.yml -f compose/dev.yml -f compose/metrics/metrics.yml up -d
+```
+
+Open `http://localhost:3000` to view the dashboards.
+
+## See Also
+
+- [Tracing & Span Layout](./tracing-spans): OpenTelemetry traces for individual requests
+- [Web Server Reference](./web-server-reference): server endpoints and environment variables

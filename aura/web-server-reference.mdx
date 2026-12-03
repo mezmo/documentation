@@ -21,6 +21,7 @@ Requests arrive as OpenAI chat completions, so any system that already speaks th
 - **Multi-Turn Conversations**: Maintains conversation context across requests
 - **Full Tool Integration**: Supports all MCP transports (HTTP, SSE, STDIO) and client-side tool passthrough
 - **Health Monitoring**: `/health` endpoint for container health checks
+- **Metrics**: `/metrics` endpoint in Prometheus format, with optional OTLP push. See [Metrics](./metrics)
 - **Production Ready**: Stateless processing with pre-built agent, Docker-ready
 
 ## Quick Start
@@ -52,6 +53,12 @@ Response:
 ```json
 {"status": "healthy"}
 ```
+
+### Metrics
+```bash
+GET /metrics
+```
+Returns the server's operational metrics in Prometheus text format. It's served on the API port unless `AURA_METRICS_LISTEN` moves it to a separate address. See [Metrics](./metrics) for the metric names, labels, and scrape setup.
 
 ### List Models (Agents)
 ```bash
@@ -192,6 +199,8 @@ Example configurations are in the [`examples/`](https://github.com/mezmo/aura/tr
 | `STREAM_INACTIVITY_TIMEOUT_SECS` | `0` | Max silence between stream items after the first chunk before the server fails the streaming request (0 = disabled). Applies to single-agent streaming; tool execution is exempt. For orchestrated deployments, use the TOML `stream_inactivity_timeout_secs` instead. See [request lifecycle](/aura/request-lifecycle#timeout-configuration) for tuning guidance, and the [configuration reference](/aura/configuration-reference) for the TOML field. |
 | `SHUTDOWN_TIMEOUT_SECS` | `30` | Grace period for in-flight streams after SIGTERM/SIGINT |
 | `STREAMING_BUFFER_SIZE` | `400` | SSE chunk buffer size; higher values reduce latency but increase memory use |
+| `AURA_METRICS_LISTEN` | *(none)* | Serve `/metrics` on this IP address and port, such as `0.0.0.0:9464`, instead of the API port. See [Metrics](./metrics#serve-metrics-on-a-separate-port) |
+| `AURA_METRICS_OTLP` | `true` | Push metrics over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` or `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` is set. Set to `false` when that endpoint accepts traces only. `/metrics` is served either way |
 | `AURA_DEBUG_PROVIDER_ERRORS` | `false` | **Dev only.** Surface raw upstream provider errors to clients (capped). Keep off when public-facing. Error bodies can echo request content. Raw error is always in logs/OTel. |
 
 ## See Also

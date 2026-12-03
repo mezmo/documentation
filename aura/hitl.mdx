@@ -4,7 +4,7 @@ description: "Configure webhook and conversational approval gates for orchestrat
 ---
 
 Human-in-the-loop (HITL) approval gates let an agent ask for permission before
-running selected MCP tools. They compose in both single-agent and orchestration
+running selected tools. They compose in both single-agent and orchestration
 mode. Use them for operations that need a human decision before execution, such
 as production changes or destructive actions.
 
@@ -18,7 +18,9 @@ Current behavior:
   The AURA CLI in HTTP mode is the first attended client.
 - Matching tool calls are blocked until the configured route approves them.
 - Human denials are returned to the model as normal tool feedback, so the agent
-  can explain the denial without treating it as a transport failure.
+  can explain the denial without treating it as a transport failure. Tool
+  completion events report a denied call as `success: false`, with the denial
+  text as the error.
 - Timeouts, cancellation, and webhook channel failures still fail closed as tool
   errors.
 - Conversational HITL requires `stream=true`; non-streaming requests are
@@ -41,9 +43,12 @@ url = "https://approvals.example.com/aura"
 timeout_secs = 300
 ```
 
-`require_approval` is a list of patterns matched against MCP tool names.
-When an agent calls a matching tool, Aura requests approval through the
-configured route before the MCP tool runs.
+`require_approval` is a list of patterns matched against the agent's MCP tool
+names and its native tools, such as the [Slack tools](./slack-integration)
+`slack_post_message` and `slack_search`. When an agent calls a matching tool,
+Aura requests approval through the configured route before the tool runs.
+Native tools have no MCP server namespace, so only a bare pattern such as
+`slack_*` matches them. Filesystem tools from `[tools]` are not gated.
 
 The patterns use the same syntax as `mcp_filter`. See
 [Tool-Name Patterns](/aura/configuration-reference#tool-name-patterns). To gate
@@ -61,7 +66,7 @@ events; that is the only effect of ordering.
 The `request_approval` tool is never matched by these globs. It is excluded from
 the gate so the agent can ask for approval without triggering the gate itself.
 
-The `request_approval` tool's description lists the agent's MCP tools that a
+The `request_approval` tool's description lists the agent's tools that a
 `require_approval` pattern matches. The agent calls those tools directly, because
 each call already prompts for approval, instead of asking for approval first.
 
@@ -104,8 +109,9 @@ preamble = "Use Kubernetes tools carefully. Do not retry denied actions."
 mcp_filter = ["k8s_*", "restart_*"]
 ```
 
-The gate is added before the worker's MCP tools execute. A denied call returns a
-successful blocked tool result to the worker:
+The gate is added before the worker's tools execute. A denied call returns a
+blocked tool result to the worker, and tool completion events report it as
+`success: false`:
 
 ```text
 Tool call blocked by human approval denial: maintenance window not open. Do not execute this action.
@@ -282,8 +288,8 @@ Use `mock_tool` so the glob matches a tool the worker actually calls. Put the we
 different port than the mock MCP server (9999) to avoid a collision.
 
 Ask an orchestration worker to use the gated tool. An approval should let the
-tool run. A denial with a custom reason should produce a successful blocked tool
-result containing that reason.
+tool run. A denial with a custom reason should produce a blocked tool result containing
+that reason.
 
 ## Conversational manual smoke test
 

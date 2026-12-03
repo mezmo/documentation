@@ -169,7 +169,7 @@ Agents that do not opt in build exactly as on a server without Slack.
 ## Connection lifecycle
 
 - Slack asks for a fresh Socket Mode connection roughly every five hours; the server reconnects at once.
-- Any other end of the connection, including a peer that drops the link, reconnects after a delay that doubles from one second up to one minute.
+- Any other end of the connection, including a peer that drops the link, reconnects after a delay that doubles from one second up to one minute. The delay resets to one second after a connection that stayed up for at least a minute.
 - A connection with no frame for two minutes, Slack's keepalive pings included, is dropped and redialled. A network path that dies without a close (a route change, an expired NAT entry) would otherwise leave the connection established and silent forever.
 - Slack-driven runs count as active requests: on `SIGTERM` the server stops accepting new messages and gives in-flight runs the [`SHUTDOWN_TIMEOUT_SECS`](/aura/web-server-reference#deployment) grace period.
 
