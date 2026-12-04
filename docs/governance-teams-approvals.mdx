@@ -1,0 +1,195 @@
+---
+title: "Approve Agent Governance Requests in Microsoft Teams"
+description: "Install the Mezmo app in Microsoft Teams, connect a team to Mezmo, and approve or deny agent tool calls from approval cards in Teams channels."
+---
+
+Agent Governance can post an approval card to Microsoft Teams channels each time a policy holds an agent's tool call for approval. Approvers can approve or deny the request from the card without opening Mezmo. Because a pending request expires after 15 minutes, approval cards help approvers decide in time. This page explains how to set up Microsoft Teams approvals and how approvers use them. For deciding in the Mezmo web app, see [Agent Governance Workflows](./governance-workflows).
+
+<Note>
+Microsoft Teams approvals are available only for Mezmo accounts hosted in the US. They aren't available yet for accounts hosted in the EU.
+</Note>
+
+## How Microsoft Teams Approvals Work
+
+Microsoft Teams approvals use the Mezmo app for Microsoft Teams. Mezmo hosts the app and handles the **Approve** and **Deny** buttons. You don't register a bot or an app in Azure.
+
+Setup has four parts:
+
+1. A Microsoft Teams admin [installs the Mezmo app](#install-the-mezmo-app-in-microsoft-teams) in your organization, and a team owner adds it to a team.
+2. A Mezmo admin [connects the team](#connect-a-team) to your Mezmo account.
+3. A policy author [adds the team's channels to a policy](#add-channels-to-a-policy).
+4. Each approver [links their Microsoft Teams user](#link-your-microsoft-teams-user) to their Mezmo user the first time they select **Approve** or **Deny**.
+
+When an approver selects a button, Mezmo records the decision as the Mezmo user their Microsoft Teams user is linked to. Mezmo checks that user's permissions, so an approval from Microsoft Teams follows the same rules as an approval in the web app.
+
+## Install the Mezmo App in Microsoft Teams
+
+The Mezmo app is installed as a custom app for your organization. A Microsoft Teams admin uploads it once, and then team owners can add it to their teams.
+
+Before you begin, you need:
+
+- The Mezmo app package. [Download the Mezmo app package](/assets/mezmo-microsoft-teams-app.zip), a `.zip` file. Don't unzip it: Microsoft Teams uploads the `.zip` file as it is.
+- To upload the package, the Teams Administrator or Global Administrator role in Microsoft Entra ID. Your organization's app permission policies must allow custom apps. See [Manage custom app policies and settings](https://learn.microsoft.com/en-us/microsoftteams/teams-custom-app-policies-and-settings).
+- To add the app to a team, permission to add apps to that team. Team owners have it by default.
+
+### Upload the App Package
+
+1. In the [Microsoft Teams admin center](https://admin.teams.microsoft.com), go to **Teams apps** > **Manage apps**.
+2. Select **Upload new app**, then select **Upload**, and choose the Mezmo app package. On some versions of the admin center, select **Actions** > **Upload new app** instead.
+3. Check that the app, **mezmo_bot**, is listed with the status **Allowed**.
+
+For more about uploading custom apps, see [Manage custom app policies and settings](https://learn.microsoft.com/en-us/microsoftteams/teams-custom-app-policies-and-settings).
+
+### Add the App to a Team
+
+1. In Microsoft Teams, select **Apps**, then **Built for your org**.
+2. Select **mezmo_bot**, then add it to a team.
+3. Choose the team whose channels should receive approval cards, and finish adding the app.
+
+Add the app to each team you want to connect. To stop a team from receiving approval cards, [unbind the team](#unbind-a-team) in Mezmo. Removing the app from the team also stops the cards, but the team stays connected and shows as needing attention in Mezmo.
+
+## Connect a Team
+
+Connecting a team, also called binding it, lets your Mezmo account send approval cards to the team's channels. You connect a whole team, not single channels. Every channel of the team can then be added to a policy. Channels created later are added automatically, and renamed or deleted channels are kept up to date.
+
+Before you begin, you need `integration` Manage in your Mezmo account, and you must be a member of the team. The Mezmo app must be [added to the team](#add-the-app-to-a-team).
+
+1. In the Mezmo web app, go to **Settings** > **Organization** > **Integrations**.
+2. On the **Microsoft Teams** card, select **Connect a team**. If teams are already connected, select **Manage**, then **Connect a team**.
+3. Mezmo shows **Post this line in a channel of the team**, with a line like `@mezmo_bot connect <code>`. Select **Copy** to copy it. The code can be used once, until the time shown on the page, which is 10 minutes after it was created. Keep the page open: leaving it discards the code.
+4. In Microsoft Teams, start a new post in any channel of the team. Type `@mezmo_bot`, and choose **mezmo_bot** from the suggestions, so that it becomes a mention.
+5. After the mention, enter `connect` and the code, then send the post.
+
+The bot doesn't reply in Microsoft Teams. Within a few seconds, the Mezmo page shows **Team &lt;name&gt; is bound to this account.**, and the team appears in the list with the date it was bound and the policies that use it.
+
+<Note>
+The bot only receives posts that mention it. If you paste the whole line, `@mezmo_bot` is pasted as plain text, not a mention, and the team isn't connected. Type the mention and choose the bot from the suggestions, then add `connect` and the code.
+</Note>
+
+If the code isn't used in time, the page shows **Code expired**. Select **Get a new code**, and post the new line.
+
+A team can be connected to more than one Mezmo account. Connect it once from each account.
+
+### Unbind a Team
+
+Unbinding a team stops your Mezmo account from sending approval cards to its channels, and stops the buttons on cards already posted there from working. It doesn't affect other Mezmo accounts the team is connected to.
+
+Before you begin, you need `integration` Manage and `policy` Read. A team can't be unbound while a policy, or a policy's open draft, sends approval cards to one of its channels. Its row shows **In use by a governance policy**. Remove the channel from those policies first.
+
+1. Go to **Settings** > **Organization** > **Integrations**, and select **Manage** on the **Microsoft Teams** card.
+2. Select **Unbind team** on the team's row.
+3. Confirm by selecting **Unbind team**.
+
+To connect the team again later, connect it with a new code.
+
+## Add Channels to a Policy
+
+Add channels to each policy whose held calls should post an approval card. You add channels on the policy's **Approvers** step, when you [create a policy](./governance-policies#create-a-policy) or [change it through a draft](./governance-policies#change-a-policy).
+
+Before you begin, you need `policy` Write, `role` Read, and `integration` Manage.
+
+1. Open the policy wizard, and go to the **Approvers** step.
+2. Recommended. Choose an **Approving role**, so that only members of that role can approve or deny. See [Approvers](./governance-policies#approvers).
+3. Under **Approval notifications**, choose a channel from **Add a channel**. Microsoft Teams channels are listed under **Microsoft Teams** as `team name/channel name`.
+4. Repeat step 3 for each channel. A policy can notify up to 10 channels, counting Slack and Microsoft Teams channels together.
+5. Finish the wizard, and create the policy or accept the draft.
+
+If a channel you need isn't listed, select **Manage Microsoft Teams** to connect its team in a new tab. Then select **Refresh list**.
+
+Approval cards in Microsoft Teams don't mention anyone, and Microsoft Teams channels have no **Also notify** or **Add mention** options. A posted card only alerts people who get notifications for every post in the channel. Ask approvers to turn on notifications for the channel in Microsoft Teams.
+
+## Approve or Deny From Microsoft Teams
+
+Each card is headed **Approval needed** and shows:
+
+- **Agent**: the agent that made the request
+- **Policy**: the policy that held it
+- **Reason**: the policy's reason for holding it, when the policy has one
+- **Plan**: each tool call in the request, as its MCP server and tool name. A warning sign marks each call that needs approval. Select a call to show or hide its arguments.
+
+To decide a request from Microsoft Teams, select **Approve** or **Deny** on the card. There's no confirmation step, and a denial from Microsoft Teams records no reason. To see the whole request in Mezmo, select **Open in Mezmo**.
+
+To decide, you need `workflow` Write in the account and, if the policy names an approving role, membership in that role.
+
+After the decision, the card changes for everyone in the channel. Its heading becomes **Request approved** or **Request denied**, and a line shows where and when it was decided, such as "Approved in Microsoft Teams on 12/4/2026 at 3:05 PM", in each reader's own time zone. The card doesn't show who decided. To see that, select **Open in Mezmo**. The agent receives the decision.
+
+### Requests Too Large for a Card
+
+A card shows up to 10 tool calls and 10 arguments for each call, and shortens long names and values. When anything is left out, the card says so, for example "The full request is in Mezmo.", and has no **Approve** button, so nobody approves what they weren't shown. You can still select **Deny**. To approve, select **Open in Mezmo**, and decide in the web app.
+
+### Requests Already Decided or Expired
+
+A card doesn't change when its request is decided in Mezmo or in another channel, or when it expires. The next time someone selects **Approve** or **Deny**, the card updates for everyone to show the final state, such as **Request approved** or **Request closed**, and nothing else is decided.
+
+## Link Your Microsoft Teams User
+
+Your Microsoft Teams user and your Mezmo user are separate accounts, so Mezmo can't tell from a click in Microsoft Teams which Mezmo user made it. Linking tells Mezmo which Mezmo user acts when you select **Approve** or **Deny**. Mezmo then:
+
+- Checks that your Mezmo user is a member of the request's account, has `workflow` Write there, and belongs to the policy's approving role, if it has one.
+- Records the decision as your Mezmo user, with Microsoft Teams as where it was made.
+
+Without a link, nobody could be held to these rules, so a click from an unlinked Microsoft Teams user decides nothing.
+
+The first time you select **Approve** or **Deny** on a card, the card is replaced, only for you, by a message asking you to link your Microsoft Teams account. Nothing is approved or denied yet.
+
+1. Select **Link your Microsoft Teams account**. Mezmo opens in your browser. Sign in if you're asked.
+2. On the **Connected Apps** page of your user preferences, check that the Microsoft Teams user and team shown are yours, then select **Link Teams User**.
+3. Return to Microsoft Teams. If the request is still pending, select **Approve** or **Deny** again.
+
+The link prompt can be used once, for 10 minutes. It's used up even if linking fails. If it has expired, select **Approve** or **Deny** in Microsoft Teams again to get a new one.
+
+<Warning>
+A linked Microsoft Teams user can approve and deny requests as you in every Mezmo account you belong to. If you didn't select **Approve** or **Deny** in Microsoft Teams yourself, select **Cancel** instead of linking.
+</Warning>
+
+A link is for one team. You can link one Microsoft Teams user in each team, and each Microsoft Teams user can be linked to only one Mezmo user in that team. If you approve in several teams, you link once in each.
+
+### Unlink a Microsoft Teams User
+
+1. In the Mezmo web app, open your user preferences, and select **Connected Apps**.
+2. Under **Microsoft Teams**, select **Unlink** next to the Microsoft Teams user.
+3. Confirm.
+
+After you unlink, that Microsoft Teams user can't approve or deny requests as you, in any account. The next time they select a button, they're asked to link again.
+
+## Troubleshoot Microsoft Teams Approvals
+
+### The team doesn't appear after posting the connect line
+
+- Check that the post mentions **mezmo_bot** as a mention, not plain text. See [Connect a Team](#connect-a-team).
+- Check that the post contains only the mention, `connect`, and the code.
+- Post in a channel of the team, not in a chat. The bot doesn't connect teams from chats.
+- Check that the Mezmo app is added to the team.
+- If the page shows **Code expired**, select **Get a new code**.
+
+### A team shows that the Mezmo app is not installed
+
+The Mezmo app was removed from the team. The team stays connected, but Mezmo can't send approval cards to its channels, and the **Microsoft Teams** card under **Integrations** shows **Needs attention**. [Add the app to the team](#add-the-app-to-a-team) again, or [unbind the team](#unbind-a-team).
+
+### A channel shows as Disconnected channel
+
+The channel is no longer in a team connected to the account. The team was unbound, or the channel was deleted. The policy wizard won't continue until you remove it. In a draft of the policy, remove the disconnected channel, and add a connected channel instead.
+
+### Microsoft Teams says the button can no longer be used
+
+Microsoft Teams shows "This button can no longer be used. Open the request in Mezmo to approve or deny it." when the card was forwarded or selected from a different team or tenant than it was posted to, when the team is no longer connected to the Mezmo account, or when the account is inactive. Open the request in Mezmo to decide it.
+
+### Microsoft Teams says your Mezmo user can't approve or deny
+
+The Mezmo user your Microsoft Teams account is linked to is missing something it needs in the request's account. Check which message Microsoft Teams shows:
+
+- **may not approve or deny requests**: the user needs `workflow` Write. Ask an admin to add it to one of your roles.
+- **does not hold the approver role this policy requires**: ask an admin to add you to the policy's approving role.
+- **is not a member of the account this request belongs to**: ask an admin to invite you to that account.
+
+### Linking fails
+
+- **Teams User Already Linked**: the Microsoft Teams user is linked to another Mezmo user. That person must unlink it first.
+- **Team Already Linked**: you already linked a different Microsoft Teams user in this team. [Unlink it](#unlink-a-microsoft-teams-user), then select **Approve** or **Deny** in Microsoft Teams again to get a new link.
+- **Link Used or Expired**: select **Approve** or **Deny** in Microsoft Teams again to get a new link.
+
+## Related Topics
+
+- [Agent Governance Workflows](./governance-workflows)
+- [Agent Governance Policies](./governance-policies#approvers)
+- [Approve Agent Governance Requests in Slack](./governance-slack-approvals)

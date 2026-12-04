@@ -23,7 +23,7 @@ Agent Governance connects four parts:
 - **Agents.** An agent is an AURA instance, or a coding agent with a governance plugin, registered to your Mezmo account. Each agent signs in with its own service account, which tells Mezmo which agent is asking. See [Governed Agents](./governance-agents).
 - **Policies.** A policy is a versioned set of rules. Each rule matches tool calls by the tool's namespace, the tool's name, or the arguments the agent passed, and gives an outcome: **Allow**, **Require Approval**, or **Deny**. A call that no rule matches gets the policy's fallthrough outcome. See [Agent Governance Policies](./governance-policies).
 - **Workflows.** Every request an agent sends is recorded as a workflow, with its tool calls and the decision for each one. A workflow that needs a person stays **Pending** until someone approves or denies it, or until it expires. See [Agent Governance Workflows](./governance-workflows).
-- **Approvers.** A policy can name an approving role. Only members of that role can approve or deny the calls that the policy holds. Approvers can decide in the Mezmo web app or from a notice in Slack. See [Approve Agent Governance Requests in Slack](./governance-slack-approvals).
+- **Approvers.** A policy can name an approving role. Only members of that role can approve or deny the calls that the policy holds. Approvers can decide in the Mezmo web app or from a notice in Slack or Microsoft Teams. See [Approve Agent Governance Requests in Slack](./governance-slack-approvals) and [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals).
 
 When an agent wants to run a tool call:
 
@@ -43,7 +43,7 @@ If an agent has no policy assigned, Mezmo refuses every tool call it sends. Assi
 Set up Agent Governance in this order, so that each agent has a policy as soon as it starts sending tool calls.
 
 1. [Create a policy](./governance-policies#create-a-policy) with rules for the tools your agents use, and choose its fallthrough outcome.
-2. Recommended. On the policy's **Approvers** step, [assign an approving role](./governance-policies#approvers), and add Slack channels that should receive approval notices.
+2. Recommended. On the policy's **Approvers** step, [assign an approving role](./governance-policies#approvers), and add Slack or Microsoft Teams channels that should receive approval notices.
 3. Recommended. [Evaluate the policy](./governance-policy-testing#evaluate-a-policy) with sample tool calls to confirm that its rules decide as you expect.
 4. [Register an agent](./governance-agents#register-an-agent), choose its service account, and assign the policy.
 5. Connect the agent to Mezmo:
@@ -75,7 +75,7 @@ Each Agent Governance page needs a permission on your role. Account admins set p
 | Permission | Level | What it lets you do |
 | ---- | ---- | ---- |
 | `workflow` | Read | View the **Overview** dashboard, the **Workflows** list, and workflow details. |
-| `workflow` | Write | Approve or deny pending workflows, in the web app or from Slack. |
+| `workflow` | Write | Approve or deny pending workflows, in the web app or from Slack or Microsoft Teams. |
 | `policy` | Read | View and evaluate policies, view test suites and the **Test Cases** library, and view **Candidate Rules**. |
 | `policy` | Write | Create policies, change them through drafts, fork and revert revisions, and edit and run test suites and test cases. |
 | `policy` | Manage | Delete policies. |
@@ -86,7 +86,7 @@ Each Agent Governance page needs a permission on your role. Account admins set p
 Some features also need other permissions:
 
 - To see or assign a policy's approving role, you need `role` Read. To create an approving role from the policy wizard, you need `role` Write.
-- To add Slack notification channels to a policy, you need `role` Read and `integration` Manage.
+- To add Slack or Microsoft Teams notification channels to a policy, you need `role` Read and `integration` Manage.
 
 If a policy names an approving role, you also need to belong to that role to approve or deny its workflows.
 
@@ -100,3 +100,4 @@ If a policy names an approving role, you also need to belong to that role to app
 - [Agent Governance Candidate Rules](./governance-candidate-rules): Turn the tool calls your agents have made into policy rules and test cases.
 - [Agent Governance Workflows](./governance-workflows): Review requests and approve or deny them in Mezmo.
 - [Approve Agent Governance Requests in Slack](./governance-slack-approvals): Send approval notices to Slack, and approve or deny from Slack.
+- [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals): Send approval cards to Microsoft Teams, and approve or deny from Microsoft Teams.
