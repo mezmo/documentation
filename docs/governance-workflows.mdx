@@ -3,7 +3,7 @@ title: "Agent Governance Workflows"
 description: "Review the tool-call requests your AI agents send, and approve or deny the ones an Agent Governance policy holds for approval."
 ---
 
-An Agent Governance workflow is the record of one request from an agent: the tool calls the agent wanted to run, and how each one was decided. Use the **Workflows** page to see what your agents asked to do, and to approve or deny the requests that a policy holds for a person. This page explains how to find, review, and decide workflows. To decide from Slack instead, see [Approve Agent Governance Requests in Slack](./governance-slack-approvals).
+An Agent Governance workflow is the record of one request from an agent: the tool calls the agent wanted to run, and how each one was decided. Use the **Workflows** page to see what your agents asked to do, and to approve or deny the requests that a policy holds for a person. This page explains how to find, review, and decide workflows. To decide from Slack or Microsoft Teams instead, see [Approve Agent Governance Requests in Slack](./governance-slack-approvals) or [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals).
 
 To open your workflows, select **AI Governance** in the left navigation, then select **Workflows**. The page is headed **Workflow Decisions**. Viewing workflows needs `workflow` Read, and deciding them needs `workflow` Write. See [Permissions](./agent-governance#permissions).
 
@@ -67,7 +67,7 @@ The approving role comes from the policy as it was when the workflow was created
 
 If the policy names no approving role, anyone with `workflow` Write can decide. Mezmo checks the approving role when you select **Approve Workflow** or **Deny**. If you aren't a member, the decision isn't recorded and an error appears.
 
-If you can't decide a workflow, share its URL with someone who can. To notify approvers automatically, [add Slack channels to the policy](./governance-slack-approvals).
+If you can't decide a workflow, share its URL with someone who can. To notify approvers automatically, add [Slack](./governance-slack-approvals#add-channels-to-a-policy) or [Microsoft Teams](./governance-teams-approvals#add-channels-to-a-policy) channels to the policy.
 
 ## Expired Workflows
 
@@ -90,6 +90,7 @@ The outcomes from the workflow become the case's expectations. Check them before
 ## Related Topics
 
 - [Approve Agent Governance Requests in Slack](./governance-slack-approvals)
+- [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals)
 - [Agent Governance Policies](./governance-policies)
 - [Agent Governance Overview Dashboard](./governance-overview-dashboard)
 - [Human-in-the-Loop Approval Gates](../aura/hitl)

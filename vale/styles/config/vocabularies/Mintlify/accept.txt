@@ -107,6 +107,7 @@ loki
 loopback
 Mastra
 Mezmo
+mezmo_bot
 middleware
 msg
 multiline
@@ -182,6 +183,7 @@ Trae
 ui(s?)
 Uncheck
 Uncomment
+[Uu]nbind(s|ing)?
 unencrypted
 unexpressible
 ungated

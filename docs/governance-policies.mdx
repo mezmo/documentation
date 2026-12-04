@@ -30,7 +30,7 @@ Before you begin, you need `policy` Write.
 2. On the **Basics** step, enter a **Policy Name** and an optional **Description**, then select **Continue**. See [Policy Fields](#policy-fields).
 3. On the **Rules** step, select **Add Rule** for each rule you need, then select **Continue**. To start a rule from a tool your agents have already called, select **From candidate rules**. See [Write Rules](#write-rules) and [Add a Rule From the Policy Editor](./governance-candidate-rules#add-a-rule-from-the-policy-editor).
 4. On the **Fallthrough** step, choose what happens to calls that no rule matches, then select **Continue**. See [Choose the Fallthrough](#choose-the-fallthrough).
-5. On the **Approvers** step, choose an **Approving role** and any Slack channels to notify, then select **Continue**. This step is optional. See [Approvers](#approvers).
+5. On the **Approvers** step, choose an **Approving role** and any Slack or Microsoft Teams channels to notify, then select **Continue**. This step is optional. See [Approvers](#approvers).
 6. On the **Review** step, read any validation findings, then select **Create Policy**.
 
 The policy's detail page opens. Assign the policy to agents from the [AURA Agents](./governance-agents#register-an-agent) page.
@@ -111,9 +111,12 @@ On the **Approvers** step, choose a role from **Approving role**, or leave it as
 
 If the right role doesn't exist and you have `role` Write, select **Create a role**. Enter a **Role name** and, optionally, a role to **Inherit from**, then select **Create role**. The new role can approve or deny tool calls and view policies, and the wizard selects it. To create a role with more permissions, use **Create a role the long way**, which opens the full role form in a new tab. See [Role-Based Access Control](./rbac#create-or-edit-a-role).
 
-### Send Approval Notices to Slack
+### Send Approval Notices to Slack or Microsoft Teams
 
-On the **Approvers** step, you can add Slack channels that receive a notice each time the policy holds a call. Approvers can approve or deny from the notice. For the setup and how approvers use the notices, see [Approve Agent Governance Requests in Slack](./governance-slack-approvals).
+On the **Approvers** step, under **Approval notifications**, you can add Slack channels and Microsoft Teams channels that receive a notice each time the policy holds a call. A policy can notify up to 10 channels, counting both kinds together. Approvers can approve or deny from the notice. For the setup and how approvers use the notices, see:
+
+- [Approve Agent Governance Requests in Slack](./governance-slack-approvals)
+- [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals)
 
 ## View a Policy
 
@@ -123,7 +126,7 @@ The detail page shows:
 
 - The **Policy ID**, the current **Revision**, and the created date
 - **Approvers**: the approving role, or **None**, when you have `role` Read
-- **Slack notifications**: the channels the policy notifies, when you have `integration` Manage
+- **Approval notifications**: the Slack and Microsoft Teams channels the policy notifies, when you have `integration` Manage
 - **Agents**: the agents that use the policy, when you have `agent` Read
 - **Test Suite**: the policy's test suite and its last run. See [Test a Policy](./governance-policy-testing#test-a-policy).
 - **Compiled Rules**: each rule as a sentence, and the fallthrough
@@ -134,7 +137,7 @@ Select **Run Evaluation** to try sample tool calls against the policy. See [Eval
 
 ## Change a Policy
 
-To change a policy's rules, fallthrough, name, description, approving role, or Slack channels, create a draft, edit it, and accept it. Accepting a draft creates a new revision, and the change takes effect from the next tool call. Changing a policy needs `policy` Write.
+To change a policy's rules, fallthrough, name, description, approving role, or notification channels, create a draft, edit it, and accept it. Accepting a draft creates a new revision, and the change takes effect from the next tool call. Changing a policy needs `policy` Write.
 
 1. Open the policy's detail page.
 2. In the draft banner, select **Create Draft**. The policy wizard opens in draft mode.
@@ -171,7 +174,7 @@ The revision in force is labeled **Current**. Each older revision shows what res
 
 ## Restore a Previous Revision
 
-You can bring back an older revision's rules and fallthrough in two ways. Both keep the policy's current name, description, approving role, and Slack channels, and both need `policy` Write.
+You can bring back an older revision's rules and fallthrough in two ways. Both keep the policy's current name, description, approving role, and notification channels, and both need `policy` Write.
 
 - **Fork into Draft** opens a draft that starts from the older revision, so you can review and edit it before it takes effect. It isn't available while another draft is open.
 - **Revert to This** restores the older revision right away as a new revision, with no draft or review step.

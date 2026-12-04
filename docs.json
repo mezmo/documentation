@@ -107,7 +107,8 @@
               "docs/governance-policy-testing",
               "docs/governance-candidate-rules",
               "docs/governance-workflows",
-              "docs/governance-slack-approvals"
+              "docs/governance-slack-approvals",
+              "docs/governance-teams-approvals"
             ]
           }
         ]
