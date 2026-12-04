@@ -58,7 +58,7 @@ Each rule has these parts:
 3. **Outcome When This Rule Matches**: **Allow**, **Require Approval**, or **Deny**.
 4. For **Require Approval** and **Deny**, an optional **Code** and **Message Shown to the Caller**. Both are returned to the agent, so the team that built it can handle the result. See [Policy Fields](#policy-fields).
 
-As you type a namespace, tool name, or argument name, Mezmo suggests values from the tool catalog of the agents assigned to the policy. Select **Search all agents** to see suggestions from every agent in your account. A new policy, or one with no agents yet, always searches all agents. You can also enter values that aren't suggested. For how the catalog is filled, see [Share the Agent's Tool Catalog](./governance-agents#share-the-agents-tool-catalog).
+As you type a namespace, tool name, or argument name, Mezmo suggests values from the tool catalog of the policy's oldest active agent. Select **Search all agents** to see suggestions from every agent in your account. A new policy, or one with no agents yet, always searches all agents. You can also enter values that aren't suggested. For how the catalog is filled, see [Share the Agent's Tool Catalog](./governance-agents#share-the-agents-tool-catalog).
 
 ### Match by Namespace or Tool Name
 
@@ -66,8 +66,8 @@ A tool's namespace is the MCP server it comes from, such as `k8s_mcp`. A tool na
 
 For each, choose a **Comparison** and enter the value:
 
-- **is** or **is not** compares against one value.
-- **is one of** or **is not one of** compares against a list. Press Enter after each value. A list can hold up to 25 values.
+- **is (`eq`)** or **is not (`neq`)** compares against one value.
+- **is one of (`in`)** or **is not one of (`nin`)** compares against a list. Press Enter after each value. A list can hold up to 25 values.
 
 Each value can be up to 128 characters.
 
@@ -77,13 +77,13 @@ To match the values an agent passes to a tool, select **Tool-Call Arguments** an
 
 | Comparison | Matches when the argument |
 | ---- | ---- |
-| **is** | Equals the value. |
-| **is not** | Doesn't equal the value, or is missing from the call. |
-| **greater than**, **at least**, **less than**, **at most** | Compares as a number. The value must be a number. |
-| **is one of** | Equals one of the listed values. |
-| **is not one of** | Equals none of the listed values, or is missing from the call. |
+| **is (`eq`)** | Equals the value. |
+| **is not (`neq`)** | Doesn't equal the value, or is missing from the call. |
+| **greater than (`gt`)**, **at least (`gte`)**, **less than (`lt`)**, **at most (`lte`)** | Compares as a number. The value must be a number. |
+| **is one of (`in`)** | Equals one of the listed values. |
+| **is not one of (`nin`)** | Equals none of the listed values, or is missing from the call. |
 
-Argument names use letters, numbers, and underscores, start with a letter or an underscore, and are up to 64 characters. Values are up to 512 characters. Values of `true` and `false` are compared as booleans, and numeric values as numbers.
+An argument name is up to 256 characters of printable ASCII, without spaces or periods, such as `path` or `-i`. To match a key inside an object argument, join the names with periods, such as `options.force`. Values are up to 512 characters. Values of `true` and `false` are compared as booleans, and numeric values as numbers.
 
 ## Choose the Fallthrough
 
@@ -113,7 +113,7 @@ If the right role doesn't exist and you have `role` Write, select **Create a rol
 
 ### Send Approval Notices to Slack or Microsoft Teams
 
-On the **Approvers** step, under **Approval notifications**, you can add Slack channels and Microsoft Teams channels that receive a notice each time the policy holds a call. A policy can notify up to 10 channels, counting both kinds together. Approvers can approve or deny from the notice. For the setup and how approvers use the notices, see:
+On the **Approvers** step, under **Approval notifications**, you can add Slack channels and Microsoft Teams channels that receive a notice each time the policy holds a call. Adding channels needs `integration` Manage. Without it, the step shows only the approving role. A policy can notify up to 10 channels, counting both kinds together. Approvers can approve or deny from the notice. For the setup and how approvers use the notices, see:
 
 - [Approve Agent Governance Requests in Slack](./governance-slack-approvals)
 - [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals)
@@ -124,7 +124,7 @@ On the **Policies** page, select **View** on a policy's row to open its detail p
 
 The detail page shows:
 
-- The **Policy ID**, the current **Revision**, and the created date
+- **Created**: when the policy was created
 - **Approvers**: the approving role, or **None**, when you have `role` Read
 - **Approval notifications**: the Slack and Microsoft Teams channels the policy notifies, when you have `integration` Manage
 - **Agents**: the agents that use the policy, when you have `agent` Read
@@ -161,7 +161,7 @@ If the policy changes after you create a draft, for example because someone reve
 
 ## Revision History
 
-Every accepted draft, fork, and revert adds a revision to the policy's **Revision History**, at the bottom of its detail page. To jump to it, select **View history** next to the current revision. The history is append-only: restoring an older revision adds a new revision instead of removing later ones. Workflows keep a record of the rules that decided them.
+Every accepted draft, fork, and revert adds a revision to the policy's **Revision History**, at the bottom of its detail page. The history is append-only: restoring an older revision adds a new revision instead of removing later ones. Workflows keep a record of the rules that decided them.
 
 Each revision shows how it was made:
 

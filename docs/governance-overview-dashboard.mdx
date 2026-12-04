@@ -44,7 +44,7 @@ These cards show the current state of your agents and policies, whatever time ra
 | Card | What it shows | Needs |
 | ---- | ---- | ---- |
 | **Agent coverage** | The share of active agents that have a policy, with counts of governed, ungoverned, and deactivated agents. **Active with no policy** lists agents that need a policy, with an **Assign** link. Mezmo refuses every tool call from an agent with no policy. | `agent` Read |
-| **Orphaned policies** | Policies that no active agent uses. Select **Assign agents** to open the **AURA Agents** page. | `policy` Read |
+| **Orphaned policies** | Policies that no active agent uses. With `agent` Write, select **Assign agents** to open the **AURA Agents** page. | `policy` Read |
 | **Draft edit locks** | Open policy drafts and who holds each one. A hold that has expired is listed first. With `policy` Write, select **Release** on an expired hold to discard that draft so other editors can work on the policy. | `policy` Read |
 
 <Warning title="Releasing a lock discards the draft">

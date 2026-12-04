@@ -61,7 +61,7 @@ Each notice is headed **Approval needed** and shows:
 - **Agent**: the agent that made the request
 - **Policy**: the policy that held it
 - **Reason**: the policy's reason for holding it, when the policy has one
-- **Plan**: each tool call in the request, as its MCP server and tool name. A warning sign marks each call that needs approval. Expand a call to see its arguments.
+- **Plan**: each tool call in the request, as its MCP server and tool name. A warning sign marks each call that needs approval. Expand a call to see its arguments and, when the agent gave one, its **Intent**: the agent's reason for the call.
 
 To decide a request from Slack:
 
@@ -71,9 +71,9 @@ To decide a request from Slack:
 
 The notice changes to **Request approved** or **Request denied** for everyone in the channel, and shows who decided and when, and the reason, if you entered one. The agent receives the decision.
 
-A notice shows up to 10 tool calls and 20 arguments for each call, and shortens long values. When anything is left out, the notice says "The full request is in Mezmo." and has no **Approve** button, so nobody approves what they weren't shown. You can still select **Deny**. To approve, select **Open in Mezmo**, and decide in the web app. To decide, you need `workflow` Write in the account and, if the policy names an approving role, membership in that role.
+A notice shows up to 10 tool calls and 20 arguments for each call, and shortens long values. A shortened intent doesn't count as left out. When anything is left out, the notice says "The full request is in Mezmo." and has no **Approve** button, so nobody approves what they weren't shown. You can still select **Deny**. To approve, select **Open in Mezmo**, and decide in the web app. To decide, you need `workflow` Write in the account and, if the policy names an approving role, membership in that role.
 
-If a request was already decided in Mezmo or has expired, the notice doesn't change on its own. The next time someone selects **Approve** or **Deny**, the notice updates to show the final state, and nothing else is decided.
+If a request was already decided in Mezmo or in another channel, or has expired, the notice doesn't change on its own. The next time someone selects **Approve** or **Deny**, the notice updates to show the final state, and nothing else is decided. An expired request shows **Request closed**. A request whose agent stopped waiting before anyone decided shows **Request abandoned**.
 
 ## Link Your Slack User
 
@@ -83,7 +83,7 @@ The first time you select **Approve** or **Deny** in a notice, Slack shows you a
 2. On the **Connected Apps** page of your user preferences, check that the Slack user and workspace are yours, then select **Link Slack User**.
 3. Return to the notice in Slack, and select **Approve** or **Deny** again.
 
-The link prompt can be used only for a limited time. If it has expired, select **Approve** or **Deny** in Slack again to get a new one.
+The link prompt can be used once, for 10 minutes. It's used up even if linking fails. If it has expired, select **Approve** or **Deny** in Slack again to get a new one.
 
 <Warning>
 A linked Slack user can approve and deny requests as you in every Mezmo account you belong to. If you didn't select **Approve** or **Deny** in Slack yourself, select **Cancel** instead of linking.
@@ -107,11 +107,15 @@ Notices sent to some older Slack connections include only **Open in Mezmo**, bec
 
 ### A channel shows as Disconnected channel
 
-The channel is no longer connected to the account's Slack integration. It was deleted under **Settings** > **Organization** > **Integrations** > **Slack**. Mezmo skips it when sending notices, and the policy wizard won't continue until you remove it. In a draft of the policy, remove the disconnected channel, and add a connected channel instead.
+The channel is no longer connected to the account's Slack integration. Mezmo skips it when sending notices, and the policy wizard won't continue until you remove it. In a draft of the policy, remove the disconnected channel, and add a connected channel instead.
 
 ### Slack says the button can no longer be used
 
-Slack shows "This button can no longer be used. Open the request in Mezmo to approve or deny it." when the button has expired, when it was selected from a different Slack workspace than the notice was posted to, when that workspace is no longer connected to the Mezmo account, or when the account is inactive. Open the request in Mezmo to decide it.
+Slack shows "This button can no longer be used. Open the request in Mezmo to approve or deny it." when the button was selected from a different Slack workspace than the notice was posted to, when that workspace is no longer connected to the Mezmo account, or when the account is inactive. Open the request in Mezmo to decide it.
+
+### Slack says the request no longer exists
+
+Slack shows "This request no longer exists." when the request, or the Mezmo account it belongs to, was deleted. There's nothing left to decide.
 
 ### Slack says your Mezmo user can't approve or deny
 

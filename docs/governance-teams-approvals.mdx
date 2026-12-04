@@ -55,8 +55,8 @@ Connecting a team, also called binding it, lets your Mezmo account send approval
 Before you begin, you need `integration` Manage in your Mezmo account, and you must be a member of the team. The Mezmo app must be [added to the team](#add-the-app-to-a-team).
 
 1. In the Mezmo web app, go to **Settings** > **Organization** > **Integrations**.
-2. On the **Microsoft Teams** card, select **Connect a team**. If teams are already connected, select **Manage**, then **Connect a team**.
-3. Mezmo shows **Post this line in a channel of the team**, with a line like `@mezmo_bot connect <code>`. Select **Copy** to copy it. The code can be used once, until the time shown on the page, which is 10 minutes after it was created. Keep the page open: leaving it discards the code.
+2. On the **Microsoft Teams** card, select **Connect a team** or **Manage** to open the **Microsoft Teams** page.
+3. Select **Connect a team**. Mezmo shows **Post this line in a channel of the team**, with a line like `@mezmo_bot connect <code>`. Select **Copy** to copy it. The code can be used once, until the time shown on the page, which is 10 minutes after it was created. Keep the page open: leaving it discards the code.
 4. In Microsoft Teams, start a new post in any channel of the team. Type `@mezmo_bot`, and choose **mezmo_bot** from the suggestions, so that it becomes a mention.
 5. After the mention, enter `connect` and the code, then send the post.
 
@@ -77,7 +77,7 @@ Unbinding a team stops your Mezmo account from sending approval cards to its cha
 Before you begin, you need `integration` Manage and `policy` Read. A team can't be unbound while a policy, or a policy's open draft, sends approval cards to one of its channels. Its row shows **In use by a governance policy**. Remove the channel from those policies first.
 
 1. Go to **Settings** > **Organization** > **Integrations**, and select **Manage** on the **Microsoft Teams** card.
-2. Select **Unbind team** on the team's row.
+2. On the team's row, select the **x** icon, labeled **Unbind team**.
 3. Confirm by selecting **Unbind team**.
 
 To connect the team again later, connect it with a new code.
@@ -105,21 +105,21 @@ Each card is headed **Approval needed** and shows:
 - **Agent**: the agent that made the request
 - **Policy**: the policy that held it
 - **Reason**: the policy's reason for holding it, when the policy has one
-- **Plan**: each tool call in the request, as its MCP server and tool name. A warning sign marks each call that needs approval. Select a call to show or hide its arguments.
+- **Plan**: each tool call in the request, as its MCP server and tool name. A warning sign marks each call that needs approval. Select a call to show or hide its arguments and, when the agent gave one, its **Intent**: the agent's reason for the call.
 
 To decide a request from Microsoft Teams, select **Approve** or **Deny** on the card. There's no confirmation step, and a denial from Microsoft Teams records no reason. To see the whole request in Mezmo, select **Open in Mezmo**.
 
 To decide, you need `workflow` Write in the account and, if the policy names an approving role, membership in that role.
 
-After the decision, the card changes for everyone in the channel. Its heading becomes **Request approved** or **Request denied**, and a line shows where and when it was decided, such as "Approved in Microsoft Teams on 12/4/2026 at 3:05 PM", in each reader's own time zone. The card doesn't show who decided. To see that, select **Open in Mezmo**. The agent receives the decision.
+After the decision, the card changes for everyone in the channel. Its heading becomes **Request approved** or **Request denied**, and a line shows where and when it was decided, such as "Approved in Microsoft Teams on Fri, Dec 4, 2026 at 3:05 PM", in each reader's own time zone. The card doesn't show who decided. To see that, select **Open in Mezmo**. The agent receives the decision.
 
 ### Requests Too Large for a Card
 
-A card shows up to 10 tool calls and 10 arguments for each call, and shortens long names and values. When anything is left out, the card says so, for example "The full request is in Mezmo.", and has no **Approve** button, so nobody approves what they weren't shown. You can still select **Deny**. To approve, select **Open in Mezmo**, and decide in the web app.
+A card shows up to 6 tool calls and 10 arguments for each call, and fewer arguments in total when several calls have many. It shortens long names and values. A shortened intent doesn't count as left out. When anything is left out, the card says so, for example "The full request is in Mezmo.", and has no **Approve** button, so nobody approves what they weren't shown. You can still select **Deny**. To approve, select **Open in Mezmo**, and decide in the web app.
 
 ### Requests Already Decided or Expired
 
-A card doesn't change when its request is decided in Mezmo or in another channel, or when it expires. The next time someone selects **Approve** or **Deny**, the card updates for everyone to show the final state, such as **Request approved** or **Request closed**, and nothing else is decided.
+A card doesn't change when its request is decided in Mezmo or in another channel, or when it expires. The next time someone selects **Approve** or **Deny**, the card updates for everyone to show the final state, such as **Request approved** or **Request closed**, and nothing else is decided. A request whose agent stopped waiting before anyone decided shows **Request abandoned**.
 
 ## Link Your Microsoft Teams User
 
@@ -130,7 +130,7 @@ Your Microsoft Teams user and your Mezmo user are separate accounts, so Mezmo ca
 
 Without a link, nobody could be held to these rules, so a click from an unlinked Microsoft Teams user decides nothing.
 
-The first time you select **Approve** or **Deny** on a card, the card is replaced, only for you, by a message asking you to link your Microsoft Teams account. Nothing is approved or denied yet.
+The first time you select **Approve** or **Deny** on a card, the card changes, only for you, to ask you to link your Microsoft Teams account. While the request is pending, the card keeps its **Approve** and **Deny** buttons, so you can decide from it after you link. Nothing is approved or denied yet.
 
 1. Select **Link your Microsoft Teams account**. Mezmo opens in your browser. Sign in if you're asked.
 2. On the **Connected Apps** page of your user preferences, check that the Microsoft Teams user and team shown are yours, then select **Link Teams User**.
@@ -168,11 +168,15 @@ The Mezmo app was removed from the team. The team stays connected, but Mezmo can
 
 ### A channel shows as Disconnected channel
 
-The channel is no longer in a team connected to the account. The team was unbound, or the channel was deleted. The policy wizard won't continue until you remove it. In a draft of the policy, remove the disconnected channel, and add a connected channel instead.
+The channel is no longer in a team connected to the account. The channel was deleted, or the Mezmo app was removed from its team, which disconnects all of the team's channels. The policy wizard won't continue until you remove it. In a draft of the policy, remove the disconnected channel, and add a connected channel instead.
 
 ### Microsoft Teams says the button can no longer be used
 
-Microsoft Teams shows "This button can no longer be used. Open the request in Mezmo to approve or deny it." when the card was forwarded or selected from a different team or tenant than it was posted to, when the team is no longer connected to the Mezmo account, or when the account is inactive. Open the request in Mezmo to decide it.
+Microsoft Teams shows "This button can no longer be used. Open the request in Mezmo to approve or deny it." when the card was selected from a different connected team than it was posted to, when the team is no longer connected to the Mezmo account, or when the account is inactive. Open the request in Mezmo to decide it. If the card was forwarded to a chat, or to a team that isn't connected to Mezmo, selecting a button does nothing.
+
+### Microsoft Teams says the request no longer exists
+
+Microsoft Teams shows "This request no longer exists." when the request, or the Mezmo account it belongs to, was deleted. There's nothing left to decide.
 
 ### Microsoft Teams says your Mezmo user can't approve or deny
 

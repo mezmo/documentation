@@ -9,7 +9,7 @@ To open your workflows, select **AI Governance** in the left navigation, then se
 
 ## How a Workflow Is Created
 
-Mezmo records a workflow for every request an agent sends, whatever the outcome. When an agent sends tool calls, the agent's policy evaluates each one. The workflow's status follows from the outcome:
+Mezmo records a workflow for every request it evaluates against a policy, whatever the outcome. Requests from an agent that isn't registered, is deactivated, or has no policy are refused before evaluation and aren't recorded. When an agent sends tool calls, the agent's policy evaluates each one. The workflow's status follows from the outcome:
 
 | Status | What happened |
 | ---- | ---- |
@@ -17,6 +17,7 @@ Mezmo records a workflow for every request an agent sends, whatever the outcome.
 | **Denied** | The policy denied a call, or a person denied the request. |
 | **Pending** | The policy held a call for approval, and the request is waiting for a person. |
 | **Expired** | Nobody approved or denied the request within the approval window. |
+| **orphaned** | The agent stopped waiting for the decision before anyone approved or denied the request. The request can no longer be approved, and the agent's held calls don't run. This happens only with agents that hold the connection open while they wait, such as AURA. |
 
 For how policies reach an outcome, see [Agent Governance Policies](./governance-policies#how-a-policy-decides). For the agents that send requests, see [Governed Agents](./governance-agents).
 
@@ -28,8 +29,10 @@ The **Workflow Decisions** list shows each workflow's **Status**, a summary of t
 
 To narrow the list:
 
-- Select a status tab: **All**, **Pending**, **Approved**, **Denied**, or **Expired**.
-- Choose an agent from **All Agents** or a policy from **All Policies**. These filters apply to the page of results you're viewing.
+- Select a status tab: **All**, **Pending**, **Approved**, **Denied**, or **Expired**. Orphaned workflows appear only under **All**.
+- Under **All Tools**, enter one or more tool names to show only workflows that call them.
+- Under **Created**, choose a time range, such as **Last hour** or **Last 7 days**, or a custom range. The default is **Any time**.
+- Choose an agent from **All Agents** or a policy from **All Policies**. These two filters apply to the page of results you're viewing. The status, tool, and time filters apply to the whole list.
 
 The filters are saved in the page URL, so you can share a filtered view. The first page of the list refreshes every 30 seconds. Select a row to open the workflow.
 
@@ -74,6 +77,18 @@ If you can't decide a workflow, share its URL with someone who can. To notify ap
 A pending workflow can be approved or denied for 15 minutes. After that, Mezmo no longer accepts a decision, and within a few minutes the workflow's status changes to **Expired**. Its timeline ends with **Expired before a decision was made**.
 
 The agent treats an expired request like a denial, and the held calls don't run.
+
+## Replay a Workflow
+
+Replay a workflow to see how a policy would decide its tool calls now. Replaying sends the recorded calls, as the same agent, through a policy's current rules or its open draft, and compares the result with the recorded decision. Nothing is saved, and the workflow doesn't change. You need `policy` Read, and the workflow needs at least one tool call.
+
+1. Open the workflow.
+2. In the **Tool Calls** header, select **Replay**.
+3. On the **Replay Workflow** page, choose a **Policy**. It defaults to the policy that evaluated the workflow.
+4. Under **Rules**, choose **Live** or **Draft**. **Draft** needs an open draft of the policy.
+5. Select **Replay**.
+
+Each call shows **Same outcome** or **Outcome would change**, with what changed, such as the verdict, code, message, or deciding rules. Select **Only changed** to hide the calls that would be decided the same way. When you replay against the policy that evaluated the workflow, **Rule Changes Since Recorded** lists the rules added, removed, or modified since then.
 
 ## Save a Workflow as a Test Case
 

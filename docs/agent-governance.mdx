@@ -13,7 +13,7 @@ Agent Governance works with two kinds of agents:
 This page explains how Agent Governance works and how to set it up. Each part has its own page, listed in [Agent Governance Pages](#agent-governance-pages). For how approval gates work inside AURA itself, see [Human-in-the-Loop Approval Gates](../aura/hitl).
 
 <Note>
-Agent Governance is available when it is enabled for your account. In the Mezmo web app, it appears as **AI Governance** in the left navigation. If you don't see it, contact Mezmo, or ask your account admin about your permissions.
+Agent Governance is available when it is enabled for your account. In the Mezmo web app, it appears as **AI Governance** in the left navigation, or as **Governance** in the redesigned navigation. If you don't see it, contact Mezmo, or ask your account admin about your permissions.
 </Note>
 
 ## How Agent Governance Works
@@ -22,7 +22,7 @@ Agent Governance connects four parts:
 
 - **Agents.** An agent is an AURA instance, or a coding agent with a governance plugin, registered to your Mezmo account. Each agent signs in with its own service account, which tells Mezmo which agent is asking. See [Governed Agents](./governance-agents).
 - **Policies.** A policy is a versioned set of rules. Each rule matches tool calls by the tool's namespace, the tool's name, or the arguments the agent passed, and gives an outcome: **Allow**, **Require Approval**, or **Deny**. A call that no rule matches gets the policy's fallthrough outcome. See [Agent Governance Policies](./governance-policies).
-- **Workflows.** Every request an agent sends is recorded as a workflow, with its tool calls and the decision for each one. A workflow that needs a person stays **Pending** until someone approves or denies it, or until it expires. See [Agent Governance Workflows](./governance-workflows).
+- **Workflows.** Every request that Mezmo evaluates against a policy is recorded as a workflow, with its tool calls and the decision for each one. A workflow that needs a person stays **Pending** until someone approves or denies it, or until it expires. See [Agent Governance Workflows](./governance-workflows).
 - **Approvers.** A policy can name an approving role. Only members of that role can approve or deny the calls that the policy holds. Approvers can decide in the Mezmo web app or from a notice in Slack or Microsoft Teams. See [Approve Agent Governance Requests in Slack](./governance-slack-approvals) and [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals).
 
 When an agent wants to run a tool call:
@@ -32,10 +32,10 @@ When an agent wants to run a tool call:
 3. When several rules match, the most restrictive outcome wins. **Deny** outranks **Require Approval**, which outranks **Allow**. A request that holds several tool calls gets the most restrictive outcome of all its calls.
 4. An allowed request runs right away, and a denied request is refused with the rule's code and message. A request that requires approval waits for an approver. If nobody decides within the approval window, which is 15 minutes, the workflow expires and the agent treats it as denied.
 
-Mezmo records the decision as a workflow in every case, so you can review what each agent asked to do and how each request was decided.
+Mezmo records every evaluated request as a workflow, so you can review what each agent asked to do and how each request was decided.
 
 <Warning title="Agents without a policy are refused">
-If an agent has no policy assigned, Mezmo refuses every tool call it sends. Assign a policy to each agent before you route its tool calls to Mezmo.
+If an agent has no policy assigned, Mezmo refuses every tool call it sends. Mezmo also refuses calls from credentials with no registered agent, and from a deactivated agent. These calls are refused before any policy is evaluated, so they aren't recorded as workflows. Assign a policy to each agent before you route its tool calls to Mezmo.
 </Warning>
 
 ## Set Up Agent Governance
@@ -53,7 +53,7 @@ Set up Agent Governance in this order, so that each agent has a policy as soon a
 
 ## Find Agent Governance in Mezmo
 
-In the Mezmo web app, Agent Governance is labeled **AI Governance**. Select **AI Governance** in the left navigation. The **Governance** sidebar lists the pages you have access to:
+In the Mezmo web app, Agent Governance is labeled **AI Governance**, or **Governance** in the redesigned navigation. Select it in the left navigation. The **Governance** sidebar lists the pages you have access to:
 
 | Page | What you do there |
 | ---- | ---- |
@@ -64,7 +64,7 @@ In the Mezmo web app, Agent Governance is labeled **AI Governance**. Select **AI
 | **Candidate Rules** | Review the MCP tools your agents have called, and add policy rules or test cases from them. Appears when Candidate Rules is enabled for your account. See [Agent Governance Candidate Rules](./governance-candidate-rules). |
 | **Agents** | Register agents and assign their policies. See [Governed Agents](./governance-agents). |
 
-When requests are waiting for approval, a count appears on the **AI Governance** navigation item. Hover over it to see the newest pending workflows.
+When requests are waiting for approval, a count appears on the **AI Governance** navigation item. Hover over it to see the newest pending workflows. In the redesigned navigation, the sidebar groups the pages under **Governance**, **Activity**, **Policy**, and **Access**, and the count also appears on **Workflows**.
 
 Selecting **AI Governance** opens the first page you can use: **Overview**, then **Policies**, then **Agents**.
 
