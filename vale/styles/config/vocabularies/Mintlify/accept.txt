@@ -9,6 +9,7 @@ Ansible
 antimalware
 apiKey
 APIs
+[Aa]pprover(s)?
 Aptible
 arcsin
 arccos
@@ -60,6 +61,7 @@ explorable
 extensionless
 failover
 failsafe
+fallthrough
 Fastly
 firehose
 Fluentd
@@ -104,7 +106,9 @@ Logspout
 Logstash
 loki
 loopback
+Mastra
 Mezmo
+mezmo_bot
 middleware
 msg
 multiline
@@ -148,6 +152,7 @@ repos
 RSyslog
 ruleset
 runbook(s?)
+SDKs
 serverless
 sidebarTitle
 signup
@@ -179,6 +184,7 @@ Trae
 ui(s?)
 Uncheck
 Uncomment
+[Uu]nbind(s|ing)?
 unencrypted
 unexpressible
 ungated
@@ -187,6 +193,7 @@ uninstallations
 [Uu]nmute(s|d)?
 [Uu]npause
 unparsed
+unregister(s|ed)?
 url
 userinfo
 uuid(s?)
