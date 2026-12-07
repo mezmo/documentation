@@ -16,28 +16,45 @@ There are many ways to reduce and manage the amount of logging data used by your
 
 ## Usage Dashboard
 
-The [Usage Dashboard](https://app.mezmo.com/manage/ingestion) provides an overview of how much data your organization is ingesting. It shows:
+The [Usage Dashboard](https://app.mezmo.com/manage/ingestion) shows how much log data your organization retains and ingests. The page is titled **Retained Overview** in the web app. All dates are UTC. The dashboard shows:
 
-- Estimated usage for the given month.
-- Breakdown of data ingested by day.
-- Last Month in Days - Amount of data ingested in the past 30 days.
-- Last month in Days, Trends - Shows the top sources, apps, and tags that create the most logs.
+- Usage totals for the current billing cycle, the estimated usage for the full cycle, and when the next billing cycle starts.
+- **Retained data** - Data retained per day, stacked by retention period. A marker shows where each billing cycle starts.
+- **Ingested vs retained data** - Ingested and retained data per day, shown as two lines. This chart appears for accounts billed by ingestion.
+- **Restored data** - Data restored from archives per day. This chart appears for accounts billed by ingestion when [Data Restoration](/docs/data-restoration) is available for the account.
+- **Trends** - The top sources, apps, and tags that create the most logs.
 
 <Note>
 📘  The Usage Dashboard only shows data for the 50 most popular apps, sources, and tags each day.
 </Note>
 
-## Last month in Days – Trends
+### Choose a Time Range
 
-The Last month in Days – Trends graph lets you show data in a stacked or unstacked view and compare the total usage.
+Use the time range picker at the top of the dashboard to choose the days that the charts cover:
 
-<Frame caption="The Mezmo usage dashboard shows Last month in Days and Last month in Days – Trends.">
+- **Current billing cycle** (the default)
+- **Last billing cycle**
+- **Last 7 days**
+- **Last 30 days**
+- A custom range that you pick on the calendar
+
+Ranges end yesterday at the latest.
+
+### View a Chart as a Table
+
+Each chart card has a toggle to show its figures as a table instead of a chart. Select the table icon to see the values for each day, and select the chart icon to switch back. When a chart shows more than one series, select an item in its key to hide or show that series.
+
+## Trends
+
+The Trends chart shows usage over the selected time range for the top apps, sources, or tags. Select **Apps**, **Sources**, or **Tags** to choose what the chart and its table list. If your account uses [Variable Retention](/docs/variable-retention), you can also narrow the chart to one retention period.
+
+<Frame caption="The Usage Dashboard with the Trends chart.">
   ![Image](/images/docs/3qerlzi0glb6vb0ghxfpovpe63bdp4fa88bq002jta3dsktzev45gp9s4q79bs80.jpg)
 </Frame>
 
 ### Stacked and Unstacked
 
-Toggling Stacked to on, will stack the data lines on top of each other and display the sum of all visible sources. The graph will also be updated to show how each app, source, or tag compares to the total.
+When **Stacked** is on, the chart stacks the lines on top of each other. The top line then shows the total of all visible items. Turn **Stacked** off to compare the items to each other. To see how each app, source, or tag compares to your total usage, turn on **Compare to total usage**. The chart then adds the rest of your usage as **Other**.
 
 <Frame caption="The Unstacked graph shows the total number of log lines for each data source.">
   ![Image](/images/docs/oh8phkvdifphv87fgvcjt8ktsx03qhhssa87vuagswdtztnetsklpaei3dt7ttnr.png)
@@ -76,8 +93,8 @@ We send Usage Alerts at the end of your billing cycle. For example, if you get b
 
 If you have a contract, your custom billing date may not match our system's cycle start date.
 
-To find out if your accounts custom billing date and the system's counter dates are aligned, please navigate to the Last month in Days – Usage chart, where the red ticker identifies the date your accounts billing cycle restarts.
+To check whether your custom billing date matches the system's cycle start date, open the **Retained data** chart on the Usage Dashboard. The marker on the chart identifies the date your account's billing cycle restarts.
 
-<Frame caption="The billing start date is identified by the red line in the Last month in Days graph.">
+<Frame caption="The marker on the Retained data chart identifies the billing cycle start date.">
   ![Image](/images/docs/8glsdux98p2l77g2yheyeoehqtx8av8tt08jvyoj74qczc3dhbcjdsvdkw184pp6.png)
 </Frame>

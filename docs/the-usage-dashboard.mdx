@@ -10,6 +10,8 @@ The Enterprise Dashboard provides an overview of how much data your organization
 - Ingested data v. retained data per day
 - Trends in usage for the top 50 apps, sources, and tags
 
+All dates are UTC. To choose the days the dashboard covers, use the time range picker. It offers **Current billing cycle** (the default), **Last billing cycle**, **Last 7 days**, **Last 30 days**, and a custom range. To see a chart's figures for each day, select the table icon on its card.
+
 ## Retained Data
 
 The **Retained Data** graph displays the volume and count of retained log lines per day for the selected time period. For each day, the graph also displays the volume and count of log lines retained for each type of retention period.
@@ -24,7 +26,7 @@ The Restored Data graph displays the volume of data restored per day for the sel
 
 ## Ingested v. Retained Data
 
-The Ingested v. Retained Data graph displays the volume of ingested data v. retained data per day for the selected time period. 
+The Ingested v. Retained Data graph displays the volume of ingested data and retained data per day for the selected time period, as two lines.
 
 <Frame caption="The Ingested v. Retained Data graph. The marker indicates the end and beginning of the billing cycle.">
   ![Image](/images/docs/kytfrv4hjttu1bsvqryn8qfu9sfbalaqr9kes65z3025dnkdj0fjqfmzfcqs7t1x.png)
@@ -32,7 +34,7 @@ The Ingested v. Retained Data graph displays the volume of ingested data v. reta
 
 ## Stacked and Unstacked
 
-Toggling Stacked to on, will stack the data lines on top of each other and display the sum of all visible sources. The graph will also be updated to show how each app, source, or tag compares to the total.
+When **Stacked** is on, the Trends chart stacks the lines on top of each other. The top line then shows the total of all visible items. Turn **Stacked** off to compare the items to each other. To see how each item compares to your total usage, turn on **Compare to total usage**.
 
 ## Trends
 
