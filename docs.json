@@ -32,7 +32,7 @@
         "pages": ["index"]
       },
       {
-        "tab": "Log Management",
+        "tab": "Observability",
         "groups": [
           {
             "group": "Overview",
