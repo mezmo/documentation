@@ -1,0 +1,65 @@
+---
+title: "Metrics Insights"
+description: "See which services report metrics, whether anomaly detection is running on them, and which metrics are anomalous."
+---
+
+Metrics Insights shows which of your services report metrics, whether anomaly detection is running on those metrics, and what it has found. Use it to spot the services and metrics with anomalies in a time range, then drill into a single series. Metrics Insights is one of the Insights pages, along with [Log Insights](/docs/log-insights) and [Trace Insights](/docs/trace-insights).
+
+<Note>
+Metrics Insights must be turned on for your account. To have it turned on, [contact us](https://www.mezmo.com/contact).
+</Note>
+
+## Prerequisites
+
+- A pipeline with an [OpenTelemetry Source](/telemetry-pipelines/open-telemetry-source) that receives metrics
+- Permission to read metrics in your account
+
+## Open Metrics Insights
+
+On the Home page, select the **Metrics Insights** quick link.
+
+Metrics Insights has two tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | The services reporting metrics in one environment, with totals and how much of what they report anomaly detection runs on. |
+| **Overrides** | Which data point attributes split each metric into series. |
+
+## Find Services with Anomalies
+
+1. On the **Overview** tab, select the **Environment** to review.
+2. Optional. Narrow the list with the **Namespace**, **App**, and **Health** filters. To see only services with anomalies, set **Health** to **With anomalies**.
+3. Select a service card. The service page lists the service's metrics and how many are anomalous.
+4. Select a metric, then select one of its series. The series page shows a chart for each statistic and the anomalies active on the series.
+
+Under the charts, the series page lists other services with an open anomaly that started around the same time as this series' most recent anomaly. Use the list to find related problems in other services.
+
+Some series show as **not running detection**. Hover over the count to see why.
+
+## Choose a Time Range
+
+The time range applies to every page in Metrics Insights and stays the same as you move between tabs.
+
+- At the top of the page, select a preset: the last 1, 3, 6, 12, or 24 hours. The default is the last 3 hours.
+- Or set a custom range of up to 7 days.
+
+Select **Refresh** to read the latest data for the range.
+
+## Share or Bookmark a View
+
+The page URL keeps the time range, the environment, the filters, and the page of results you're on. To share a view, copy the URL from your browser's address bar. Someone who opens the link sees the same view.
+
+## Split a Metric into More Series
+
+By default, Metrics Insights splits each metric into series by a default set of data point attributes. Add an override to split one metric by more attributes. Changes apply to data points written after you save.
+
+To add an override, you need permission to write metrics.
+
+1. On the **Overrides** tab, select **Add override**.
+2. Pick or enter the **Metric**.
+3. Add each attribute to split by. For each one, choose how to keep its values:
+   - **Keep exact**: Each distinct value becomes its own series. Use this for values with few variations, such as a customer tier.
+   - **Tokenize**: Mezmo replaces the variable parts of each value with tokens before choosing the series. Use this for IDs, paths, and hosts.
+4. Select **Add override**.
+
+An override can list up to 50 attributes. To return a metric to the defaults, open its override, then select **Delete override**.

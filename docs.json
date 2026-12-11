@@ -114,7 +114,7 @@
         ]
       },
       {
-        "tab": "Log Management",
+        "tab": "Observability",
         "groups": [
           {
             "group": "Overview",
@@ -172,7 +172,6 @@
             "group": "View and Analyze Logs",
             "pages": [
               "docs/view-log-data",
-              "docs/log-insights",
               "docs/search-and-filter",
               "docs/visualize-log-data-with-graphs",
               "docs/use-screens-and-widgets-to-monitor-log-data",
@@ -184,6 +183,14 @@
               "docs/search-json-fields",
               "docs/search-tips",
               "docs/widget-use-cases"
+            ]
+          },
+          {
+            "group": "Insights",
+            "pages": [
+              "docs/log-insights",
+              "docs/trace-insights",
+              "docs/metrics-insights"
             ]
           },
           {

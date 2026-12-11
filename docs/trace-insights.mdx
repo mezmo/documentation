@@ -1,0 +1,56 @@
+---
+title: "Trace Insights"
+description: "See how your services call each other, find slow and failing dependencies, and open the failed traces behind them."
+---
+
+Trace Insights builds a map of your services and the calls between them from the traces your pipelines receive. Use it to find the dependencies that are slow or recording errors, and to open the failed traces that explain why. Trace Insights is one of the Insights pages, along with [Log Insights](/docs/log-insights) and [Metrics Insights](/docs/metrics-insights).
+
+## Prerequisites
+
+- A pipeline with an [OpenTelemetry Source](/telemetry-pipelines/open-telemetry-source) that your services export traces to
+- Permission to read traces in your account
+
+Trace Insights shows the map once traces arrive through your OpenTelemetry Source. If you have just started sending traces, select **Refresh** after they arrive.
+
+## Open Trace Insights
+
+Open Trace Insights in either of these ways:
+
+- In the left navigation, open **Pipeline**, then select **Service Map**.
+- On the Home page, select the **Service Map** quick link.
+
+Trace Insights has two tabs:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | Counts of your services, dependencies, slow dependencies, and failing dependencies, with lists of the slowest dependencies, the busiest services, and the services with errors. |
+| **Service map** | The graph of your services and the calls between them, with details for the service or dependency you select. |
+
+The header shows when the latest data arrived. Select **Refresh** to load the newest data.
+
+## Find a Slow or Failing Dependency
+
+1. On the **Overview** tab, find the dependency in **Slowest dependencies** or the service in **Services with errors**.
+2. Select the row. The **Service map** tab opens with that service or dependency selected.
+
+A failing dependency recorded at least one error. On the map, the legend shows which services recorded errors.
+
+## Explore the Service Map
+
+Use the controls at the top of the **Service map** tab to focus the graph:
+
+- **Find a service**: Select a service to open the map on it. Clear the field to show the whole map.
+- **Open a trace by id**: Enter a trace ID to open that trace.
+- **Hide services**: Choose services to leave off the map. A **Hidden** chip shows which services are hidden. Select its **x** to show every service again.
+
+Select a service or a dependency on the map to see its details:
+
+- For a service, the details show its incoming and outgoing calls and the operations on each, sorted by latency. Select **Isolate Service** to show only that service and the services it calls. Select **Reset Isolation** to show the whole map again.
+- For a dependency, the details show its source and target services, its weighted average latency, and its sample count.
+
+## Investigate Failed Traces
+
+1. On the **Service map** tab, select a service.
+2. In the details, select the **Failed Traces** tab. It lists the most recent traces from that service that have at least one failed span. Slow traces that didn't fail aren't listed.
+3. Select a trace to open it. The trace view lists each failed span with the reason it failed, above the trace timeline.
+4. Select a failed span to highlight it in the timeline and open its details.

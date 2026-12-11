@@ -1,9 +1,9 @@
 ---
 title: "Log Insights"
-description: "Log Insights groups your logs into patterns and shows which patterns are new or changing. Contact Mezmo Support to turn it on for your account."
+description: "Log Insights groups your logs into patterns and shows which patterns are new or changing. Compare periods and share a link to the view you're looking at."
 ---
 
-Log Insights groups the logs your account receives into patterns, and shows which patterns are new or changing. Use it to find the services and messages that produce the most log volume, to spot what changed during an incident or after a deployment, and to decide what to filter, sample, or parse in your pipelines.
+Log Insights groups the logs your account receives into patterns, and shows which patterns are new or changing over a time range. Use it to find the services and messages that produce the most log volume, to spot what changed during an incident or after a deployment, and to decide what to filter, sample, or parse in your pipelines. You can also share the view you're looking at with your team. Log Insights is one of the Insights pages, along with [Trace Insights](/docs/trace-insights) for traces and [Metrics Insights](/docs/metrics-insights) for metrics.
 
 Log Insights replaces the Data Profiler processor, which is retired. See [The Data Profiler is retired](#the-data-profiler-is-retired).
 
@@ -20,8 +20,56 @@ Log Insights reads the logs your account sends to Mezmo. You don't need to add a
 
 ## What to expect
 
-- Patterns appear within minutes of your first logs arriving.
+- Patterns appear within minutes of your first logs arriving. If you have just started sending logs, check back in a few minutes.
 - Log Insights needs about 24 hours of log history before it can show which patterns are new or changing.
+
+## Open Log Insights
+
+Open Log Insights in either of these ways:
+
+- In the left navigation, open **Live Tail**, then select **Log Insights**.
+- On the Home page, select the **Log Insights** quick link.
+
+Log Insights opens on the **Overview** tab. Its tabs are:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | The account timeline and a summary of what changed across your logs. |
+| **Patterns** | The log patterns in the selected period, which you can filter and search by pattern text. |
+| **Apps, hosts, nodes** | How the apps, hosts, and nodes sending your logs changed. |
+
+## Choose a Time Range and Comparison
+
+The time range and comparison you choose apply to every tab.
+
+1. At the top of the page, select a time range: **1h**, **6h**, **24h**, or **3d**. The default is **24h**.
+2. In the **compared with** list, choose the period to compare against:
+   - **the period before**: the same length of time immediately before the selected range
+   - **the same time yesterday**
+   - **the same day last week**
+
+## Share or Bookmark a View
+
+The page URL keeps the tab you're on, the time range, and the comparison. Reload the page or open a shared link and Log Insights opens on the same view.
+
+To share a view, copy the URL from your browser's address bar. For example, this URL opens the **Patterns** tab for the last 6 hours compared with the same time yesterday:
+
+```text
+https://app.mezmo.com/<account-id>/log-insights/patterns?range=6h&compare=yesterday
+```
+
+The URL uses these query parameters:
+
+| Parameter | Values |
+| --- | --- |
+| `range` | `1h`, `6h`, `24h`, or `3d` |
+| `compare` | `prev` (the period before), `yesterday` (the same time yesterday), or `lastweek` (the same day last week) |
+
+If a link leaves out a parameter or gives a value that isn't listed, Log Insights uses your current selection, which starts at **24h** compared with the period before.
+
+The URL doesn't keep a focused slice of the timeline or an app filter, so a shared link opens on the whole time range for all apps.
+
+Changing the time range or comparison updates the URL without adding an entry to your browser history. Selecting **Back** in your browser skips your earlier time range and comparison selections.
 
 ## The Data Profiler is retired
 
