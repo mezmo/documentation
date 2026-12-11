@@ -386,7 +386,7 @@ Template text is masked, so it is not a search query. To read the raw lines behi
 Counts are written as each window fills and trail real time by seconds. A window or point marked `partial: true` is still filling, for example while a backlog drains, so its lower count is not a drop in traffic.
 
 <Note>
-These log tools appear in the tool list, and are callable, only when Mezmo reports that your account has distilled log data. If your account has no such data, the tools are hidden and do not appear. Mezmo evaluates availability automatically per account, and there is no feature flag or toggle to turn on. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
+These log tools are available only when Mezmo has distilled log data from your account within the last 30 days. Otherwise, they are hidden from the tool list and can't be called. Mezmo evaluates availability automatically per account, and there is no feature flag or toggle to turn on. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
 </Note>
 
 #### `get_log_overview`
@@ -484,7 +484,7 @@ Host and node results carry their apps, which you can use to filter a `find_log_
 These tools read Mezmo's analysis of your account's metric series: how each series is classified and which anomalies were found on it. Values are kept in five-minute buckets. Tools that page return a `next_offset` whenever a page is full, so the next page can be empty.
 
 <Note>
-These tools need metric data. They appear in the tool list, and are callable, only when metric analysis is available for your account and the account has analyzed metric series seen within the past month. Otherwise the tools are hidden. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
+These tools need metric analysis to be available for your account. They appear only when Mezmo has seen an analyzed metric series from your account within the last 30 days. Otherwise, they are hidden from the tool list and can't be called. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
 </Note>
 
 #### `get_metric_analysis_overview`
