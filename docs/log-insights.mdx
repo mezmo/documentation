@@ -27,7 +27,7 @@ Log Insights reads the logs your account sends to Mezmo. You don't need to add a
 
 The Data Profiler processor and the features built on it are retired:
 
-- **Data Profiler processor.** You can't add a Data Profiler processor to a pipeline. A Data Profiler processor that's already in a pipeline keeps passing events, and their annotations, to the components after it, and you can still edit it, but it no longer builds a data profile. When you clone a pipeline, the clone leaves out the Data Profiler processor and connects the components after it to the processor's inputs.
+- **Data Profiler processor.** You can't add a Data Profiler processor to a pipeline. A Data Profiler processor that's already in a pipeline keeps passing events, and their annotations, to the components after it, and you can still edit it, but it no longer builds a data profile.
 - **Surge Detection alerts.** To be alerted when data volume changes, use [Pipeline Threshold Alerts](/telemetry-pipelines/pipeline-threshold-alerts) or [In-Stream Alerts](/telemetry-pipelines/in-stream-alerts).
 - **Event Metrics.** Pipelines no longer collect event volume by app, host, level, and label. To watch your pipeline's data volume, see [Monitor Data Pipelines](/telemetry-pipelines/monitor-data-pipelines).
 - **Mezmo Flow log volume reduction.** Mezmo Flow no longer profiles a source or builds a log volume reduction pipeline. To build a pipeline, see [Build and Deploy a Mezmo Telemetry Pipeline](/telemetry-pipelines/build-deploy-mezmo-pipeline).

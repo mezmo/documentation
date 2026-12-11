@@ -457,7 +457,7 @@
               "OptTutorial/1-intro",
               "OptTutorial/2-shared-sources",
               "OptTutorial/3-configure-build-demo",
-              "OptTutorial/4-profile-log-data",
+              "OptTutorial/4-exploring-log-data",
               "OptTutorial/5-optimize-logs",
               "OptTutorial/6-optimize-metrics",
               "OptTutorial/7-optimize-traces",
@@ -574,7 +574,11 @@
     },
     {
       "source": "/guide-to-pipeline-architecture/4---profile-log-data",
-      "destination": "/OptTutorial/4-profile-log-data"
+      "destination": "/OptTutorial/4-exploring-log-data"
+    },
+    {
+      "source": "/OptTutorial/4-profile-log-data",
+      "destination": "/OptTutorial/4-exploring-log-data"
     },
     {
       "source": "/guide-to-pipeline-architecture/5---optimize-logs",
