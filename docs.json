@@ -172,6 +172,7 @@
             "group": "View and Analyze Logs",
             "pages": [
               "docs/view-log-data",
+              "docs/log-insights",
               "docs/search-and-filter",
               "docs/visualize-log-data-with-graphs",
               "docs/use-screens-and-widgets-to-monitor-log-data",
@@ -287,9 +288,7 @@
               "telemetry-pipelines/about-mezmo-trial",
               "telemetry-pipelines/configure-responsive-pipelines",
               "telemetry-pipelines/replay-buffered-data",
-              "telemetry-pipelines/shared-sources",
-              "telemetry-pipelines/data-profiling",
-              "telemetry-pipelines/about-mezmo-flow"
+              "telemetry-pipelines/shared-sources"
             ]
           },
           {
@@ -327,7 +326,6 @@
             "pages": [
               "telemetry-pipelines/aggregate-processor",
               "telemetry-pipelines/compact-fields-processor",
-              "telemetry-pipelines/data-profiler-processor",
               "telemetry-pipelines/decrypt-fields-processor",
               "telemetry-pipelines/drop-fields-processor",
               "telemetry-pipelines/dedupe-processor",
@@ -428,8 +426,6 @@
               "telemetry-pipelines/set-in-stream-alerts",
               "telemetry-pipelines/example-in-stream-alert-configurations",
               "telemetry-pipelines/getting-started-with-the-mezmo-platform",
-              "telemetry-pipelines/view-event-metrics",
-              "telemetry-pipelines/configure-surge-detection-alerts",
               "telemetry-pipelines/archive-restore-data-tutorial",
               "telemetry-pipelines/high-error-rate",
               "telemetry-pipelines/presence-of-personally-identifying-information--pii-",
@@ -488,7 +484,6 @@
             "group": "Guide to Pipeline Architecture",
             "pages": [
               "guide-to-pipeline-architecture/types-of-telemetry-data-pipelines",
-              "guide-to-pipeline-architecture/understanding-your-data-to-optimize-it",
               "guide-to-pipeline-architecture/basic-log-analysis-pipeline",
               "guide-to-pipeline-architecture/basic-data-optimization-pipeline",
               "guide-to-pipeline-architecture/kafka-data-optimization-pipeline",
@@ -499,15 +494,7 @@
               "guide-to-pipeline-architecture/route-data",
               "guide-to-pipeline-architecture/build-a-basic-data-rehydration-pipeline",
               "guide-to-pipeline-architecture/log-analysis-source-pipeline",
-              "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial",
-              "guide-to-pipeline-architecture/1--introduction",
-              "guide-to-pipeline-architecture/2---shared-sources",
-              "guide-to-pipeline-architecture/3---configure-and-build-the-demo",
-              "guide-to-pipeline-architecture/4---profile-log-data",
-              "guide-to-pipeline-architecture/5---optimize-logs",
-              "guide-to-pipeline-architecture/6---optimize-metrics",
-              "guide-to-pipeline-architecture/7---optimize-traces",
-              "guide-to-pipeline-architecture/8---optimize-responsibly"
+              "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial"
             ]
           },
           {
@@ -573,6 +560,62 @@
   },
   "description": "Explore guides, APIs, tutorials, and reference materials for collecting telemetry and using Mezmo’s SRE agent to manage production environments.",
   "redirects": [
+    {
+      "source": "/guide-to-pipeline-architecture/1--introduction",
+      "destination": "/OptTutorial/1-intro"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/2---shared-sources",
+      "destination": "/OptTutorial/2-shared-sources"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/3---configure-and-build-the-demo",
+      "destination": "/OptTutorial/3-configure-build-demo"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/4---profile-log-data",
+      "destination": "/OptTutorial/4-profile-log-data"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/5---optimize-logs",
+      "destination": "/OptTutorial/5-optimize-logs"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/6---optimize-metrics",
+      "destination": "/OptTutorial/6-optimize-metrics"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/7---optimize-traces",
+      "destination": "/OptTutorial/7-optimize-traces"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/8---optimize-responsibly",
+      "destination": "/OptTutorial/8-optimize-responsively"
+    },
+    {
+      "source": "/telemetry-pipelines/data-profiling",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/telemetry-pipelines/data-profiler-processor",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/understanding-your-data-to-optimize-it",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/telemetry-pipelines/configure-surge-detection-alerts",
+      "destination": "/telemetry-pipelines/pipeline-threshold-alerts"
+    },
+    {
+      "source": "/telemetry-pipelines/view-event-metrics",
+      "destination": "/telemetry-pipelines/monitor-data-pipelines"
+    },
+    {
+      "source": "/telemetry-pipelines/about-mezmo-flow",
+      "destination": "/telemetry-pipelines/getting-started-with-the-mezmo-platform"
+    },
     {
       "source": "/docs/search",
       "destination": "/docs/search-tips"

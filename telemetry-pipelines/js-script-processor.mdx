@@ -37,7 +37,7 @@ With the JavaScript processor you can define a single function to encapsulate th
 | `message` | This is a reference to the actual message that flows through this processor | 
 | `metadata` (optional) | The metadata associated with the event | 
 | `timestamp`<br /><br />(optional) | The timestamp associated with this event. In some automated parsing sources we will try and extract the timestamp from the incoming event, but for the most part this timestamp will be set to the time we received the event. | 
-| `annotations` (optional) | The annotations object for the event. In scenarios where you have created a [Data Profile](/telemetry-pipelines/data-profiling), classification information such as event type, message type, and total bytes will be present. | 
+| `annotations` (optional) | The annotations object for the event. When the event has been classified, classification information such as event type, message type, and total bytes will be present. | 
 
 The function must return a value on all paths. The returned object (modified, replaced, or otherwise) becomes the message downstream. Returning `null` causes the message to be dropped (no event is propagated). Modified metadata is propagated with the message.
 
