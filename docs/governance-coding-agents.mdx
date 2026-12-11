@@ -86,7 +86,7 @@ A governed agent can read its own token. If the service account can change polic
 
 ## Install a Plugin
 
-The repository's `mezmo-governance` command installs a plugin into an agent's user configuration, so it governs every session of that agent on the machine.
+The repository's `mezmo-governance` command installs a plugin into an agent's user configuration, so it governs every session of that agent on the machine. You can run it from a clone of the repository, as in the steps below, or through the Mezmo CLI. See [Install With the Mezmo CLI](#install-with-the-mezmo-cli).
 
 Before you begin:
 
@@ -125,6 +125,37 @@ To install a plugin:
 Keep the cloned folder where it is. Pi loads the plugin from that folder, and Claude Code uses it as the plugin's marketplace.
 
 To see the agent names that `install` accepts, run `./mezmo-governance agents`. To install every supported agent on your `PATH`, use `--all` in place of the agent name. Some agents need an extra step after the install. For example, Codex runs the hooks only after you trust them in `/hooks`, and Claude Code can store the token with `/mezmo:setup governance`, in the macOS Keychain or, on Linux, in `~/.claude/.credentials.json`, readable only by you. See the repository's README for each agent's steps, and for the SDK integrations.
+
+### Install With the Mezmo CLI
+
+If you use the [Mezmo CLI](https://github.com/mezmo/cli) (`mzm`), its `mzm onboard` commands run `mezmo-governance` for you, so you don't clone the repository. The CLI downloads a copy of the plugins to `~/.config/mezmo/onboard/` and doesn't store your token. These commands don't use `MZM_ACCESS_KEY`. They need the same Python version as the steps above.
+
+1. In the shell that starts the agent, export `MEZMO_GOVERNANCE_URL` and `MEZMO_GOVERNANCE_TOKEN`, as in step 2 above.
+
+2. List the supported agents and their names:
+
+   ```bash
+   mzm onboard list
+   ```
+
+3. Preview the changes the install makes, then install the plugin. Replace `claude-code` with the name of your agent, or use `--all` to install every supported agent on your `PATH`:
+
+   ```bash
+   mzm onboard install claude-code --dry-run
+   mzm onboard install claude-code
+   ```
+
+4. In Claude Code, you can store the token with `/mezmo:setup governance` in place of the exported variables.
+
+5. Check the setup:
+
+   ```bash
+   mzm onboard doctor --probe
+   ```
+
+   This runs the same checks as `./mezmo-governance doctor --probe` in [Check the Setup](#check-the-setup).
+
+To get the latest plugins, run `mzm onboard update`. It downloads them and installs them again for each agent that has the plugin. To remove a plugin, run `mzm onboard uninstall <agent> --dry-run` to preview the change, then run the same command without `--dry-run`.
 
 ## Check the Setup
 
