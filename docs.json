@@ -32,6 +32,88 @@
         "pages": ["index"]
       },
       {
+        "tab": "AURA",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "aura/index",
+              "aura/quickstart",
+              "aura/installation",
+              "aura/quickstart-docker",
+              "aura/example-configs",
+              "aura/quickstart-k8s-sre"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "aura/configuration-reference",
+              "aura/breaking-changes-20260410-agent-llm-toml-configuration",
+              "aura/breaking-changes-20260421-llm-under-agent",
+              "aura/breaking-changes-20260723-empty-mcp-filter",
+              "aura/breaking-changes-20261005-tool-name-patterns"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "aura/streaming-api-guide",
+              "aura/a2a-implementation",
+              "aura/slack-integration",
+              "aura/hitl",
+              "aura/scratchpad",
+              "aura/skills",
+              "aura/client-side-tools",
+              "aura/ollama-guide",
+              "aura/telemetry",
+              "aura/request-lifecycle",
+              "aura/tracing-spans"
+            ]
+          },
+          {
+            "group": "CLI Reference",
+            "pages": ["aura/cli-reference"]
+          },
+          {
+            "group": "Web Server Reference",
+            "pages": ["aura/web-server-reference"]
+          }
+        ]
+      },
+      {
+        "tab": "Platform",
+        "pages": ["mezmo-platform"]
+      },
+      {
+        "tab": "Mezmo MCP and AI",
+        "groups": [
+          {
+            "group": "Mezmo MCP and AI",
+            "pages": [
+              "docs/mezmo-mcp",
+              "docs/use-ai-assistant",
+              "docs/ai-investigations"
+            ]
+          },
+          {
+            "group": "Agent Governance",
+            "pages": [
+              "docs/agent-governance",
+              "docs/governance-overview-dashboard",
+              "docs/governance-agents",
+              "docs/governance-coding-agents",
+              "docs/governance-policies",
+              "docs/governance-policy-testing",
+              "docs/governance-candidate-rules",
+              "docs/governance-workflows",
+              "docs/governance-slack-approvals",
+              "docs/governance-teams-approvals"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Observability",
         "groups": [
           {
@@ -149,17 +231,11 @@
             ]
           },
           {
-            "group": "Mezmo MCP and AI",
+            "group": "Integrations",
             "pages": [
-              "docs/mezmo-mcp",
-              "docs/use-ai-assistant",
-              "docs/ai-investigations",
+              "docs/ingestion-integrations/github-events",
               "docs/ingestion-integrations/akamai-cloud-monitor-logs"
             ]
-          },
-          {
-            "group": "Integrations",
-            "pages": ["docs/ingestion-integrations/github-events"]
           },
           {
             "group": "Other Topics",
@@ -219,9 +295,7 @@
               "telemetry-pipelines/about-mezmo-trial",
               "telemetry-pipelines/configure-responsive-pipelines",
               "telemetry-pipelines/replay-buffered-data",
-              "telemetry-pipelines/shared-sources",
-              "telemetry-pipelines/data-profiling",
-              "telemetry-pipelines/about-mezmo-flow"
+              "telemetry-pipelines/shared-sources"
             ]
           },
           {
@@ -259,7 +333,6 @@
             "pages": [
               "telemetry-pipelines/aggregate-processor",
               "telemetry-pipelines/compact-fields-processor",
-              "telemetry-pipelines/data-profiler-processor",
               "telemetry-pipelines/decrypt-fields-processor",
               "telemetry-pipelines/drop-fields-processor",
               "telemetry-pipelines/dedupe-processor",
@@ -343,6 +416,8 @@
               "telemetry-pipelines/how-to-use-shared-source-in-pipeline",
               "telemetry-pipelines/sudden-increase-in-source-volume",
               "telemetry-pipelines/otel-collector",
+              "telemetry-pipelines/opentelemetry-event-shapes",
+              "telemetry-pipelines/llm-agent-traces-opentelemetry",
               "telemetry-pipelines/create-processor-groups",
               "telemetry-pipelines/percentage-volume-increase"
             ]
@@ -358,9 +433,6 @@
               "telemetry-pipelines/set-in-stream-alerts",
               "telemetry-pipelines/example-in-stream-alert-configurations",
               "telemetry-pipelines/getting-started-with-the-mezmo-platform",
-              "telemetry-pipelines/api-references",
-              "telemetry-pipelines/view-event-metrics",
-              "telemetry-pipelines/configure-surge-detection-alerts",
               "telemetry-pipelines/archive-restore-data-tutorial",
               "telemetry-pipelines/high-error-rate",
               "telemetry-pipelines/presence-of-personally-identifying-information--pii-",
@@ -384,54 +456,6 @@
         ]
       },
       {
-        "tab": "AURA",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "pages": [
-              "aura/index",
-              "aura/quickstart",
-              "aura/installation",
-              "aura/quickstart-docker",
-              "aura/example-configs",
-              "aura/quickstart-k8s-sre"
-            ]
-          },
-          {
-            "group": "Configuration",
-            "pages": [
-              "aura/configuration-reference",
-              "aura/breaking-changes-20260410-agent-llm-toml-configuration",
-              "aura/breaking-changes-20260421-llm-under-agent",
-              "aura/breaking-changes-20260723-empty-mcp-filter"
-            ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "aura/streaming-api-guide",
-              "aura/a2a-implementation",
-              "aura/hitl",
-              "aura/scratchpad",
-              "aura/skills",
-              "aura/client-side-tools",
-              "aura/ollama-guide",
-              "aura/telemetry",
-              "aura/request-lifecycle",
-              "aura/tracing-spans"
-            ]
-          },
-          {
-            "group": "CLI Reference",
-            "pages": ["aura/cli-reference"]
-          },
-          {
-            "group": "Web Server Reference",
-            "pages": ["aura/web-server-reference"]
-          }
-        ]
-      },
-      {
         "tab": "Guides",
         "groups": [
           {
@@ -440,7 +464,7 @@
               "OptTutorial/1-intro",
               "OptTutorial/2-shared-sources",
               "OptTutorial/3-configure-build-demo",
-              "OptTutorial/4-profile-log-data",
+              "OptTutorial/4-exploring-log-data",
               "OptTutorial/5-optimize-logs",
               "OptTutorial/6-optimize-metrics",
               "OptTutorial/7-optimize-traces",
@@ -467,7 +491,6 @@
             "group": "Guide to Pipeline Architecture",
             "pages": [
               "guide-to-pipeline-architecture/types-of-telemetry-data-pipelines",
-              "guide-to-pipeline-architecture/understanding-your-data-to-optimize-it",
               "guide-to-pipeline-architecture/basic-log-analysis-pipeline",
               "guide-to-pipeline-architecture/basic-data-optimization-pipeline",
               "guide-to-pipeline-architecture/kafka-data-optimization-pipeline",
@@ -478,19 +501,11 @@
               "guide-to-pipeline-architecture/route-data",
               "guide-to-pipeline-architecture/build-a-basic-data-rehydration-pipeline",
               "guide-to-pipeline-architecture/log-analysis-source-pipeline",
-              "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial",
-              "guide-to-pipeline-architecture/1--introduction",
-              "guide-to-pipeline-architecture/2---shared-sources",
-              "guide-to-pipeline-architecture/3---configure-and-build-the-demo",
-              "guide-to-pipeline-architecture/4---profile-log-data",
-              "guide-to-pipeline-architecture/5---optimize-logs",
-              "guide-to-pipeline-architecture/6---optimize-metrics",
-              "guide-to-pipeline-architecture/7---optimize-traces",
-              "guide-to-pipeline-architecture/8---optimize-responsibly"
+              "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial"
             ]
           },
           {
-            "group": "Pipeline API Quickstart",
+            "group": "Mezmo API Pipeline Quickstart",
             "pages": [
               "pipeline-api-quickstart/getting-started-with-the-mezmo-pipeline-api"
             ]
@@ -511,12 +526,12 @@
     "global": {
       "anchors": [
         {
-          "anchor": "About",
-          "href": "https://www.mezmo.com/about"
+          "anchor": "AURA",
+          "href": "/aura"
         },
         {
-          "anchor": "Blog",
-          "href": "https://www.mezmo.com/blog"
+          "anchor": "Platform",
+          "href": "/mezmo-platform"
         }
       ]
     }
@@ -550,13 +565,68 @@
       "linkedin": "https://www.linkedin.com/company/mezmo/"
     }
   },
-  "seo": {
-    "metatags": {
-      "robots": "noindex"
-    }
-  },
   "description": "Explore guides, APIs, tutorials, and reference materials for collecting telemetry and using Mezmo’s SRE agent to manage production environments.",
   "redirects": [
+    {
+      "source": "/guide-to-pipeline-architecture/1--introduction",
+      "destination": "/OptTutorial/1-intro"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/2---shared-sources",
+      "destination": "/OptTutorial/2-shared-sources"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/3---configure-and-build-the-demo",
+      "destination": "/OptTutorial/3-configure-build-demo"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/4---profile-log-data",
+      "destination": "/OptTutorial/4-exploring-log-data"
+    },
+    {
+      "source": "/OptTutorial/4-profile-log-data",
+      "destination": "/OptTutorial/4-exploring-log-data"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/5---optimize-logs",
+      "destination": "/OptTutorial/5-optimize-logs"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/6---optimize-metrics",
+      "destination": "/OptTutorial/6-optimize-metrics"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/7---optimize-traces",
+      "destination": "/OptTutorial/7-optimize-traces"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/8---optimize-responsibly",
+      "destination": "/OptTutorial/8-optimize-responsively"
+    },
+    {
+      "source": "/telemetry-pipelines/data-profiling",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/telemetry-pipelines/data-profiler-processor",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/guide-to-pipeline-architecture/understanding-your-data-to-optimize-it",
+      "destination": "/docs/log-insights"
+    },
+    {
+      "source": "/telemetry-pipelines/configure-surge-detection-alerts",
+      "destination": "/telemetry-pipelines/pipeline-threshold-alerts"
+    },
+    {
+      "source": "/telemetry-pipelines/view-event-metrics",
+      "destination": "/telemetry-pipelines/monitor-data-pipelines"
+    },
+    {
+      "source": "/telemetry-pipelines/about-mezmo-flow",
+      "destination": "/telemetry-pipelines/getting-started-with-the-mezmo-platform"
+    },
     {
       "source": "/docs/search",
       "destination": "/docs/search-tips"
@@ -567,6 +637,14 @@
     },
     {
       "source": "/pipeline-api",
+      "destination": "/docs/api"
+    },
+    {
+      "source": "/docs/api-referencesk9h",
+      "destination": "/docs/api"
+    },
+    {
+      "source": "/telemetry-pipelines/api-references",
       "destination": "/docs/api"
     },
     {

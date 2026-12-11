@@ -43,36 +43,9 @@ These topics will provide you with an introduction to each type of component, an
 
 Our docs topic [Build and Deploy a Mezmo Telemetry Pipeline](/telemetry-pipelines/build-deploy-mezmo-pipeline) provides an overview of the basic Pipeline construction process, while [View and Sample Pipeline Data](/telemetry-pipelines/view-pipeline-data) will explain how to view your pipeline data in-stream and create samples to use in testing your pipeline. 
 
-### With Mezmo Flow
+### Understand Your Data with Log Insights
 
-With [Mezmo Flow](/telemetry-pipelines/about-mezmo-flow) guiding the way, you can set up your first log volume reduction pipeline in minutes! Set up your data source, then let Mezmo Flow profile your data and make recommendations for processors to reduce your log volume by as much as 50%. 
-
-#### Add a Data Source
-
-The first step is to set up the Source of your telemetry data. Your options include using the [Mezmo Agent](/telemetry-pipelines/mezmo-agent-source), an [OpenTelemetry Collector](/telemetry-pipelines/otel-collector), or [Demo Logs](/telemetry-pipelines/demo-logs-source) You can find a complete list of  [Supported Telemetry Pipeline Sources](/telemetry-pipelines/supported-telemetry-pipeline-sources) in our product documentation. 
-
-#### Create a Profile
-
-A [Data Profile](/telemetry-pipelines/data-profiling) provides you with an in-depth analysis of the most common types, volume, and sources of your incoming telemetry data. When you set up a Source with Mezmo Flow, you will generate a data profile for that source. 
-
-When the data profiler completes its analysis, you’ll see charts that provide you with information about the composition of the source logs, the most common message patterns, and a breakdown of log metrics by app, host, level, and log type.
-
-#### Add a Data Destination
-
-All telemetry pipelines terminate in a Destination like an observability tool or a storage location. When you set up a Pipeline using Mezmo Flow, [Mezmo Log Analysis](/telemetry-pipelines/log-analysis-source) is automatically added as a Destination. You can find [a complete list of supported Destinations](/telemetry-pipelines/supported-telemetry-data-destinations) in our product documentation.
-
-#### Add Processors
-
-Once Mezmo Flow has analyzed your data and presented you with a data profile, you have the ability to apply Processors to specific message patterns to reduce the volume of log data you’re sending to your destination. 
-
-1. Select the Processor you want to apply to the log data from the **Process Logs** menu.
-2. As you select a Processor, you will see the effect it has on your overall log volume. 
-3. When you’re satisfied with the results, click **Apply Processors to Pipeline**.
-4. Mezmo Flow will generate a visualization of your Pipeline, with your selected processors grouped into a [Processor Group](/telemetry-pipelines/create-processor-groups).
-5. You can now edit your Pipeline, add or edit the configuration of the components, or set up additional functionality like [In-Stream Alerts](/telemetry-pipelines/in-stream-alerts). Just click **Edit Pipeline** to get started. 
-6. When you’re finished working on your Pipeline, don’t forget to click **Deploy** to make the changes active!
-
-You can find a complete list of the available processors, along with links to configuration instructions and usage information, on our [Supported Processors](/telemetry-pipelines/supported-processors) page. 
+[Log Insights](/docs/log-insights) groups your logs into patterns and shows which patterns are new or changing, so you can see which services and messages produce the most volume before you decide what to filter, sample, or parse. Log Insights isn't turned on by default. To request it for your account, contact [Mezmo Support](mailto:support@mezmo.com).
 
 If you need more information or advice on building a telemetry pipeline to meet your data management requirements, feel free to reach out to our Technical Services team!
 

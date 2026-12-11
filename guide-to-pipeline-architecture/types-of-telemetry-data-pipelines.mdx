@@ -20,7 +20,7 @@ Data ingestion pipelines are designed to send log data to Mezmo Log Analysis.
 
 ## Data Optimization Pipelines
 
-Data optimization pipelines are designed to optimize specific types of data before sending it to observability tools and storage. These pipelines typically use processors like [Filter](/telemetry-pipelines/filter-processor), [Route](/telemetry-pipelines/route-processor), [Event to Metric](/telemetry-pipelines/event-to-metric-processor), and [Aggregate](/telemetry-pipelines/aggregate-processor) to transform the data into the format required for the destinations. The [Mezmo Data Profiler](/telemetry-pipelines/data-profiler-processor)  can help you [understand your data](/guide-to-pipeline-architecture/understanding-your-data-to-optimize-it) and provide recommendations for how to optimize it. 
+Data optimization pipelines are designed to optimize specific types of data before sending it to observability tools and storage. These pipelines typically use processors like [Filter](/telemetry-pipelines/filter-processor), [Route](/telemetry-pipelines/route-processor), [Event to Metric](/telemetry-pipelines/event-to-metric-processor), and [Aggregate](/telemetry-pipelines/aggregate-processor) to transform the data into the format required for the destinations. [Log Insights](/docs/log-insights) can help you understand your data by grouping your logs into patterns and showing which ones produce the most volume. 
 
 | Example Pipelines | Description | 
 | ---- | ---- | 

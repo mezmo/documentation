@@ -1,15 +1,27 @@
 ---
 title: "Log Insights"
-description: "Review how your log patterns change over time, compare them with an earlier period, and share a link to the view you're looking at."
+description: "Log Insights groups your logs into patterns and shows which patterns are new or changing. Compare periods and share a link to the view you're looking at."
 ---
 
-Log Insights groups your account's log lines into patterns and shows how those patterns change over a time range. Use it to see what changed in your logs compared with an earlier period, and to share that view with your team. Log Insights is one of the Insights pages, along with [Trace Insights](/docs/trace-insights) for traces and [Metrics Insights](/docs/metrics-insights) for metrics.
+Log Insights groups the logs your account receives into patterns, and shows which patterns are new or changing over a time range. Use it to find the services and messages that produce the most log volume, to spot what changed during an incident or after a deployment, and to decide what to filter, sample, or parse in your pipelines. You can also share the view you're looking at with your team. Log Insights is one of the Insights pages, along with [Trace Insights](/docs/trace-insights) for traces and [Metrics Insights](/docs/metrics-insights) for metrics.
 
-<Note>
-Log Insights must be turned on for your account. To have it turned on, [contact us](https://www.mezmo.com/contact).
-</Note>
+Log Insights replaces the Data Profiler processor, which is retired. See [The Data Profiler is retired](#the-data-profiler-is-retired).
 
-Log Insights shows data once Mezmo has processed your account's log lines into patterns. If you have just started sending logs, check back in a few minutes.
+## Turn on Log Insights
+
+Log Insights isn't turned on by default. To request it for your account, contact [Mezmo Support](mailto:support@mezmo.com).
+
+## Which logs Log Insights reads
+
+Log Insights reads the logs your account sends to Mezmo. You don't need to add a processor to a pipeline. It reads:
+
+- Logs sent to an [OpenTelemetry source](/telemetry-pipelines/open-telemetry-source).
+- Logs sent to Mezmo Log Analysis with the Mezmo Agent. Agent logs don't carry namespace, version, or node fields, so Log Insights can't break these logs down by those fields.
+
+## What to expect
+
+- Patterns appear within minutes of your first logs arriving. If you have just started sending logs, check back in a few minutes.
+- Log Insights needs about 24 hours of log history before it can show which patterns are new or changing.
 
 ## Open Log Insights
 
@@ -58,3 +70,12 @@ If a link leaves out a parameter or gives a value that isn't listed, Log Insight
 The URL doesn't keep a focused slice of the timeline or an app filter, so a shared link opens on the whole time range for all apps.
 
 Changing the time range or comparison updates the URL without adding an entry to your browser history. Selecting **Back** in your browser skips your earlier time range and comparison selections.
+
+## The Data Profiler is retired
+
+The Data Profiler processor and the features built on it are retired:
+
+- **Data Profiler processor.** You can't add a Data Profiler processor to a pipeline. A Data Profiler processor that's already in a pipeline keeps passing events, and their annotations, to the components after it, and you can still edit it, but it no longer builds a data profile.
+- **Surge Detection alerts.** To be alerted when data volume changes, use [Pipeline Threshold Alerts](/telemetry-pipelines/pipeline-threshold-alerts) or [In-Stream Alerts](/telemetry-pipelines/in-stream-alerts).
+- **Event Metrics.** Pipelines no longer collect event volume by app, host, level, and label. To watch your pipeline's data volume, see [Monitor Data Pipelines](/telemetry-pipelines/monitor-data-pipelines).
+- **Mezmo Flow log volume reduction.** Mezmo Flow no longer profiles a source or builds a log volume reduction pipeline. To build a pipeline, see [Build and Deploy a Mezmo Telemetry Pipeline](/telemetry-pipelines/build-deploy-mezmo-pipeline).
