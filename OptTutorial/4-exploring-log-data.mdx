@@ -1,0 +1,51 @@
+---
+title: "Exploring Log Data"
+description: "Build an exploration pipeline for the OpenTelemetry Demo, and use Log Insights or Pipeline Tap to find high-volume and unparsed log patterns."
+---
+
+---
+
+## Why it matters
+
+Before you optimize your logs, you need to know what they contain. Finding the noisy, high-volume, and badly structured log patterns lets you make informed decisions on filtering, parsing, and enrichment, which lowers your observability costs and makes your data more useful.
+
+In this section you will look at the OpenTelemetry Demo logs in two ways:
+
+- [Log Insights](/docs/log-insights) groups your logs into patterns and shows which patterns produce the most volume. It reads the logs sent to your OpenTelemetry source, so you don't need to add anything to a pipeline. Log Insights isn't turned on by default. To request it for your account, contact [Mezmo Support](mailto:support@mezmo.com).
+- [Pipeline Tap](/telemetry-pipelines/view-pipeline-data) shows the events flowing through a pipeline. You can use it in an exploration pipeline whether or not Log Insights is on for your account.
+
+## Step 1: Create an "Exploration" Pipeline
+
+Create a new Mezmo Pipeline by clicking [New Pipeline](https://app.mezmo.com/pipelines/pipeline/new) in the platform. Give this a name like `Log Explorer` and select `Create a blank pipeline`.
+
+<Frame caption="Create Pipeline">
+  ![Image](/images/OptTutorial/wo08xv2g4u3dhpz2vm3sidblwttg4lk1apcbzcnuze59mk9eyfxat6i9hllyznay.png)
+</Frame>
+
+## Step 2: Add OpenTelemetry Log Source
+
+Click `Add Source` and select your OpenTelemetry Log source from the `Shared Sources` list.
+
+<Frame caption="OpenTelemetry Log Source">
+  ![Image](/images/OptTutorial/evtgrgupy5nhm8cval5x4xzchzth4yp60ij9a4gbefr6q7k4zhbyqbotchkv82uz.png)
+</Frame>
+
+## Step 3: Add a Blackhole Destination
+
+Add a [Blackhole](/telemetry-pipelines/blackhole-destination) Destination connected to the OpenTelemetry Log source, and name it `Log Data Dump`. The Blackhole drops every event, so this pipeline only exists for exploring the data.
+
+## Step 4: Deploy
+
+Deploy your pipeline to start exploring your log data.
+
+## Step 5: Analyze Log Patterns
+
+If Log Insights is on for your account, open **Log Insights** and look at the patterns with the most volume. Otherwise, use [Pipeline Tap](/telemetry-pipelines/view-pipeline-data) on the OpenTelemetry Log source in your `Log Explorer` pipeline to look at the events as they arrive.
+
+Two patterns stand out:
+
+1. There is an inordinate amount of **logs simply stating a Product has been found** coming from the `product-catalog` service. This is standard type of message that contains metadata on which product was found, but it can be quite costly to retain each and every one of these.
+
+2. Unparsed events that appear to be custom Apache logs from the `frontend-proxy` service. While these are [defined in the demo code here](https://github.com/mezmo/opentelemetry-demo/blob/main/src/frontend-proxy/envoy.tmpl.yaml), we can ensure this data is structured and parsed properly to be fully searchable in any downstream Observability system.
+
+In the next section, we will build out a log data optimization pipeline to address both these concerns.

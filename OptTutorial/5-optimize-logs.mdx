@@ -7,7 +7,7 @@ description: "Build a responsive log pipeline that enriches, parses, routes by s
 
 Why it matters
 
-Log data can be incredibly valuable, but this is often dependent on context and time. By utilizing the Mezmo Data Profiles along with [Responsive Pipelines](/telemetry-pipelines/configure-responsive-pipelines) and proper parsing, teams can ensure the right data shows up at the right time in the right place with the right format.
+Log data can be incredibly valuable, but this is often dependent on context and time. By understanding your log patterns and using [Responsive Pipelines](/telemetry-pipelines/configure-responsive-pipelines) and proper parsing, teams can ensure the right data shows up at the right time in the right place with the right format.
 
 ## Step 1: Create a new Pipeline to handle and route OpenTelemetry Logs
 
@@ -92,7 +92,7 @@ function processEvent(message, metadata, timestamp, annotations) {
 
 ## Step 4: Parse Custom Apache Logs
 
-As noted in the prior section, the raw Apache data coming in from `frontend-proxy` is an unparsed, custom [format defined by the OpenTelemetry demo](https://github.com/braxtonj/opentelemetry-demo/blob/main/src/frontend-proxy/envoy.tmpl.yaml#L80). To ensure teams can take full advantage, we will parse this data with a Grok parser so that it is structured and easily searchable.
+As noted in the prior section, the raw Apache data coming in from `frontend-proxy` is an unparsed, custom [format defined by the OpenTelemetry demo](https://github.com/mezmo/opentelemetry-demo/blob/main/src/frontend-proxy/envoy.tmpl.yaml). To ensure teams can take full advantage, we will parse this data with a Grok parser so that it is structured and easily searchable.
 
 <Frame caption="Custom Apache Profile">
   ![Image](/images/OptTutorial/wc9njdkxho2qmdvr4mzqxkbdkvxyavq5eilnopsrz0chcqwvf6h40mvenhel240i.png)
@@ -179,7 +179,7 @@ You will end up with a pipeline that looks like the following
 
 ## Step 6: Aggregate Normal State Logs
 
-Now, lets optimize those noisy homepage flooding logs using a `Reduce` processor. Effectively this will let us count and aggregate mainly logs into one easy to watch signal. A common pattern is to turn this into a metric but today we will leave this as a log for the downstream tool.
+Now, let's optimize those noisy `Product Found` logs from `product-catalog` using a [Reduce](/telemetry-pipelines/reduce-processor) processor. This counts and aggregates many logs into one easy-to-watch signal. A common pattern is to turn this into a metric but today we will leave this as a log for the downstream tool.
 
 To accomplish this, create a new Route processor connected to `State Router`'s `Normal` and `Unmatched` outputs with the following configuration:
 
@@ -225,7 +225,7 @@ At this point, your pipeline should look like the following
 
 ## Step 7: Sample Normal State Logs
 
-From `Template Router: Unmatached` let's add sample 1 out of every 10 while in `Normal` state  Simply connect a `Sample` processor with the following configuration:
+From `Template Router: Unmatched`, sample 1 out of every 10 logs while in `Normal` state. Connect a [Sample](/telemetry-pipelines/sample-processor) processor with the following configuration:
 
 - Rate: `1/10`
 

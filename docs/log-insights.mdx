@@ -1,0 +1,33 @@
+---
+title: "Log Insights"
+description: "Log Insights groups your logs into patterns and shows which patterns are new or changing. Contact Mezmo Support to turn it on for your account."
+---
+
+Log Insights groups the logs your account receives into patterns, and shows which patterns are new or changing. Use it to find the services and messages that produce the most log volume, to spot what changed during an incident or after a deployment, and to decide what to filter, sample, or parse in your pipelines.
+
+Log Insights replaces the Data Profiler processor, which is retired. See [The Data Profiler is retired](#the-data-profiler-is-retired).
+
+## Turn on Log Insights
+
+Log Insights isn't turned on by default. To request it for your account, contact [Mezmo Support](mailto:support@mezmo.com).
+
+## Which logs Log Insights reads
+
+Log Insights reads the logs your account sends to Mezmo. You don't need to add a processor to a pipeline. It reads:
+
+- Logs sent to an [OpenTelemetry source](/telemetry-pipelines/open-telemetry-source).
+- Logs sent to Mezmo Log Analysis with the Mezmo Agent. Agent logs don't carry namespace, version, or node fields, so Log Insights can't break these logs down by those fields.
+
+## What to expect
+
+- Patterns appear within minutes of your first logs arriving.
+- Log Insights needs about 24 hours of log history before it can show which patterns are new or changing.
+
+## The Data Profiler is retired
+
+The Data Profiler processor and the features built on it are retired:
+
+- **Data Profiler processor.** You can't add a Data Profiler processor to a pipeline. A Data Profiler processor that's already in a pipeline keeps passing events, and their annotations, to the components after it, and you can still edit it, but it no longer builds a data profile.
+- **Surge Detection alerts.** To be alerted when data volume changes, use [Pipeline Threshold Alerts](/telemetry-pipelines/pipeline-threshold-alerts) or [In-Stream Alerts](/telemetry-pipelines/in-stream-alerts).
+- **Event Metrics.** Pipelines no longer collect event volume by app, host, level, and label. To watch your pipeline's data volume, see [Monitor Data Pipelines](/telemetry-pipelines/monitor-data-pipelines).
+- **Mezmo Flow log volume reduction.** Mezmo Flow no longer profiles a source or builds a log volume reduction pipeline. To build a pipeline, see [Build and Deploy a Mezmo Telemetry Pipeline](/telemetry-pipelines/build-deploy-mezmo-pipeline).

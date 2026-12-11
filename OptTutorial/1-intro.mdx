@@ -16,13 +16,13 @@ Before beginning, you will need the following
 
 ## Overview
 
-In this workshop, we will use the [OpenTelemetry Demo](https://github.com/open-telemetry/opentelemetry-demo) to explore how to understand and optimize telemetry data to both improve its value in identifying and resolving application issues and reduce the cost associated with maintaining that data.
+In this workshop, we will use the [OpenTelemetry Demo](https://github.com/mezmo/opentelemetry-demo) to explore how to understand and optimize telemetry data to both improve its value in identifying and resolving application issues and reduce the cost associated with maintaining that data.
 
 To accomplish this we will:
 
 - Create a OpenTelemetry Log, Metric and Trace [Shared Sources](/telemetry-pipelines/shared-sources) in Mezmo
-- [Configure OpenTelemetry collector](https://github.com/braxtonj/opentelemetry-demo/mezmo-otel-config-extras.yml) with Mezmo Shared Source credentials
-- Explore the OpenTelemetry Logs via [Data Profiling](/telemetry-pipelines/data-profiling)
+- [Configure OpenTelemetry collector](https://github.com/mezmo/opentelemetry-demo/blob/main/src/otel-collector/otelcol-config-extras.yml) with Mezmo Shared Source credentials
+- Explore the OpenTelemetry Logs with [Log Insights](/docs/log-insights) or [Pipeline Tap](/telemetry-pipelines/view-pipeline-data)
 - Send log data to [Mezmo Log Analysis](/docs)
 - [Aggregate](/telemetry-pipelines/reduce-processor) specific log patterns
 - [Parse](/telemetry-pipelines/parse-sequentially-processor) custom Apache data
@@ -34,11 +34,7 @@ To accomplish this we will:
 
 In the end, you are going to build four Pipelines that look like
 
-- Log Profiling Pipeline
-
-<Frame caption="Final Pipeline: Log Exploration">
-  ![Image](/images/OptTutorial/i2dclj12ut2g7gi1q9w8kojf642kopnl5hf3mup2ohx9okf6zap4c0iiq566urjs.png)
-</Frame>
+- Log Explorer Pipeline: the OpenTelemetry Log source connected to a Blackhole destination, for exploring the data
 
 - Log Handler Pipeline
 
