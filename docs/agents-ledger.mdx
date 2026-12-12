@@ -1,0 +1,101 @@
+---
+title: "Read What an Agent Ran With the Ledger"
+description: "Read a coding agent's tool calls back from the Mezmo Ledger by session or incident, and tell what ran, what was blocked, and what's unknown."
+---
+
+The Mezmo Ledger is a shared record of the tool calls your coding agents make. When a new session or another engineer on your account picks up an incident, they read the Ledger first. They see what already ran, what was blocked, and what's unknown, so they don't run it again. This page shows how to check that a tool call reaches the Ledger, how to read an investigation, and what the Ledger records.
+
+Before you begin, [set up Claude Code or Codex for Mezmo](./agents-quickstart). The Ledger is on once setup saves your personal access token.
+
+## Record and Read Back One Tool Call
+
+Run one harmless shell command with a marker that's unique to you, then read it back. Use this check after setup, or whenever you're not sure that records reach Mezmo.
+
+1. Choose a marker that no one else would use, such as `mezmo-ledger-check-a1b2` with your own characters at the end.
+2. Find this session's ID. In Claude Code, run `/mezmo:test` and copy the ID it prints after **This session**. In Codex, ask Codex for its current session ID.
+3. Ask the agent to run this command with your marker, on its own:
+
+   ```bash
+   printf 'mezmo-ledger-check-a1b2\n'
+   ```
+
+4. Ask the agent to call the Mezmo MCP tool `list_ledger_entries` with `session_id` set to this session's ID.
+5. Find your marker in the results. The call has a `started` record, with your command in its arguments, and a record of how it ended, such as `ran`.
+
+You can also read the Ledger in the Mezmo web app. Select **Investigations**, then select **Ledger**.
+
+If the call isn't there, check the Ledger's last send with `/mezmo:test` in Claude Code, or run `~/.mezmo/bin/mezmo-setup --status` for Codex. See [Check the Setup](./agents-quickstart#check-the-setup).
+
+## Read What Happened Before You Act
+
+### Read the Records
+
+Each tool call has a `started` record when the agent asks to run it, and usually a second record when it ends. Both carry the session ID, a call ID they share, and the tool's name.
+
+| Record | What it tells you |
+| ---- | ---- |
+| `agent.tool_call.started` | The agent asked to run the tool. On its own, it doesn't tell you whether the tool ran. |
+| `agent.tool_call.ran` | The tool ran. In Claude Code, it also succeeded. In Codex, it means only that Codex reported the call back. A shell command that exited with an error can still show `ran`. |
+| `agent.tool_call.failed` | Claude Code ran the tool and it failed, or was interrupted. Codex doesn't send this record. |
+| `agent.tool_call.not_run` | Governance blocked the call, or Claude Code's auto mode did. The record carries the reason. |
+
+A record that a call ran isn't a record that it worked. To tell whether a command did what it should, read its exit status and output where the Ledger has them, or check the system it changed. Treat a call that has only a `started` record as unknown. It can mean that someone rejected the call at the agent's permission prompt, that the agent was interrupted, or that the end record never reached Mezmo.
+
+### Pick Up an Incident Investigation
+
+When agents work on the same incident, each session joins the incident's investigation. Their records carry the same incident key, and the Ledger files them under one investigation for your account. An incident key is the source and ID of the incident, such as `pagerduty:<incident id>`, `jira:<issue key>`, or `slack:<channel id>`.
+
+To pick up an investigation:
+
+1. In Claude Code, run `/mezmo:investigate <incident>`. In Codex, ask Codex to investigate the incident, such as "investigate PagerDuty incident `<incident id>`".
+2. Before the agent changes anything, check that it called `get_ledger_investigation` with the incident's key, and read what it found.
+3. Ask the agent to list what already ran, what was blocked, and what's unknown, and to say which of those it plans to repeat and why.
+
+When the agent finishes, it closes the investigation with a status, `resolved`, `mitigated`, `ongoing`, or `no_action`, and a summary of what happened, what changed, and what's left.
+
+Agents that pick different keys for the same incident get separate investigations and don't see each other's work. One incident can have a PagerDuty incident, a Jira issue, and a Slack channel. Both plugins prefer the PagerDuty incident when there is one.
+
+## What the Ledger Records
+
+The Ledger records tool calls, not everything an agent does. Arguments and results are cut at 4,096 characters, and they aren't redacted. Keep secrets out of commands and tool arguments.
+
+| What | Claude Code | Codex |
+| ---- | ---- | ---- |
+| Which tools | Every tool call, including Read, Edit, Write, Grep, and WebFetch. The Claude desktop app's own servers aren't recorded. | Every tool Codex runs a hook for, such as `Bash`, `apply_patch`, and MCP tools. Hosted tools, such as `WebSearch`, aren't recorded. |
+| Arguments | Bash and MCP calls carry their arguments. Other built-in tools carry only what the call is about, such as a file path or URL host, never file contents or results. | Every recorded call carries its arguments. |
+| Output | Only for the tools in the output list. By default, that's the `mezmo` MCP server. | Same as Claude Code. |
+| In an investigation | Also what Claude writes between its tool calls, up to 2,000 characters each. Claude's thinking isn't recorded. | Join, close, and the tool calls between them. |
+| Not recorded | A call you reject at the permission prompt has only `started`. | A rejected call, an interrupted call, a failed `apply_patch`, and an MCP call that returns an error have only `started`. A non-zero exit shows as `ran`, with no exit status. |
+
+The output list is `keep_output_for` in `~/.mezmo/config.json`, shared by both plugins. Adding a tool to it puts everything that tool prints into the Ledger. Neither plugin records its own `get_ledger_investigation` or `list_ledger_entries` calls.
+
+If Mezmo is slow or unreachable, the plugin doesn't wait and the tool call goes ahead. Records that can't be sent wait in `~/.mezmo/ledger-spool.jsonl` on your machine, which only you can read, and are resent on later tool calls. The file keeps at most 200 records and drops the oldest past that. So a call can run without a Ledger record.
+
+To turn the Ledger off, run `/mezmo:setup ledger` in Claude Code, or run `~/.mezmo/bin/mezmo-setup --ledger off` for Codex.
+
+For every detail of what each plugin sends, see the [Claude Code README](https://github.com/mezmo/agent-plugins/tree/main/claude-code#ledger) and the [Codex README](https://github.com/mezmo/agent-plugins/tree/main/codex#ledger).
+
+## How the Ledger Differs From Other Records
+
+| Record | Where it lives | What it holds |
+| ---- | ---- | ---- |
+| Ledger | Your Mezmo account | Each tool call an agent asked to make, and how it ended, by session and investigation. |
+| [Agent Governance workflows](./governance-workflows) | Your Mezmo account | Each request Governance evaluated, and how the policy or a person decided it. A workflow doesn't record whether the call then ran. |
+| Local audit log | Your machine | A line for each call the governance plugin checks. The Ledger and the local audit log can disagree about whether a call failed. |
+| [AI Investigations](./ai-investigations) | Your Mezmo account | Root cause analyses that Mezmo AURA produces. They aren't Ledger investigations. |
+
+## Ledger Tools in Mezmo MCP
+
+| Tool | Use it to | Claude Code | Codex |
+| ---- | ---- | ---- | ---- |
+| `list_ledger_entries` | Read one session's tool calls. Pass `session_id`. | Available | Available, runs without asking |
+| `get_ledger_investigation` | Read an investigation's records before you act. Pass `incident_key`. | Available | Available, runs without asking |
+
+For other parameters, read the tool's description in your client.
+
+## Related Topics
+
+- [Set Up Claude Code or Codex for Mezmo](./agents-quickstart)
+- [Check a Governance Decision With a Sandbox Call](./agents-governance-check)
+- [Mezmo for Agents](./mezmo-for-agents)
+- [Mezmo MCP](./mezmo-mcp)

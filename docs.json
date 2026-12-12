@@ -89,6 +89,16 @@
         "tab": "Mezmo MCP and AI",
         "groups": [
           {
+            "group": "Mezmo for Agents",
+            "pages": [
+              "docs/mezmo-for-agents",
+              "docs/agents-quickstart",
+              "docs/agents-ledger",
+              "docs/agents-insights",
+              "docs/agents-governance-check"
+            ]
+          },
+          {
             "group": "Mezmo MCP and AI",
             "pages": [
               "docs/mezmo-mcp",

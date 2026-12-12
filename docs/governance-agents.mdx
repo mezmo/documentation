@@ -13,6 +13,8 @@ Each agent signs in to Mezmo with the access key of a service account. When a to
 
 The access key decides which agent is calling. The agent's instance ID is a label that helps you tell agents apart.
 
+The Claude Code and Codex plugins sign in with the user's personal access token instead. Their setup registers an agent for that token, named for the user and machine. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
+
 ## The AURA Agents List
 
 Each row on the **AURA Agents** page shows:
@@ -75,7 +77,7 @@ To add tools that the agent has not called yet, with their descriptions and argu
 
 ## Connect a Coding Agent
 
-To connect a coding agent such as Claude Code, Codex, or Cursor, install its plugin from the [mezmo/agent-plugins repository](https://github.com/mezmo/agent-plugins). Give the plugin the `url` value in the `[hitl.route]` table of the agent's configuration and the access key of the agent's service account. See [Govern Coding Agents with Governance Plugins](./governance-coding-agents).
+To connect a coding agent such as Cursor, install its plugin from the [mezmo/agent-plugins repository](https://github.com/mezmo/agent-plugins). Give the plugin the `url` value in the `[hitl.route]` table of the agent's configuration and the access key of the agent's service account. See [Govern Coding Agents with Governance Plugins](./governance-coding-agents). For Claude Code and Codex, see [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
 
 ## Agent Fields
 

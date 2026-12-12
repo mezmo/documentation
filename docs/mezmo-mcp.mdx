@@ -867,6 +867,10 @@ Windsurf also supports remote servers via the `serverUrl` field.
 
 #### Claude Code
 
+<Tip>
+The Mezmo plugin for Claude Code connects Mezmo MCP with your personal access token, so you don't add the server by hand. If you use the plugin, skip the command below. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
+</Tip>
+
 ```bash
 claude mcp add --transport http mezmo https://mcp.mezmo.com/mcp \
   --header "Authorization: Bearer <SERVICE KEY>"
@@ -1087,6 +1091,10 @@ Roo Code supports remote URLs:
 ```
 
 #### Codex CLI
+
+<Tip>
+The Mezmo plugin for Codex adds the Mezmo MCP server with only its Ledger tools turned on. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
+</Tip>
 
 Add to `~/.codex/config.toml`:
 

@@ -20,7 +20,7 @@ Agent Governance is available when it is enabled for your account. In the Mezmo 
 
 Agent Governance connects four parts:
 
-- **Agents.** An agent is an AURA instance, or a coding agent with a governance plugin, registered to your Mezmo account. Each agent signs in with its own service account, which tells Mezmo which agent is asking. See [Governed Agents](./governance-agents).
+- **Agents.** An agent is an AURA instance, or a coding agent with a governance plugin, registered to your Mezmo account. Each agent signs in with its own credentials, which tell Mezmo which agent is asking. Most agents use a service account. The Claude Code and Codex plugins use the person's personal access token. See [Governed Agents](./governance-agents).
 - **Policies.** A policy is a versioned set of rules. Each rule matches tool calls by the tool's namespace, the tool's name, or the arguments the agent passed, and gives an outcome: **Allow**, **Require Approval**, or **Deny**. A call that no rule matches gets the policy's fallthrough outcome. See [Agent Governance Policies](./governance-policies).
 - **Workflows.** Every request that Mezmo evaluates against a policy is recorded as a workflow, with its tool calls and the decision for each one. A workflow that needs a person stays **Pending** until someone approves or denies it, or until it expires. See [Agent Governance Workflows](./governance-workflows).
 - **Approvers.** A policy can name an approving role. Only members of that role can approve or deny the calls that the policy holds. Approvers can decide in the Mezmo web app or from a notice in Slack or Microsoft Teams. See [Approve Agent Governance Requests in Slack](./governance-slack-approvals) and [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals).
@@ -49,6 +49,7 @@ Set up Agent Governance in this order, so that each agent has a policy as soon a
 5. Connect the agent to Mezmo:
    - For an AURA agent, [connect the agent to AURA](./governance-agents#connect-the-agent-to-aura) by adding the configuration from the registration wizard to the agent's `config.toml`.
    - For a coding agent, [install the governance plugin](./governance-coding-agents#install-a-plugin) and give it the URL and service account token from the registration wizard.
+   - For Claude Code or Codex, [set up the Mezmo plugin](./agents-quickstart) with your personal access token instead. Setup registers the agent for you.
 6. [Review workflows](./governance-workflows) as the agent works, and approve or deny the requests that the policy holds.
 
 ## Find Agent Governance in Mezmo

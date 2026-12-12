@@ -1,0 +1,33 @@
+---
+title: "Mezmo for Agents"
+description: "Choose the Mezmo guide for your coding agent job, such as sharing what an agent ran, narrowing what changed, or setting a boundary on a tool call."
+---
+
+Mezmo for Agents connects coding agents, such as Claude Code and Codex, to your Mezmo account. The agent records its tool calls in Mezmo, reads your telemetry through [Mezmo MCP](./mezmo-mcp), and can ask Mezmo before it runs a tool call. Use this page to pick the guide for the job you have.
+
+If you already have a Mezmo account, start with [Set Up Claude Code or Codex for Mezmo](./agents-quickstart). If you don't have an account, [contact us](https://www.mezmo.com/contact).
+
+## Start With What You Need to Do
+
+| What gets in your way | Start with | What you do |
+| ---- | ---- | ---- |
+| **Limited coordination.** A new session or another engineer can't tell what an agent already did. | [Ledger](./agents-ledger) | Pick up an investigation from a session or incident ID, and see what ran, what was blocked, and what's unknown. |
+| **Inconsistent results.** Agents repeat the same mistakes, or solve the same problem in different ways. | Memory | See whether a lesson your team reviewed applies to the problem in front of you. Memory isn't generally available. To ask about it, [contact us](https://www.mezmo.com/contact). |
+| **Rising cost.** Agents read more raw telemetry than they need. | [Insights](./agents-insights) | Narrow what changed between two time windows before you read raw logs, metrics, or traces. |
+| **Unsafe delegation.** An agent can run a tool call you would want to check first. | [Governance](./agents-governance-check) | Set a boundary on a tool call, and send risky calls to a person for approval. |
+
+## Set Up Once
+
+The Ledger and Governance guides start from the same setup. [Set Up Claude Code or Codex for Mezmo](./agents-quickstart) installs the Mezmo plugin, saves a Mezmo personal access token on your machine, and checks that the agent reaches your account.
+
+## Product Reference
+
+- [Mezmo MCP](./mezmo-mcp): every Mezmo MCP tool, its parameters, and setup for other MCP clients.
+- [Agent Governance](./agent-governance): policies, governed agents, workflows, and approvals.
+- [Govern Coding Agents with Governance Plugins](./governance-coding-agents): the governance plugins for other coding agents and agent SDKs.
+- [Log Insights](./log-insights): log patterns in the Mezmo web app.
+- [AI Investigations](./ai-investigations): root cause analyses that Mezmo AURA produces.
+
+## Related Topics
+
+- [Mezmo agent plugins on GitHub](https://github.com/mezmo/agent-plugins)

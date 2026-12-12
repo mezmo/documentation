@@ -39,7 +39,7 @@ Mezmo identifies the agent from the service account token the plugin sends, and 
 <Warning title="Some setups run tools without a check">
 In these cases, tool calls run without asking Mezmo:
 
-- The Claude Code and Codex plugins have no token. Set `MEZMO_GOVERNANCE_REQUIRED=1` to deny every call instead.
+- Governance isn't turned on yet in the Claude Code or Codex plugin. Both let every call run until setup turns Governance on. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
 - Codex hasn't trusted the hooks in `/hooks`. Codex skips untrusted hooks without a warning, and you trust them again after each plugin update.
 - The agent's own hook timeout ends before the plugin decides. This applies to Codex, Gemini CLI, GitHub Copilot, and Droid. Keep the agent's hook timeout above the plugin's.
 - The OpenCode plugin fails to load.
@@ -49,7 +49,7 @@ The repository's [Install by hand](https://github.com/mezmo/agent-plugins#instal
 
 Each plugin sends Mezmo the tool name and its full arguments, such as the shell command, the file path, and the file content for write tools. Write policies on the assumption that Mezmo sees every argument, and keep secrets out of tool arguments.
 
-The Claude Code and Codex plugins also send each tool call to the Mezmo ledger, which is on by default once the plugin has a token. For Bash and MCP calls, the ledger record includes the arguments and the tool's result or error, each cut at 4,096 characters. To turn this off, set the Claude Code plugin's `ledger_enabled` option to false, or run `./mezmo-governance setup codex --no-ledger` for Codex. Other plugins keep tool results on your machine. The repository's [What leaves your machine](https://github.com/mezmo/agent-plugins#what-leaves-your-machine) section lists what each plugin sends.
+The Claude Code and Codex plugins also send each tool call to the Mezmo Ledger, which is on once setup saves a personal access token. Records carry arguments cut at 4,096 characters. They keep a tool's output only for the tools in the plugin's output list, which by default is the `mezmo` MCP server. To turn the Ledger off, run `/mezmo:setup ledger` in Claude Code, or run `~/.mezmo/bin/mezmo-setup --ledger off` for Codex. See [Read What an Agent Ran With the Ledger](./agents-ledger). Other plugins keep tool results on your machine. The repository's [What leaves your machine](https://github.com/mezmo/agent-plugins#what-leaves-your-machine) section lists what each plugin sends.
 
 <Note>
 Coverage differs by agent. For example, the Claude Code plugin governs only Bash and MCP tool calls, and other built-in tools such as Read and Write run without a check. What each plugin governs, and whether it blocks the tool when the plugin itself fails, is listed in the repository's [Install by hand](https://github.com/mezmo/agent-plugins#install-by-hand) table.
@@ -71,6 +71,10 @@ Each spelling of a flag is a separate argument. For example, `--force` gives `fl
 ## Set Up a Coding Agent in Mezmo
 
 Register each coding agent in Mezmo before you install its plugin, so Mezmo can recognize its tool calls.
+
+<Note>
+The Claude Code and Codex plugins don't use these steps. They use your personal access token, and their setup registers an agent for it. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart). Use the steps below for the other agents and SDKs.
+</Note>
 
 Before you begin, [create a policy](./governance-policies#create-a-policy) for the agent. In policy rules, the tool namespace is the plugin's namespace, such as `claude_code`, `codex`, or `cursor`, or the MCP server name for an MCP tool. Each plugin's README in the repository lists its tool names.
 
@@ -124,7 +128,7 @@ To install a plugin:
 
 Keep the cloned folder where it is. Pi loads the plugin from that folder, and Claude Code uses it as the plugin's marketplace.
 
-To see the agent names that `install` accepts, run `./mezmo-governance agents`. To install every supported agent on your `PATH`, use `--all` in place of the agent name. Some agents need an extra step after the install. For example, Codex runs the hooks only after you trust them in `/hooks`, and Claude Code can store the token with `/mezmo:setup governance`, in the macOS Keychain or, on Linux, in `~/.claude/.credentials.json`, readable only by you. See the repository's README for each agent's steps, and for the SDK integrations.
+To see the agent names that `install` accepts, run `./mezmo-governance agents`. To install every supported agent on your `PATH`, use `--all` in place of the agent name. Some agents need an extra step after the install. For example, Codex runs the hooks only after you trust them in `/hooks`. Claude Code and Codex finish setup with a personal access token. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart). See the repository's README for each agent's steps, and for the SDK integrations.
 
 ## Check the Setup
 

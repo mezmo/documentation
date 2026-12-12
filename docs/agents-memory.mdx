@@ -1,0 +1,40 @@
+---
+title: "Mezmo Memory"
+description: "Learn how Mezmo Memory turns evidence from past incidents into reviewed lessons, and when an agent shouldn't reuse a lesson."
+hidden: true
+---
+
+<Note>
+Memory is in a limited pilot and isn't generally available. This page describes the concepts. To ask about the pilot, [contact us](https://www.mezmo.com/contact).
+</Note>
+
+Mezmo Memory keeps what your team has learned from past incidents as lessons that a person reviewed. When an agent works on a new problem, it checks whether a reviewed lesson applies, and cites the evidence behind it. Memory helps agents give the same answer to the same problem, instead of working each one out from scratch.
+
+Memory and the [Ledger](./agents-ledger) do different jobs. The Ledger is the shared record of what agents ran. Memory is the shared understanding your team has reviewed.
+
+## How a Lesson Is Made
+
+A lesson moves through these stages in order:
+
+1. **Candidate evidence.** Mezmo collects evidence from past incidents, such as what happened, what was tried, and what resolved it.
+2. **Proposed lesson.** Mezmo proposes a lesson from that evidence. A proposed lesson says what was learned, when it applies, and which evidence supports it.
+3. **Human approval.** A person on your team reviews the proposed lesson, and approves or rejects it. Agents don't reuse a lesson that nobody approved.
+4. **Reuse.** When an agent meets a problem that the lesson applies to, it reuses the lesson, and cites the evidence the lesson rests on.
+
+## When an Agent Shouldn't Reuse a Lesson
+
+A lesson is only as good as its fit to the problem. An agent says so when a lesson doesn't fit, rather than forcing it:
+
+- **A lookalike.** The new problem looks like the one in the lesson, but the conditions the lesson applies to don't hold. For example, the same error message comes from a different service or a different cause. The agent says that the lesson doesn't apply, and works from current data.
+- **A stale lesson.** The evidence behind the lesson is old, or the systems it describes have changed. The agent says that the lesson may be out of date, and checks it against current data before relying on it.
+- **No lesson.** No reviewed lesson covers the problem. The agent says so, and works from current data.
+
+## What Memory Doesn't Do
+
+- Memory doesn't run anything. A lesson informs what an agent does next. Any tool call the agent makes still goes through [Agent Governance](./agent-governance) when Governance is on.
+- Memory doesn't approve lessons on its own. A person approves each lesson before agents reuse it.
+
+## Related Topics
+
+- [Read What an Agent Ran With the Ledger](./agents-ledger)
+- [Mezmo for Agents](./mezmo-for-agents)

@@ -1,0 +1,65 @@
+---
+title: "Find What Changed With Insights"
+description: "Ask an AI agent to compare two time windows with the Mezmo MCP Insights tools, and find the strongest signal in your logs, metrics, and traces before it reads raw data."
+---
+
+When something slows down after a deploy, an agent can read a lot of raw telemetry before it finds what changed. The Insights tools in [Mezmo MCP](./mezmo-mcp) answer a narrower question first: what changed between two time windows. They read Mezmo's analysis of your logs, metrics, and traces, and return patterns, anomalies, and service edges that point to the evidence. This page walks through one read-only "what changed?" check after a deploy.
+
+You don't need the Mezmo plugin for this guide. Any MCP client connected to Mezmo MCP can call these tools. The tools find where behavior changed. They don't tell you why, so confirm a cause in the raw data and the systems involved.
+
+## Before You Begin
+
+- Send logs, metrics, or traces from the services you want to check to Mezmo. To send them with OpenTelemetry, see [OpenTelemetry Source](../telemetry-pipelines/open-telemetry-source).
+- Connect an MCP client to Mezmo MCP. See [Mezmo MCP](./mezmo-mcp#installation), or [set up Claude Code for Mezmo](./agents-quickstart). Codex setup turns on only the Ledger tools, so the Insights tools aren't available in Codex with that setup.
+- Check which tools your client lists. Each set of tools appears only when Mezmo has analyzed that kind of data for your account:
+
+| Data | Tools | Appear when |
+| ---- | ---- | ---- |
+| Logs | `get_log_overview`, `find_log_patterns`, `get_log_pattern_series`, `get_log_dimension_changes` | Mezmo reports that your account has distilled log data. See [Log Pattern Analysis](./mezmo-mcp#11-log-pattern-analysis). |
+| Metrics | `get_metric_analysis_overview`, `list_metric_analysis_series`, `find_metric_analysis_anomalies`, `get_metric_analysis_series_values` | Metric analysis is available for your account, and it has analyzed metric series seen within the past month. See [Metric Analysis](./mezmo-mcp#12-metric-analysis). |
+| Traces | `get_service_graph`, `find_degraded_service_edges`, `list_service_latency_summaries`, `get_service_failure_rates`, `get_service_failures`, `list_failed_traces`, `get_trace_spans` | Mezmo has analyzed trace data from your account within about the last 24 hours. See [Trace Analysis](./mezmo-mcp#8-trace-analysis). |
+
+If a set of tools doesn't appear, Mezmo has no analyzed data of that kind for your account yet. A call to a hidden tool returns a `tool not found` error. Work with the data you have, and say which kind is missing when you report what you found.
+
+## Find What Changed After a Deploy
+
+This example checks a label-processing service, `label-processor`, that falls behind after a deploy at 14:00 UTC. Use your own service name and times.
+
+1. Choose two windows of the same length. The current window starts at the deploy, and the baseline window ends at the deploy. Give both as RFC3339 timestamps, such as `2026-01-15T14:00:00Z` to `2026-01-15T15:00:00Z`, and `2026-01-15T13:00:00Z` to `2026-01-15T14:00:00Z`.
+2. Ask the agent to compare the windows before it reads raw logs, and to cite each signal. For example:
+
+   > Compare 14:00 to 15:00 UTC today with 13:00 to 14:00 UTC for label-processor. Use the Mezmo Insights tools: rank apps by error change, find changed log patterns, find metric anomalies that started in the current window, and find degraded service edges. Don't read raw logs yet. For each signal, give the tool, the ID it returned, and the numbers that support it.
+
+3. Check which signal the evidence supports most strongly. Look for these:
+   - A log pattern that's novel or changed in the current window, with its `template_id` and change score, from `find_log_patterns`.
+   - A metric anomaly that started after the deploy, with its `series_fingerprint`, from `find_metric_analysis_anomalies`.
+   - A service edge whose latency rose past the threshold with enough samples, with its `edge_key`, from `find_degraded_service_edges`.
+4. Ask the agent to confirm the strongest signal over a longer range. For a log pattern, call `get_log_pattern_series` with the `template_id` and `breakdown` set to `version`, to see whether the pattern follows the new version. For a metric, call `get_metric_analysis_series_values` with the `series_fingerprint`.
+5. Read raw data only for that signal. Pass the app, host, severity, and time range from the result to a log analysis tool, such as `analyze_logs_for_root_cause_time_range`, or pass a `trace_id` to `get_trace_spans`.
+
+These tools only read. They don't change your pipelines or data.
+
+## Tell a Real Zero From Missing Data
+
+An empty or low result isn't always a real zero. Check which case you have before you report it:
+
+- **A real zero.** The tool is available, the window is complete, and nothing matched. For example, `list_failed_traces` indexes only traces with a failed span, so an empty result means no failures in that window.
+- **Absent data.** The tool doesn't appear, or the data it needs doesn't exist. A missing edge in `get_service_graph` doesn't prove that the call never happens. `get_metric_analysis_series_values` returns no values when the series has no data in the window.
+- **A partial or delayed window.** Log counts trail real time by seconds, and a window marked `partial: true` is still filling. Trace data lags by a couple of minutes. The latency summaries behind `find_degraded_service_edges` can lag by hours and fill in later. While a baseline is too short, `query_info.history_insufficient` is set, and deviation and change scores are null.
+
+When you're not sure which case you have, rerun the check later, or widen the window.
+
+## Insights and Log Insights
+
+Log Insights is one Mezmo feature. It's a view in the Mezmo web app that groups your logs into patterns and shows which are new or changing. It isn't turned on by default, and it needs about 24 hours of log history before it shows what changed. See [Log Insights](./log-insights). The Insights tools on this page are how an agent reads Mezmo's analysis of your logs, metrics, and traces through Mezmo MCP.
+
+## Keep a Record of What the Agent Read
+
+With the [Ledger](./agents-ledger) on, the Claude Code and Codex plugins save a small reference each time an Insights read succeeds, such as the `template_id` or `edge_key` it returned. Later tool call records in the session carry these references, so you can see what the agent had read when it acted. The references never include the tool's output.
+
+## Related Topics
+
+- [Mezmo MCP](./mezmo-mcp)
+- [Log Insights](./log-insights)
+- [Read What an Agent Ran With the Ledger](./agents-ledger)
+- [Mezmo for Agents](./mezmo-for-agents)
