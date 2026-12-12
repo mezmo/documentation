@@ -3,7 +3,7 @@ title: "Set Up Claude Code or Codex for Mezmo"
 description: "Install the Mezmo plugin for Claude Code or Codex, and save a personal access token without pasting it into the chat."
 ---
 
-Set up the Mezmo plugin for Claude Code or Codex once. Then every session on your machine records its tool calls in the Mezmo Ledger and connects to [Mezmo MCP](./mezmo-mcp). You can also turn on Mezmo Governance, so the agent asks Mezmo before it runs a tool call. Each plugin uses one Mezmo personal access token for all of these.
+Set up the Mezmo plugin for Claude Code or Codex once. Then new sessions of that client on your machine record the tool calls the plugin supports in the Mezmo Ledger, and connect to [Mezmo MCP](./mezmo-mcp). You can also turn on Mezmo Governance, so the agent asks Mezmo before it runs a tool call. Each plugin uses one Mezmo personal access token for all of these.
 
 This page covers Claude Code and Codex. For other coding agents and agent SDKs, see [Govern Coding Agents with Governance Plugins](./governance-coding-agents). To connect another MCP client straight to Mezmo MCP with a service key, see [Mezmo MCP](./mezmo-mcp#installation).
 
@@ -11,8 +11,8 @@ This page covers Claude Code and Codex. For other coding agents and agent SDKs, 
 
 | Part | Claude Code | Codex |
 | ---- | ---- | ---- |
-| Ledger | On once setup saves a token. Records every tool call Claude Code makes. | On once setup saves a token. Records every tool call Codex runs a hook for. |
-| Mezmo MCP | Adds the `mezmo` server with all of its tools. Claude Code asks before each MCP tool call unless you allow it. | Adds the `mezmo` server with only `get_ledger_investigation` and `list_ledger_entries` turned on. These run without asking. |
+| Ledger | On once setup saves a token. Records the tool calls listed in [What the Ledger Records](./agents-ledger#what-the-ledger-records). | On once setup saves a token, and the Mezmo hooks are trusted. Records the tool calls Codex runs a Mezmo hook for. |
+| Mezmo MCP | Adds the `mezmo` server. The session lists the tools Mezmo MCP makes available to your account. Claude Code asks before each MCP tool call unless you allow it. | Adds the `mezmo` server with only `get_ledger_investigation` and `list_ledger_entries` turned on. These run without asking. |
 | Governance | Off until you turn it on. Checks Bash and MCP tool calls. | Off until you turn it on. Checks each tool call Codex runs a hook for. |
 
 For what each plugin sends to Mezmo, see [What the Ledger Records](./agents-ledger#what-the-ledger-records). For how Governance decides, see [Check a Governance Decision With a Sandbox Call](./agents-governance-check).

@@ -3,7 +3,7 @@ title: "Check a Governance Decision With a Sandbox Call"
 description: "Run harmless sandbox commands from Claude Code or Codex to confirm that Agent Governance allows, denies, and holds tool calls, and find each decision in Mezmo."
 ---
 
-Before you rely on Agent Governance for Claude Code or Codex, check one narrow case end to end. You add rules that match only harmless sandbox commands, run each command, and find Mezmo's real decision and what happened next. This page shows the check for an allowed call, a denied call, and a call held for approval.
+Before you rely on Agent Governance for Claude Code or Codex, check one narrow case end to end. You add rules to a test policy that match only harmless sandbox commands. Then you run each command, and find Mezmo's real decision and what happened next. This page shows the check for an allowed call, a denied call, and a call held for approval.
 
 For how policies, agents, and workflows fit together, see [Agent Governance](./agent-governance).
 
@@ -19,29 +19,40 @@ A live call that shows up on the **Workflows** page shows that Mezmo decided a c
 
 ## Before You Begin
 
-- [Set up Claude Code or Codex for Mezmo](./agents-quickstart) with Governance turned on.
-- Find out which policy applies to your agent, and get `policy` Write on it, or ask the person who has it to add the rules. Setup registers your agent on the **Agents** page, named for your user and machine.
-- To see workflows, you need `workflow` Read. To approve or deny the held call, you need `workflow` Write, and membership in the policy's approving role if it names one. See [Permissions](./agent-governance#permissions).
+<Warning title="Use a test policy, not a production policy">
+Run this check only in an isolated non-production Mezmo account, or with a test policy that's assigned only to your test agent. Don't add the sample rules to a production policy or to your account's default policy. Accepted policy changes take effect right away, for every agent the policy governs.
+</Warning>
+
+- [Set up Claude Code or Codex for Mezmo](./agents-quickstart) with Governance turned on, using a personal access token for the account you test in. Setup registers your agent on the **AURA Agents** page, named for your user and machine. Setup assigns it no policy, so Mezmo applies the account's default policy until you assign another.
+- To create the test policy, you need `policy` Write. To assign it to your agent, you need `agent` Write. If you don't have them, ask an admin to follow the steps below. See [Permissions](./agent-governance#permissions).
+- To see workflows, you need `workflow` Read. To approve or deny the held call, you need `workflow` Write, and membership in the policy's approving role if it names one.
 - Choose a marker that's unique to you, such as `a1b2`. The examples below use it.
 
-## Add Rules for the Sandbox Commands
+## Create a Test Policy for the Sandbox Commands
 
-Add rules that match only three sandbox commands, so no other tool call changes outcome. Accepted policy changes take effect right away, so change the policy through a draft and check it before you accept it.
+Each rule matches only the `echo` command with your marker, so no other tool call gets an outcome from a rule.
 
-1. On the **Policies** page, open the policy that applies to your agent, and start a draft. See [Change a Policy](./governance-policies#change-a-policy).
-2. Add a rule with these settings:
-   - **Match On**: **Tool Namespace** is `claude_code` for Claude Code, or `codex` for Codex. **Tool-Call Arguments**: `arg_1` is `mezmo-allow-a1b2`.
+1. On the **Policies** page, select **New Policy**, and name it so it's clearly a test, such as `sandbox-check-a1b2`. See [Create a Policy](./governance-policies#create-a-policy).
+2. On the **Rules** step, add a rule with these settings:
+   - **Match On**: select **Tool Namespace**, **Tool Name**, and **Tool-Call Arguments**.
+   - **Tool Namespace**: `claude_code` for Claude Code, or `codex` for Codex.
+   - **Tool Name**: `Bash`.
+   - **Tool-Call Arguments**: `program` **is (`eq`)** `echo`, and `arg_1` **is (`eq`)** `mezmo-allow-a1b2`.
    - **Outcome When This Rule Matches**: **Allow**.
-3. Add a second rule with the same namespace. Set `arg_1` to `mezmo-deny-a1b2`, and set the outcome to **Deny**. Enter a **Code**, such as `SANDBOX_DENY`, and a **Message Shown to the Caller**.
-4. Add a third rule with the same namespace. Set `arg_1` to `mezmo-hold-a1b2`, and set the outcome to **Require Approval**.
-5. Select **Evaluate Draft**. Add the tool call `claude_code.Bash` or `codex.Bash`, with the arguments `program` set to `echo` and `arg_1` set to each marker in turn. Confirm that each call gets the outcome you expect.
-6. Accept the draft.
+3. Add a second rule with the same namespace, tool name, and `program` match. Set `arg_1` to `mezmo-deny-a1b2`, and set the outcome to **Deny**. Enter a **Code**, such as `SANDBOX_DENY`, and a **Message Shown to the Caller**.
+4. Add a third rule with the same namespace, tool name, and `program` match. Set `arg_1` to `mezmo-hold-a1b2`, and set the outcome to **Require Approval**.
+5. On the **Fallthrough** step, select **Deny Outright**, so a call that no sample rule matches doesn't run while the test policy is assigned. See [Choose the Fallthrough](./governance-policies#choose-the-fallthrough).
+6. Finish the wizard, and select **Create Policy**.
+7. On the policy's detail page, select **Run Evaluation**. Add the tool call `claude_code.Bash` or `codex.Bash`, with the arguments `program` set to `echo` and `arg_1` set to each marker in turn. Confirm that each call gets the outcome you expect. See [Evaluate a Policy](./governance-policy-testing#evaluate-a-policy).
+8. On the **AURA Agents** page, edit your test agent, and on the **Policy** step, choose the test policy. Note the policy it had before, so you can restore it. See [Edit an Agent](./governance-agents#edit-an-agent).
 
 The plugins split each shell command into parts and send each part's program and arguments, so `echo mezmo-deny-a1b2` arrives with `program` set to `echo` and `arg_1` set to `mezmo-deny-a1b2`. See [Write Rules for Claude Code Bash Commands](./governance-coding-agents#write-rules-for-claude-code-bash-commands).
 
+While the test policy is assigned, it decides every governed call from your test agent, and the fallthrough denies the rest. Use the agent only for this check until you restore its policy.
+
 ## Run the Sandbox Commands
 
-In a session that started after you accepted the draft, ask the agent to run each command on its own.
+After you assign the test policy, ask the agent to run each command on its own.
 
 1. Ask the agent to run `echo mezmo-allow-a1b2`. The command runs.
 2. Ask the agent to run `echo mezmo-deny-a1b2`. The agent shows that the call was blocked, with your rule's message.
@@ -69,9 +80,9 @@ If a sandbox command ran without a workflow, Governance didn't check it. Check t
 
 These hold once Governance is on. Until then, both plugins let every call run and send nothing to Governance. For the full list for each client, see the [Install by hand](https://github.com/mezmo/agent-plugins#install-by-hand) table in the plugins repository.
 
-## Remove the Sandbox Rules
+## Remove the Test Policy
 
-When you finish the check, start a new draft of the policy, delete the three sandbox rules, and accept the draft.
+When you finish the check, edit your test agent on the **AURA Agents** page, and assign the policy it had before. Then delete the test policy if you no longer need it. See [Delete a Policy](./governance-policies#delete-a-policy).
 
 ## Related Topics
 
