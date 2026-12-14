@@ -1,24 +1,33 @@
 ---
-title: "Mezmo for Agents"
-sidebarTitle: "Docs Home"
-description: "Connect Claude Code or Codex to Mezmo, then read back what an agent ran or find what changed after a deploy."
+title: "Get started with Mezmo"
+sidebarTitle: "Home"
+description: "Find the right starting guide for your agents, telemetry, or logs."
 ---
 
-Connect your coding agents to your Mezmo account. The agent records its tool calls in the Mezmo Ledger and reads your telemetry through Mezmo MCP. It can also ask Mezmo before it runs a tool call.
+When agents work on live systems, you need to know what changed, what already ran, and which actions still need a person. Mezmo helps agents find the evidence they need, pick up each other's work, and bring people in before a sensitive action runs.
 
-<Card title="Set Up Claude Code or Codex" icon="terminal" href="./docs/agents-quickstart" cta="Start the quickstart">
-  Install the Mezmo plugin, save a personal access token without pasting it into the chat, and check that the agent reaches your account.
-</Card>
+## What are you trying to do today?
 
-After setup, pick the guide for the job you have on [Mezmo for Agents](./docs/mezmo-for-agents).
+<Columns cols={2}>
+  <Card title="Figure out what changed" icon="magnifying-glass" href="./docs/agents-insights" cta="Compare two time windows">
+    Errors went up around a deploy. Compare logs, metrics, and traces from before and after so your agent starts with what changed instead of reading everything.
+  </Card>
+  <Card title="Pick up where another agent left off" icon="list-check" href="./docs/agents-ledger" cta="Record and read back a tool call">
+    Someone hands you an investigation halfway through. Check what the agent ran, what was blocked, and what you still need to verify before repeating any work.
+  </Card>
+  <Card title="Put an approval in front of a risky action" icon="shield" href="./docs/agents-governance-check" cta="Test a policy in a sandbox">
+    You want an agent to investigate freely but pause before it makes a sensitive change. Test one harmless call and see what it looks like when the policy allows, blocks, or holds it for approval.
+  </Card>
+  <Card title="Keep the next agent from relearning the same lesson" icon="book-open" href="https://www.mezmo.com/contact" cta="Ask about Memory">
+    The usual fix failed last time, and the next agent has no way to know. Start with one incident lesson your team has reviewed, including when it applies. Contact Mezmo to ask about Memory access.
+  </Card>
+</Columns>
 
-## Try a First Job
+Already know you want to connect a coding agent? [Set up Claude Code or Codex](./docs/agents-quickstart) and read back one tool call to check that it worked.
 
-- [Read what an agent ran](./docs/agents-ledger): run one harmless command, then read it back from the Ledger. See what ran, what was blocked, and what's unknown.
-- [Find what changed after a deploy](./docs/agents-insights): compare two time windows with the Mezmo MCP Insights tools before the agent reads raw logs, metrics, or traces. The Codex plugin setup doesn't turn on these tools.
+## Working with telemetry or logs?
 
-## Other Mezmo Docs
+- [Collect, process, and route telemetry](./telemetry-pipelines/getting-started-with-mezmo-telemetry-pipeline) with Pipelines. The [Platform docs](./mezmo-platform) also cover Mezmo Edge.
+- [Send and search your logs](./docs/mezmo-quick-start-guide) with Log Management.
 
-- [Platform](./mezmo-platform): Find [Pipelines](./telemetry-pipelines/about-mezmo-telemetry-pipelines), including Mezmo Edge, and [Log Management](./docs/about-mezmo-log-analysis).
-- [AURA](./aura): Mezmo's open source agent harness for SRE work. AURA is a separate product. You don't need it to use Mezmo for Agents.
-- [API Reference](./docs/api): the Mezmo API for Log Analysis and Pipeline workflows.
+If you're looking for Mezmo's open source agent harness or working directly with the API, go to the [AURA docs](./aura) or the [API Reference](./docs/api).
