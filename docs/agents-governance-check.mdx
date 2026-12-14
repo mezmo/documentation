@@ -27,10 +27,11 @@ Run this check only in an isolated non-production Mezmo account, or with a test 
 - To create the test policy, you need `policy` Write. To assign it to your agent, you need `agent` Write. If you don't have them, ask an admin to follow the steps below. See [Permissions](./agent-governance#permissions).
 - To see workflows, you need `workflow` Read. To approve or deny the held call, you need `workflow` Write, and membership in the policy's approving role if it names one.
 - Choose a marker that's unique to you, such as `a1b2`. The examples below use it.
+- Note the ID of the session you run the check in, before you assign the test policy. In Claude Code, run `/mezmo:test` and copy the ID it prints after **This session**. `/mezmo:test` runs shell commands that the test policy denies. In Codex, ask Codex for its current session ID.
 
 ## Create a Test Policy for the Sandbox Commands
 
-Each rule matches only the `echo` command with your marker, so no other tool call gets an outcome from a rule.
+The first three rules each match only the `echo` command with your marker. The fourth lets the agent read the Ledger back. No other tool call gets an outcome from a rule.
 
 1. On the **Policies** page, select **New Policy**, and name it so it's clearly a test, such as `sandbox-check-a1b2`. See [Create a Policy](./governance-policies#create-a-policy).
 2. On the **Rules** step, add a rule with these settings:
@@ -41,10 +42,15 @@ Each rule matches only the `echo` command with your marker, so no other tool cal
    - **Outcome When This Rule Matches**: **Allow**.
 3. Add a second rule with the same namespace, tool name, and `program` match. Set `arg_1` to `mezmo-deny-a1b2`, and set the outcome to **Deny**. Enter a **Code**, such as `SANDBOX_DENY`, and a **Message Shown to the Caller**.
 4. Add a third rule with the same namespace, tool name, and `program` match. Set `arg_1` to `mezmo-hold-a1b2`, and set the outcome to **Require Approval**.
-5. On the **Fallthrough** step, select **Deny Outright**, so a call that no sample rule matches doesn't run while the test policy is assigned. See [Choose the Fallthrough](./governance-policies#choose-the-fallthrough).
-6. Finish the wizard, and select **Create Policy**.
-7. On the policy's detail page, select **Run Evaluation**. Add the tool call `claude_code.Bash` or `codex.Bash`, with the arguments `program` set to `echo` and `arg_1` set to each marker in turn. Confirm that each call gets the outcome you expect. See [Evaluate a Policy](./governance-policy-testing#evaluate-a-policy).
-8. On the **AURA Agents** page, edit your test agent, and on the **Policy** step, choose the test policy. Note the policy it had before, so you can restore it. See [Edit an Agent](./governance-agents#edit-an-agent).
+5. Add a fourth rule, so the agent can read the Ledger while the test policy is assigned:
+   - **Match On**: select **Tool Namespace** and **Tool Name**.
+   - **Tool Namespace**: `mezmo`. Both plugins send Mezmo MCP tool calls under this namespace.
+   - **Tool Name**: `list_ledger_entries`.
+   - **Outcome When This Rule Matches**: **Allow**.
+6. On the **Fallthrough** step, select **Deny Outright**, so a call that no rule matches doesn't run while the test policy is assigned. See [Choose the Fallthrough](./governance-policies#choose-the-fallthrough).
+7. Finish the wizard, and select **Create Policy**.
+8. On the policy's detail page, select **Run Evaluation**. Add the tool call `claude_code.Bash` or `codex.Bash`, with the arguments `program` set to `echo` and `arg_1` set to each marker in turn. Also add the tool call `mezmo.list_ledger_entries`. Confirm that each call gets the outcome you expect. See [Evaluate a Policy](./governance-policy-testing#evaluate-a-policy).
+9. On the **AURA Agents** page, edit your test agent, and on the **Policy** step, choose the test policy. Note the policy it had before, so you can restore it. See [Edit an Agent](./governance-agents#edit-an-agent).
 
 The plugins split each shell command into parts and send each part's program and arguments, so `echo mezmo-deny-a1b2` arrives with `program` set to `echo` and `arg_1` set to `mezmo-deny-a1b2`. See [Write Rules for Claude Code Bash Commands](./governance-coding-agents#write-rules-for-claude-code-bash-commands).
 
@@ -66,7 +72,7 @@ The plugin waits up to 590 seconds for a decision, then blocks the call. Mezmo k
 Mezmo records the decision and the outcome in different places:
 
 - **The decision.** On the **Workflows** page, each sandbox command has its own workflow: **Approved**, **Denied**, and the status you gave the held one. Open a workflow to see the rule that decided it, and who approved or denied it. If the policy sends approval notices to [Slack](./governance-slack-approvals) or [Microsoft Teams](./governance-teams-approvals), the held call also appears there.
-- **The outcome.** A workflow doesn't record whether the call ran afterward. The [Ledger](./agents-ledger) does: the allowed command has a `ran` record, and the denied command has a `not_run` record with its reason. In Codex, the Ledger call ID is the workflow's decision ID, which you find under **Request debug info**.
+- **The outcome.** A workflow doesn't record whether the call ran afterward. The [Ledger](./agents-ledger) does. Ask the agent to call the Mezmo MCP tool `list_ledger_entries` with `session_id` set to the session ID you noted. You can also select **Investigations**, then **Ledger**, in the Mezmo web app. The allowed command has a `ran` record, and the denied command has a `not_run` record with its reason. In Codex, the Ledger call ID is the workflow's decision ID, which you find under **Request debug info**.
 
 If a sandbox command ran without a workflow, Governance didn't check it. Check the client's coverage below.
 
