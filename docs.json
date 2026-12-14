@@ -28,71 +28,19 @@
   "navigation": {
     "tabs": [
       {
-        "tab": "Home",
-        "pages": ["index"]
-      },
-      {
-        "tab": "AURA",
+        "tab": "Mezmo for Agents",
         "groups": [
           {
-            "group": "Getting Started",
+            "group": "Get Started",
             "pages": [
-              "aura/index",
-              "aura/quickstart",
-              "aura/installation",
-              "aura/quickstart-docker",
-              "aura/example-configs",
-              "aura/quickstart-k8s-sre"
-            ]
-          },
-          {
-            "group": "Configuration",
-            "pages": [
-              "aura/configuration-reference",
-              "aura/breaking-changes-20260410-agent-llm-toml-configuration",
-              "aura/breaking-changes-20260421-llm-under-agent",
-              "aura/breaking-changes-20260723-empty-mcp-filter",
-              "aura/breaking-changes-20261005-tool-name-patterns"
-            ]
-          },
-          {
-            "group": "Features",
-            "pages": [
-              "aura/streaming-api-guide",
-              "aura/a2a-implementation",
-              "aura/slack-integration",
-              "aura/hitl",
-              "aura/scratchpad",
-              "aura/skills",
-              "aura/client-side-tools",
-              "aura/ollama-guide",
-              "aura/telemetry",
-              "aura/request-lifecycle",
-              "aura/tracing-spans"
-            ]
-          },
-          {
-            "group": "CLI Reference",
-            "pages": ["aura/cli-reference"]
-          },
-          {
-            "group": "Web Server Reference",
-            "pages": ["aura/web-server-reference"]
-          }
-        ]
-      },
-      {
-        "tab": "Platform",
-        "pages": ["mezmo-platform"]
-      },
-      {
-        "tab": "Mezmo MCP and AI",
-        "groups": [
-          {
-            "group": "Mezmo for Agents",
-            "pages": [
+              "index",
               "docs/mezmo-for-agents",
-              "docs/agents-quickstart",
+              "docs/agents-quickstart"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
               "docs/agents-ledger",
               "docs/agents-insights",
               "docs/agents-governance-check"
@@ -129,169 +77,14 @@
         ]
       },
       {
-        "tab": "Log Management",
+        "tab": "Pipelines",
         "groups": [
           {
             "group": "Overview",
             "pages": [
-              "docs/about-mezmo-log-analysis",
-              "docs/concepts",
-              "docs/mezmo-quick-start-guide",
-              "docs/soc-2-compliance",
-              "docs/hipaa-compliance",
-              "docs/gdpr-compliance",
-              "docs/pci-compliance",
-              "docs/mezmo-service-endpoints"
+              "mezmo-platform"
             ]
           },
-          {
-            "group": "Ingest Logs",
-            "pages": [
-              "docs/ingestion",
-              "docs/log-parsing",
-              "docs/Mezmo-ingestion-service-limits",
-              "docs/log-ingestion-delays",
-              "docs/introducing-the-agent",
-              "docs/mezmo-agent-support-matrix",
-              "docs/client-side-logging",
-              "docs/code-libraries",
-              "docs/ingestion-integrations",
-              "docs/kubernetes-enrichment",
-              "docs/mezmo-agent-configuration-for-kubernetes",
-              "docs/agent-generated-errors",
-              "docs/ingestion-integrations/docker",
-              "docs/ingestion-integrations/fluentd",
-              "docs/ingestion-integrations/heroku",
-              "docs/ingestion-integrations/nxlog-for-windows",
-              "docs/ingestion-integrations/rsyslog",
-              "docs/ingestion-integrations/syslog",
-              "docs/ingestion-integrations/syslog-ng",
-              "docs/windows-security-template",
-              "docs/browser-logger-template",
-              "docs/heroku-template",
-              "docs/ingestion-key"
-            ]
-          },
-          {
-            "group": "Manage Log Lines",
-            "pages": [
-              "docs/store-and-show-raw-lines",
-              "docs/excluding-log-lines",
-              "docs/export-lines",
-              "docs/archiving",
-              "docs/data-restoration",
-              "docs/using-templates"
-            ]
-          },
-          {
-            "group": "View and Analyze Logs",
-            "pages": [
-              "docs/view-log-data",
-              "docs/log-insights",
-              "docs/search-and-filter",
-              "docs/visualize-log-data-with-graphs",
-              "docs/use-screens-and-widgets-to-monitor-log-data",
-              "docs/parse-logs-with-custom-templates",
-              "docs/exclusion-rules",
-              "docs/view-log-data-by-timeline",
-              "docs/create-and-edit-views",
-              "docs/add-alerts-to-views",
-              "docs/search-json-fields",
-              "docs/search-tips",
-              "docs/widget-use-cases"
-            ]
-          },
-          {
-            "group": "Alerts",
-            "pages": [
-              "docs/index-rate-alerts-overview",
-              "docs/usage-alerts",
-              "docs/appoptics-alert-integration",
-              "docs/datadog-alert-integration",
-              "docs/email-alert-integration",
-              "docs/opsgenie-alert-integration",
-              "docs/pagerduty-alert-integration",
-              "docs/pagerduty-auto-resolve",
-              "docs/slack-alert-integration",
-              "docs/sysdig-alert-integration",
-              "docs/victorops-alert-integration",
-              "docs/webhook-alert-integration",
-              "docs/create-index-rate-alerts",
-              "docs/index-rate-alerts-metrics"
-            ]
-          },
-          {
-            "group": "Account and Organization Management",
-            "pages": [
-              "docs/organization-management-overview",
-              "docs/manage-access",
-              "docs/manage-usage",
-              "docs/manage-usage-quotas",
-              "docs/manage-enterprise-organizations",
-              "docs/variable-retention",
-              "docs/the-usage-dashboard",
-              "docs/billing-procedures",
-              "docs/access-management-for-enterprise-organizations",
-              "docs/enterprise-saml-sso",
-              "docs/okta-saml-setup",
-              "docs/onelogin-saml-setup",
-              "docs/azure-saml"
-            ]
-          },
-          {
-            "group": "Integrations",
-            "pages": [
-              "docs/ingestion-integrations/github-events",
-              "docs/ingestion-integrations/akamai-cloud-monitor-logs"
-            ]
-          },
-          {
-            "group": "Other Topics",
-            "pages": [
-              "docs/ingestion-integrations/aptible-logs",
-              "docs/ingestion-integrations/cloudwatch",
-              "docs/ingestion-integrations/elastic-beanstalk",
-              "docs/ingestion-integrations/amazon-s3-logs",
-              "docs/ingestion-integrations/cloudfoundry",
-              "docs/ingestion-integrations/fluentbit",
-              "docs/ingestion-integrations/flynn",
-              "docs/ingestion-integrations/launchdarkly",
-              "docs/ingestion-integrations/opentelemetry-exporter",
-              "docs/ingestion-integrations/saltstack",
-              "docs/ingestion-integrations/vector",
-              "docs/ingestion-integrations/vercel",
-              "docs/export-logs-to-external-storage",
-              "docs/read-archived-logs",
-              "docs/nginx-ingress-controller-template",
-              "docs/web-server-template",
-              "docs/terraform-provider",
-              "docs/format-log-lines-with--custom-line-templates",
-              "docs/searching-log-contents",
-              "docs/how-to-graph-logs-visualize-data-with-mezmo",
-              "docs/create-a-graph",
-              "docs/add-a-plot-to-a-graph",
-              "docs/add-a-breakdown-to-a-graph",
-              "docs/organize-visualizations-by-category",
-              "docs/web-analytics-screen",
-              "docs/server-analytics-screen",
-              "docs/server-security-screen",
-              "docs/create-a-parsing-template",
-              "docs/extract-fields",
-              "docs/edit-parsing-operations-with-the-mini-map",
-              "docs/parsing-operators",
-              "docs/import-and-export-organizations",
-              "docs/rbac",
-              "docs/manage-members",
-              "docs/feature-access-matrix",
-              "docs/system-cross-domain-identity-management",
-              "docs/add-enterprise-admins"
-            ]
-          }
-        ]
-      },
-      {
-        "tab": "Telemetry Pipelines",
-        "groups": [
           {
             "group": "About Pipelines",
             "pages": [
@@ -448,80 +241,310 @@
               "telemetry-pipelines/aws-cloudwatch-logs",
               "telemetry-pipelines/checkly"
             ]
+          },
+          {
+            "group": "Mezmo Edge",
+            "pages": [
+              {
+                "group": "Set Up Edge",
+                "pages": [
+                  "mezmo-edge/mezmo-edge-pipelines-for-local-data",
+                  "mezmo-edge/mezmo-edge-deployment-planning",
+                  "mezmo-edge/set-up-mezmo-edge-in-kubernetes",
+                  "mezmo-edge/set-up-mezmo-edge-in-a-docker-container"
+                ]
+              },
+              {
+                "group": "Edge Sources",
+                "pages": [
+                  "mezmo-edge/http-source-for-mezmo-edge",
+                  "mezmo-edge/syslog-source-for-mezmo-edge"
+                ]
+              },
+              {
+                "group": "View Edge Data",
+                "pages": [
+                  "mezmo-edge/tap-and-view-mezmo-edge-pipeline-data-on-premises"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Log Management",
+            "pages": [
+              {
+                "group": "Overview",
+                "pages": [
+                  "docs/about-mezmo-log-analysis",
+                  "docs/concepts",
+                  "docs/mezmo-quick-start-guide",
+                  "docs/soc-2-compliance",
+                  "docs/hipaa-compliance",
+                  "docs/gdpr-compliance",
+                  "docs/pci-compliance",
+                  "docs/mezmo-service-endpoints"
+                ]
+              },
+              {
+                "group": "Ingest Logs",
+                "pages": [
+                  "docs/ingestion",
+                  "docs/log-parsing",
+                  "docs/Mezmo-ingestion-service-limits",
+                  "docs/log-ingestion-delays",
+                  "docs/introducing-the-agent",
+                  "docs/mezmo-agent-support-matrix",
+                  "docs/client-side-logging",
+                  "docs/code-libraries",
+                  "docs/ingestion-integrations",
+                  "docs/kubernetes-enrichment",
+                  "docs/mezmo-agent-configuration-for-kubernetes",
+                  "docs/agent-generated-errors",
+                  "docs/ingestion-integrations/docker",
+                  "docs/ingestion-integrations/fluentd",
+                  "docs/ingestion-integrations/heroku",
+                  "docs/ingestion-integrations/nxlog-for-windows",
+                  "docs/ingestion-integrations/rsyslog",
+                  "docs/ingestion-integrations/syslog",
+                  "docs/ingestion-integrations/syslog-ng",
+                  "docs/windows-security-template",
+                  "docs/browser-logger-template",
+                  "docs/heroku-template",
+                  "docs/ingestion-key"
+                ]
+              },
+              {
+                "group": "Manage Log Lines",
+                "pages": [
+                  "docs/store-and-show-raw-lines",
+                  "docs/excluding-log-lines",
+                  "docs/export-lines",
+                  "docs/archiving",
+                  "docs/data-restoration",
+                  "docs/using-templates"
+                ]
+              },
+              {
+                "group": "View and Analyze Logs",
+                "pages": [
+                  "docs/view-log-data",
+                  "docs/log-insights",
+                  "docs/search-and-filter",
+                  "docs/visualize-log-data-with-graphs",
+                  "docs/use-screens-and-widgets-to-monitor-log-data",
+                  "docs/parse-logs-with-custom-templates",
+                  "docs/exclusion-rules",
+                  "docs/view-log-data-by-timeline",
+                  "docs/create-and-edit-views",
+                  "docs/add-alerts-to-views",
+                  "docs/search-json-fields",
+                  "docs/search-tips",
+                  "docs/widget-use-cases"
+                ]
+              },
+              {
+                "group": "Alerts",
+                "pages": [
+                  "docs/index-rate-alerts-overview",
+                  "docs/usage-alerts",
+                  "docs/appoptics-alert-integration",
+                  "docs/datadog-alert-integration",
+                  "docs/email-alert-integration",
+                  "docs/opsgenie-alert-integration",
+                  "docs/pagerduty-alert-integration",
+                  "docs/pagerduty-auto-resolve",
+                  "docs/slack-alert-integration",
+                  "docs/sysdig-alert-integration",
+                  "docs/victorops-alert-integration",
+                  "docs/webhook-alert-integration",
+                  "docs/create-index-rate-alerts",
+                  "docs/index-rate-alerts-metrics"
+                ]
+              },
+              {
+                "group": "Account and Organization Management",
+                "pages": [
+                  "docs/organization-management-overview",
+                  "docs/manage-access",
+                  "docs/manage-usage",
+                  "docs/manage-usage-quotas",
+                  "docs/manage-enterprise-organizations",
+                  "docs/variable-retention",
+                  "docs/the-usage-dashboard",
+                  "docs/billing-procedures",
+                  "docs/access-management-for-enterprise-organizations",
+                  "docs/enterprise-saml-sso",
+                  "docs/okta-saml-setup",
+                  "docs/onelogin-saml-setup",
+                  "docs/azure-saml"
+                ]
+              },
+              {
+                "group": "Integrations",
+                "pages": [
+                  "docs/ingestion-integrations/github-events",
+                  "docs/ingestion-integrations/akamai-cloud-monitor-logs"
+                ]
+              },
+              {
+                "group": "Other Topics",
+                "pages": [
+                  "docs/ingestion-integrations/aptible-logs",
+                  "docs/ingestion-integrations/cloudwatch",
+                  "docs/ingestion-integrations/elastic-beanstalk",
+                  "docs/ingestion-integrations/amazon-s3-logs",
+                  "docs/ingestion-integrations/cloudfoundry",
+                  "docs/ingestion-integrations/fluentbit",
+                  "docs/ingestion-integrations/flynn",
+                  "docs/ingestion-integrations/launchdarkly",
+                  "docs/ingestion-integrations/opentelemetry-exporter",
+                  "docs/ingestion-integrations/saltstack",
+                  "docs/ingestion-integrations/vector",
+                  "docs/ingestion-integrations/vercel",
+                  "docs/export-logs-to-external-storage",
+                  "docs/read-archived-logs",
+                  "docs/nginx-ingress-controller-template",
+                  "docs/web-server-template",
+                  "docs/terraform-provider",
+                  "docs/format-log-lines-with--custom-line-templates",
+                  "docs/searching-log-contents",
+                  "docs/how-to-graph-logs-visualize-data-with-mezmo",
+                  "docs/create-a-graph",
+                  "docs/add-a-plot-to-a-graph",
+                  "docs/add-a-breakdown-to-a-graph",
+                  "docs/organize-visualizations-by-category",
+                  "docs/web-analytics-screen",
+                  "docs/server-analytics-screen",
+                  "docs/server-security-screen",
+                  "docs/create-a-parsing-template",
+                  "docs/extract-fields",
+                  "docs/edit-parsing-operations-with-the-mini-map",
+                  "docs/parsing-operators",
+                  "docs/import-and-export-organizations",
+                  "docs/rbac",
+                  "docs/manage-members",
+                  "docs/feature-access-matrix",
+                  "docs/system-cross-domain-identity-management",
+                  "docs/add-enterprise-admins"
+                ]
+              }
+            ]
+          },
+          {
+            "group": "Pipeline Guides",
+            "pages": [
+              {
+                "group": "Optimization Tutorial",
+                "pages": [
+                  "OptTutorial/1-intro",
+                  "OptTutorial/2-shared-sources",
+                  "OptTutorial/3-configure-build-demo",
+                  "OptTutorial/4-exploring-log-data",
+                  "OptTutorial/5-optimize-logs",
+                  "OptTutorial/6-optimize-metrics",
+                  "OptTutorial/7-optimize-traces",
+                  "OptTutorial/8-optimize-responsively",
+                  "OptTutorial/9-next-steps"
+                ]
+              },
+              {
+                "group": "Practitioner's Guide to Data Optimization",
+                "pages": [
+                  "practioner-guide-data-optimization/data-optimization-introduction",
+                  "practioner-guide-data-optimization/optimize-your-observability-data-in-six-steps",
+                  "practioner-guide-data-optimization/analysis-data-reduction-techniques",
+                  "practioner-guide-data-optimization/reference-architectures-for-data-optimization-pipelines",
+                  "practioner-guide-data-optimization/pipeline-architecture-for-data-reduction",
+                  "practioner-guide-data-optimization/pipeline-architecture-for-kubernetes-data-optimization",
+                  "practioner-guide-data-optimization/pipeline-example--convert-200-events-to-metrics",
+                  "practioner-guide-data-optimization/pipeline-module--security-and-compliance",
+                  "practioner-guide-data-optimization/pipeline-module--route",
+                  "practioner-guide-data-optimization/demo-pipeline-guide8ke"
+                ]
+              },
+              {
+                "group": "Guide to Pipeline Architecture",
+                "pages": [
+                  "guide-to-pipeline-architecture/types-of-telemetry-data-pipelines",
+                  "guide-to-pipeline-architecture/basic-log-analysis-pipeline",
+                  "guide-to-pipeline-architecture/basic-data-optimization-pipeline",
+                  "guide-to-pipeline-architecture/kafka-data-optimization-pipeline",
+                  "guide-to-pipeline-architecture/kubernetes-data-optimization-pipeline",
+                  "guide-to-pipeline-architecture/basic-data-rehydration-pipeline",
+                  "guide-to-pipeline-architecture/convert-events-to-metrics",
+                  "guide-to-pipeline-architecture/mask-and-encrypt-data",
+                  "guide-to-pipeline-architecture/route-data",
+                  "guide-to-pipeline-architecture/build-a-basic-data-rehydration-pipeline",
+                  "guide-to-pipeline-architecture/log-analysis-source-pipeline",
+                  "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial"
+                ]
+              },
+              {
+                "group": "Mezmo API Pipeline Quickstart",
+                "pages": [
+                  "pipeline-api-quickstart/getting-started-with-the-mezmo-pipeline-api"
+                ]
+              }
+            ]
           }
         ]
       },
       {
-        "tab": "Mezmo Edge",
-        "pages": [
-          "mezmo-edge/mezmo-edge-pipelines-for-local-data",
-          "mezmo-edge/set-up-mezmo-edge-in-kubernetes",
-          "mezmo-edge/mezmo-edge-deployment-planning",
-          "mezmo-edge/http-source-for-mezmo-edge",
-          "mezmo-edge/syslog-source-for-mezmo-edge",
-          "mezmo-edge/set-up-mezmo-edge-in-a-docker-container",
-          "mezmo-edge/tap-and-view-mezmo-edge-pipeline-data-on-premises"
-        ]
-      },
-      {
-        "tab": "Guides",
+        "tab": "AURA",
         "groups": [
           {
-            "group": "Optimization Tutorial",
+            "group": "Getting Started",
             "pages": [
-              "OptTutorial/1-intro",
-              "OptTutorial/2-shared-sources",
-              "OptTutorial/3-configure-build-demo",
-              "OptTutorial/4-exploring-log-data",
-              "OptTutorial/5-optimize-logs",
-              "OptTutorial/6-optimize-metrics",
-              "OptTutorial/7-optimize-traces",
-              "OptTutorial/8-optimize-responsively",
-              "OptTutorial/9-next-steps"
+              "aura/index",
+              "aura/quickstart",
+              "aura/installation",
+              "aura/quickstart-docker",
+              "aura/example-configs",
+              "aura/quickstart-k8s-sre"
             ]
           },
           {
-            "group": "Practitioner's Guide to Data Optimization",
+            "group": "Configuration",
             "pages": [
-              "practioner-guide-data-optimization/data-optimization-introduction",
-              "practioner-guide-data-optimization/optimize-your-observability-data-in-six-steps",
-              "practioner-guide-data-optimization/analysis-data-reduction-techniques",
-              "practioner-guide-data-optimization/reference-architectures-for-data-optimization-pipelines",
-              "practioner-guide-data-optimization/pipeline-architecture-for-data-reduction",
-              "practioner-guide-data-optimization/pipeline-architecture-for-kubernetes-data-optimization",
-              "practioner-guide-data-optimization/pipeline-example--convert-200-events-to-metrics",
-              "practioner-guide-data-optimization/pipeline-module--security-and-compliance",
-              "practioner-guide-data-optimization/pipeline-module--route",
-              "practioner-guide-data-optimization/demo-pipeline-guide8ke"
+              "aura/configuration-reference",
+              "aura/breaking-changes-20260410-agent-llm-toml-configuration",
+              "aura/breaking-changes-20260421-llm-under-agent",
+              "aura/breaking-changes-20260723-empty-mcp-filter",
+              "aura/breaking-changes-20261005-tool-name-patterns"
             ]
           },
           {
-            "group": "Guide to Pipeline Architecture",
+            "group": "Features",
             "pages": [
-              "guide-to-pipeline-architecture/types-of-telemetry-data-pipelines",
-              "guide-to-pipeline-architecture/basic-log-analysis-pipeline",
-              "guide-to-pipeline-architecture/basic-data-optimization-pipeline",
-              "guide-to-pipeline-architecture/kafka-data-optimization-pipeline",
-              "guide-to-pipeline-architecture/kubernetes-data-optimization-pipeline",
-              "guide-to-pipeline-architecture/basic-data-rehydration-pipeline",
-              "guide-to-pipeline-architecture/convert-events-to-metrics",
-              "guide-to-pipeline-architecture/mask-and-encrypt-data",
-              "guide-to-pipeline-architecture/route-data",
-              "guide-to-pipeline-architecture/build-a-basic-data-rehydration-pipeline",
-              "guide-to-pipeline-architecture/log-analysis-source-pipeline",
-              "guide-to-pipeline-architecture/responsive-otel-pipeline-tutorial"
+              "aura/streaming-api-guide",
+              "aura/a2a-implementation",
+              "aura/slack-integration",
+              "aura/hitl",
+              "aura/scratchpad",
+              "aura/skills",
+              "aura/client-side-tools",
+              "aura/ollama-guide",
+              "aura/telemetry",
+              "aura/request-lifecycle",
+              "aura/tracing-spans"
             ]
           },
           {
-            "group": "Mezmo API Pipeline Quickstart",
+            "group": "CLI Reference",
             "pages": [
-              "pipeline-api-quickstart/getting-started-with-the-mezmo-pipeline-api"
+              "aura/cli-reference"
+            ]
+          },
+          {
+            "group": "Web Server Reference",
+            "pages": [
+              "aura/web-server-reference"
             ]
           }
         ]
       },
       {
-        "tab": "API References",
+        "tab": "API Reference",
         "pages": [
           "docs/api",
           {
@@ -530,19 +553,7 @@
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "AURA",
-          "href": "/aura"
-        },
-        {
-          "anchor": "Platform",
-          "href": "/mezmo-platform"
-        }
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.png",
@@ -550,7 +561,6 @@
     "href": "https://www.mezmo.com"
   },
   "navbar": {
-    
     "primary": {
       "type": "button",
       "label": "Get a Demo",
