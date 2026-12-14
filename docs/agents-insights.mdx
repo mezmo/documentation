@@ -15,9 +15,9 @@ You don't need the Mezmo plugin for this guide. Any MCP client connected to Mezm
 
 | Data | Tools | Appear when |
 | ---- | ---- | ---- |
-| Logs | `get_log_overview`, `find_log_patterns`, `get_log_pattern_series`, `get_log_dimension_changes` | Mezmo reports that your account has distilled log data. See [Log Pattern Analysis](./mezmo-mcp#11-log-pattern-analysis). |
-| Metrics | `get_metric_analysis_overview`, `list_metric_analysis_series`, `find_metric_analysis_anomalies`, `get_metric_analysis_series_values` | Metric analysis is available for your account, and it has analyzed metric series seen within the past month. See [Metric Analysis](./mezmo-mcp#12-metric-analysis). |
-| Traces | `get_service_graph`, `find_degraded_service_edges`, `list_service_latency_summaries`, `get_service_failure_rates`, `get_service_failures`, `list_failed_traces`, `get_trace_spans` | Mezmo has analyzed trace data from your account within about the last 24 hours. See [Trace Analysis](./mezmo-mcp#8-trace-analysis). |
+| Logs | `get_log_overview`, `find_log_patterns`, `get_log_pattern_series`, `get_log_dimension_changes` | Mezmo reports that your account has distilled log data. See [Log Pattern Analysis](./mezmo-mcp-insights-tools#log-pattern-analysis). |
+| Metrics | `get_metric_analysis_overview`, `list_metric_analysis_series`, `find_metric_analysis_anomalies`, `get_metric_analysis_series_values` | Metric analysis is available for your account, and it has analyzed metric series seen within the past month. See [Metric Analysis](./mezmo-mcp-insights-tools#metric-analysis). |
+| Traces | `get_service_graph`, `find_degraded_service_edges`, `list_service_latency_summaries`, `get_service_failure_rates`, `get_service_failures`, `list_failed_traces`, `get_trace_spans` | Mezmo has analyzed trace data from your account within about the last 24 hours. See [Trace Analysis](./mezmo-mcp-insights-tools#trace-analysis). |
 
 A missing tool doesn't prove that the telemetry is absent. Mezmo may not have analyzed that kind of data for your account yet. The tool may also be turned off, need a permission your account lacks, or be filtered out by your MCP client. For example, Codex setup turns on only the Ledger tools. A call to a tool that isn't listed returns a `tool not found` error. Work with the tools you have, and say which kind of data you couldn't check when you report what you found.
 

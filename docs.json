@@ -102,6 +102,11 @@
             "group": "Mezmo MCP and AI",
             "pages": [
               "docs/mezmo-mcp",
+              "docs/mezmo-mcp-clients",
+              "docs/mezmo-mcp-insights-tools",
+              "docs/mezmo-mcp-log-tools",
+              "docs/mezmo-mcp-agent-tools",
+              "docs/mezmo-mcp-pipeline-tools",
               "docs/use-ai-assistant",
               "docs/ai-investigations"
             ]

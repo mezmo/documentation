@@ -1,1183 +1,182 @@
 ---
 title: "Mezmo MCP"
-description: "Connect AI assistants and IDE chat agents to Mezmo's remote MCP server for root-cause analysis, log queries, and pipeline management."
+description: "Connect AI assistants and coding agents to Mezmo's remote MCP server, and find the right tool for the job: logs, insights, investigations, governance, and pipelines."
 ---
 
-## Mezmo MCP Server (Model Context Protocol)
+Mezmo MCP is a remote [Model Context Protocol (MCP)](https://modelcontextprotocol.info/) server. It lets AI assistants and coding agents read your telemetry, see what other agents did, and build pipelines in your Mezmo account, without hosting anything yourself. It works with many MCP clients, including [AURA](/aura/quickstart), Mezmo's own agentic SRE harness.
 
-Mezmo MCP is a **remote Model Context Protocol (MCP) server** that lets AI assistants and IDE chat agents interact with the Mezmo observability platform via the [Model Context Protocol](https://modelcontextprotocol.info/). Use it for streamlined observability, log analysis, and root-cause analysis in your favorite tools.
-
-Add Mezmo MCP and you can:
-
-- 🕵️ Run advanced **Root-cause analysis** over recent logs
-- 📦 List, describe, **create, and edit Pipelines**
-- 🔌 Tap **live pipeline traffic** for inspection
-- 📊 Filter, group, and chart **Logs** with powerful query syntax
-- 🔎 Review **AI Investigations** for your account
-
-## Overview
-
-Mezmo MCP is a remote MCP server that connects AI assistants and IDE chat to Mezmo so you can run advanced root-cause analysis, discover and build pipelines, and query logs without hosting anything yourself. It’s built for observability use cases and works across many popular MCP clients, including [AURA](/aura/quickstart), Mezmo's own agentic SRE harness.
-
-## Available Tools & Examples
-
-### 1. Log Analysis & Root Cause Detection
-
-#### `analyze_logs_for_root_cause_relative_time`
-
-Fetches, processes (deduplicates, clusters), and analyzes logs to determine potential root causes for incidents within a relative time range.
-
-**Use cases:**
-
-- Investigating recent incidents
-- Finding root causes of system failures
-- Analyzing error patterns
-
-**Example:**
-"Analyze the logs from the last 30 minutes to find the root cause of API service returning 500 errors"
-
-#### `analyze_logs_for_root_cause_time_range`
-
-Similar to the relative time version but uses absolute time ranges.
-
-**Example:**
-"What caused the database connection pool to be exhausted between 10 AM and 11 AM today in the backend app?"
-
-### 2. Log Deduplication
-
-#### `deduplicate_logs_relative_time`
-
-Removes duplicate log entries within a relative time range.
-
-**Example:**
-"Deduplicate the error logs from the payment service in the last 15 minutes"
-
-#### `deduplicate_logs_time_range`
-
-Deduplicates logs within an absolute time range.
-
-**Example:**
-"Remove duplicate exception logs from the web frontend between 2 PM and 3 PM yesterday"
-
-### 3. Log Grouping & Aggregation
-
-#### `group_logs_by_field`
-
-Groups logs by a specific field and returns distribution of values with optional metric aggregation.
-
-**Use cases:**
-
-- "Which apps generate the most errors?"
-- "What is the p95 latency per host?"
-- "Which pods are producing the most logs?"
-
-**Examples:**
-
-"Which apps are generating the most errors? Show me the top 10"
-
-"What's the p95 latency for each host between 9 AM and 10 AM today?"
-
-"Show me the average memory usage by pod in the production namespace"
-
-### 4. Log Visualization
-
-#### `get_log_histogram`
-
-Returns a time-series histogram of log volume over time.
-
-**Use cases:**
-
-- Visualizing log activity patterns
-- Identifying spikes or anomalies
-- Understanding when incidents occurred
-
-**Examples:**
-
-"Show me a histogram of error logs over the last hour"
-
-"Create a histogram of API 500 errors from 8 AM to 12 PM today with 5-minute buckets"
-
-"Visualize warning logs from the production namespace over the last hour with 30-second granularity"
-
-### 5. Field Discovery
-
-#### `list_log_fields`
-
-Lists available structured fields that can be used in log queries.
-
-**Use cases:**
-
-- Discovering available fields for queries
-- Finding field names like "app", "host", "level", "namespace", "pod", "node"
-
-**Examples:**
-
-"What log fields are available?"
-
-"Show me all fields that contain 'kubernetes'"
-
-"List all fields that start with 'http'"
-
-"Find all fields ending with `_ms` (timing metrics)"
-
-"Is there an 'app' field in the logs?"
-
-"Show me fields that start with 'request' and end with 'time'"
-
-OpenTelemetry logs keep their resource attributes under `_meta`, such as `_meta.k8s_namespace_name`. See [How OTel logs land in Log Analysis](/telemetry-pipelines/otel-collector#how-otel-logs-land-in-log-analysis).
-
-### 6. Pipeline Management
-
-#### `list_pipelines`
-
-Lists available Mezmo v3 pipelines.
-
-**Example:**
-"Show me all the Mezmo pipelines"
-"What pipelines are configured?"
-
-#### `get_pipeline`
-
-Gets details for a specific Mezmo v3 pipeline, including root-level DAG/configuration fields such as `sources`, `transforms`, and `sinks` when returned by the Mezmo API.
-
-**Parameters:**
-
-- `pipeline_id` (required): UUID of the pipeline
-
-**Example:**
-"Show me the details for pipeline 123e4567-e89b-12d3-a456-426614174000"
-"What's the configuration of the production-logs pipeline?"
-
-#### `get_pipeline_health`
-
-Gets the health of a pipeline's sources, transforms, and destinations. If you don't specify a `pipeline_id`, it returns the health of every pipeline in your account. Sources and destinations report their traffic, and each component can carry health log entries with a level, a message, a last-seen time, and whether the entry is stale.
-
-**Parameters:**
-
-- `pipeline_id` (optional): UUID of the pipeline. Omit it to get every pipeline in your account
-- `include_logs` (required): Whether to include component health log entries
-
-**Example:**
-"Is pipeline 123e4567-e89b-12d3-a456-426614174000 healthy?"
-"Show me the health of all my pipelines, including any error logs"
-
-#### `create_pipeline`
-
-Creates an empty draft Mezmo pipeline. Sources, transforms, and destinations are added separately, and this tool does not publish the pipeline.
-
-**Parameters:**
-
-- `title` (required): Pipeline title
-- `deploy_type` (optional): Pipeline deploy type. Defaults to `saas`
-- `deployment_groups` (optional): Deployment groups for the pipeline
-
-**Example:**
-"Create a new pipeline called 'checkout-service-logs'"
-
-#### Pipeline node discovery
-
-Use these tools to discover and inspect the source, transform/processor, and destination/sink schemas available from the [Mezmo API](/docs/api) before building a pipeline:
-
-- `get_node_catalog`: Returns the raw `GET /pipeline/node` catalog.
-- `search_pipeline_node_schemas`: Searches source, transform/processor, and destination/sink node schemas by `kind` and/or a free-text `query`, without surfacing nested JSON Schema fragments as selectable nodes.
-- `get_pipeline_node_schema`: Inspects a single node schema (`node_type`, optional `kind`) before constructing a Mezmo API request body.
-
-**Example:**
-"What source node types are available for HTTP ingestion?"
-"Show me the schema for the datadog-agent destination"
-
-#### Building and editing pipelines
-
-- `add_pipeline_source`: Adds a source node to an existing pipeline from catalog/schema-backed payload fields (`pipeline_id`, `node_type`, optional `title`, `description`, `user_config`, `extra_fields`).
-- `add_pipeline_transform`: Adds a transform/processor node, wired to upstream nodes via raw UUIDs or aliases (`pipeline_id`, `node_type`, `inputs`, optional `title`, `description`, `user_config`, `extra_fields`).
-- `add_pipeline_destination`: Adds a destination node, mapped to the Mezmo API pipeline sink endpoint (same parameters as `add_pipeline_transform`).
-- `create_pipeline_access_key`: Creates a source gateway access key (`gateway_route_id`, `title`, optional `key_type`, `extra_fields`). Generated secret values are redacted from the MCP response.
-- `update_pipeline_component`: Updates an existing source, transform/processor, or destination/sink with a raw `PUT` payload (`pipeline_id`, `component_id`, `kind`, `payload`). Inspect `get_pipeline` and the relevant node schema first.
-- `delete_pipeline_component`: Deletes an existing source, transform/processor, or destination/sink (`pipeline_id`, `component_id`, `kind`). Use explicit confirmation before calling this, since it's destructive.
-
-**Example:**
-"Add an HTTP source to pipeline 123e4567-e89b-12d3-a456-426614174000"
-"Delete the old-syslog-source component from that pipeline"
-
-#### `create_pipeline_from_manifest`
-
-Creates a pipeline end to end from a manifest: creates the pipeline, adds sources, optionally creates generated access keys, adds transforms/processors, adds destinations/sinks, and publishes only when `publish` is explicitly `true`.
-
-**Parameters:**
-
-- `title` (required): Pipeline title
-- `deploy_type`, `deployment_groups`, `config` (optional): Same as `create_pipeline`
-- `sources`, `transforms`, `destinations` (optional): Arrays of node specs, each with an `alias`, `type`, optional `title`, `description`, `user_config`, `inputs`, and `access_key`
-- `publish` (optional): Publish the pipeline once created. Defaults to `false`
-
-Node `inputs` can reference other nodes by alias (for example `alias.Default` or `alias.outputs[0]`) or by raw UUID, letting the agent wire the whole DAG in one call.
-
-**Example:**
-"Create a pipeline named 'payments-pipeline' with an HTTP source feeding a JSON parser transform and a Datadog destination, and publish it"
-
-#### `tap_pipeline_component`
-
-Taps live events from a deployed pipeline component via `/pipeline/{pipeline_id}/tap/{component_id}`.
-
-**Parameters:**
-
-- `pipeline_id` (required): UUID of the pipeline
-- `component_id` (required): UUID of the source or processor component to tap
-- `timeout` (optional): Seconds to wait for events. Defaults to `2`
-- `limit` (optional): Maximum events to return, capped at `100` to keep agent context bounded. Defaults to `100`
-
-The tap is live. It returns only events that the component outputs after the tap starts, and it stops when `limit` events arrive or `timeout` seconds pass. Events from before the call aren't returned. An empty result means no events passed through the component during that window, and it says nothing about earlier traffic.
-
-You can tap sources and processors, but not sinks, because sinks have no output. Use `get_pipeline` first to find the component ID, and treat returned event data as potentially sensitive.
-
-**Example:**
-"Tap the http-source component on pipeline 123e4567-e89b-12d3-a456-426614174000 and show me a sample of live events"
-
-#### `pause_pipeline` / `unpause_pipeline`
-
-Sets a pipeline's `processing_status` to `disabled` or `enabled` respectively. Neither tool publishes or edits the pipeline DAG.
-
-**Parameters:**
-
-- `pipeline_id` (required): UUID of the pipeline
-
-**Example:**
-"Pause pipeline 123e4567-e89b-12d3-a456-426614174000"
-"Unpause the checkout-service-logs pipeline"
-
-#### `publish_pipeline`
-
-Publishes a pipeline's current draft configuration.
-
-**Parameters:**
-
-- `pipeline_id` (required): UUID of the pipeline
-
-<Note>
-`publish_pipeline` is never called automatically by `create_pipeline_from_manifest` unless `publish` is explicitly set to `true`, so draft pipelines stay unpublished until you confirm.
-</Note>
-
-### 7. Time Utilities
-
-#### `get_current_time`
-
-Returns the current server time in various formats.
-
-**Example:**
-"What time is it right now?"
-"Get the current timestamp"
-
-**Use cases:**
-
-- Determining time ranges for log analysis
-- Converting between time formats
-
-#### `relative_time_to_time_range`
-
-Converts relative time expressions to absolute time ranges in milliseconds.
-
-**Examples:**
-
-"Convert 'last 5 minutes' to an absolute time range"
-"What's the timestamp range for '2 hours ago'?"
-
-### 8. Trace Analysis
-
-These tools analyze OpenTelemetry trace data across your entire account, so you don't need to specify a source or component. Trace, span, and failure data lags behind real time by roughly a couple of minutes. The degraded-edge and latency-summary tools (`find_degraded_service_edges` and `list_service_latency_summaries`) draw on latency summaries that can lag further, sometimes by hours, and fill in windows retroactively as backlogs drain, so very recent activity may not appear immediately.
-
-<Note>
-These trace tools appear in the tool list, and are callable, only when Mezmo has analyzed trace data from your account within roughly the last 24 hours (the default look-back window). If your account has no recent analyzed trace data, the tools are hidden and do not appear. Mezmo evaluates availability automatically, and there is no feature flag to turn on. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
-</Note>
-
-- `get_service_graph`: Gets the service graph showing service-to-service calls by operation. Takes no arguments. The graph is built from completed traces, so a missing edge does not prove that the call never happens.
-- `list_failed_traces`: Lists failed traces within a time range, optionally filtered by service. Supports an optional `limit` (1 to 500, default `100`). Only traces with at least one failed span are indexed, so an empty result means no failures, not no traffic.
-- `get_trace_spans`: Gets the spans for a given `trace_id`. Obtain the `trace_id` from `list_failed_traces` or `get_service_failures` (both described in this section). Supports optional `limit` (1 to 500, default `250`), `failed_only` (default `false`, returns only failing spans), and `include_attributes` (default `false`, includes span attributes).
-- `find_degraded_service_edges`: Detects service-call edges with degraded latency by comparing a current period to a baseline period, and surfaces newly appearing edges. Returns edges where the selected percentile metric increased beyond the threshold you set. Use it to spot service-to-service calls that are changing behavior.
-
-  **Parameters:**
-
-  - `current_from_time` (required): Start of the current window, as an RFC3339 timestamp (for example, `2023-01-01T00:00:00Z`).
-  - `current_to_time` (required): End of the current window, as an RFC3339 timestamp.
-  - `baseline_from_time` (required): Start of the baseline window, as an RFC3339 timestamp.
-  - `baseline_to_time` (required): End of the baseline window, as an RFC3339 timestamp.
-  - `metric` (optional): Percentile to compare. One of `p50`, `p90`, `p95`, or `p99`. Defaults to `p99`.
-  - `threshold` (optional): Minimum ratio of current to baseline latency that counts as degraded, so `2.0` means current latency is at least twice the baseline. Defaults to `2.0`.
-  - `limit` (optional): Maximum number of edges to return, from 1 to 100. Defaults to `20`.
-  - `min_sample_count` (optional): Edges with fewer samples are treated as low confidence and suppressed. Defaults to `30`.
-  - `include_low_confidence` (optional): Include low-confidence rows. Defaults to `false`.
-- `list_service_latency_summaries`: Fetches bucketed latency summaries for operations between a service and its target. Each result is a timestamped bucket with latency metrics like `p50`, `p95`, and `p99`, plus a mean.
-- `get_service_failure_rates`: Gets service failure rates as a histogram over the window you provide, optionally grouped by service, edge, or operation.
-- `get_service_failures`: Fetches individual service failure records, optionally filtered by service, edge, or operation.
-
-**Examples:**
-
-"Show me the service graph for my account"
-
-"Which services have degraded latency compared to last week?"
-
-"List failed traces for the checkout-service in the last hour"
-
-### 9. Correlated Timeline
-
-#### `get_correlated_timeline_relative_time`
-
-Builds a correlated timeline of logs across multiple sources within a relative time range. Groups logs by a source field (like app, host, or any custom field) to help with root cause investigation.
-
-**Use cases:**
-
-- Investigating incidents across multiple services or hosts
-- Understanding the sequence of events leading to a failure
-- Correlating errors across apps in a distributed system
-
-**Example:**
-"Show me a correlated timeline of error logs from all apps in the last 30 minutes"
-
-#### `get_correlated_timeline_time_range`
-
-Same as above, but uses absolute time ranges.
-
-**Example:**
-"Build a timeline of all warnings and errors between 10 AM and 11 AM today, grouped by host"
-
-#### Key options
-
-- **Grouping field**: Logs are grouped by `_app` by default. You can also group by `_host`, `level`, or any custom field
-- **Deduplication mode**: Use `template` mode (default) to show one example per unique log pattern, or `none` for raw chronological order
-- **Limits**: Control how many logs per source and total timeline events to return
-
-### 10. AI Investigations
-
-An AI investigation is an AI-generated root-cause and analysis record for your account. Mezmo triggers investigations internally, for example from a Pipeline Node Alert. These two tools read and list existing investigations; they do not create them. Your account needs the appropriate investigation permission to use these tools; this is managed through your account's [roles and permissions](/docs/rbac). For the full feature guide, see [AI Investigations](/docs/ai-investigations).
-
-#### `list_ai_investigations`
-
-Lists AI-generated investigations for your account.
-
-**Parameters:**
-
-- `state` (optional): filter by investigation state; one of `triggered`, `investigating`, or `completed`
-- `last_id` (optional): pagination cursor; the id of the last investigation from the previous page
-- `updated_since` (optional): an RFC3339 date-time; returns only investigations updated since then
-- `limit` (optional): maximum number of results, from 1 to 1000. Defaults to `1000`
-
-To fetch the next page, pass the last returned investigation's id as `last_id`.
-
-**Example:**
-"List my completed AI investigations from the last day"
-"Show me AI investigations that are still investigating"
-
-#### `get_ai_investigation`
-
-Gets details for a specific AI investigation by id. A returned investigation includes its state and the AI's root-cause findings, such as a confidence score and suggested resolution.
-
-**Parameters:**
-
-- `investigation_id` (required): the id of the investigation to retrieve
-
-**Example:**
-"Show me the details for investigation 66f1a2b3c4d5e6f7a8b9c0d1"
-
-### 11. Log Pattern Analysis
-
-These tools analyze masked log patterns, also called templates (log lines grouped by structure, with their variable values masked out), rather than raw log lines. They support root-cause analysis by summarizing which log patterns occur, how their volume changed against a baseline, and where errors grew. An agent uses that summary to find the time ranges, apps, and patterns worth investigating. Start with `get_log_overview` to find a time range, then narrow it with `find_log_patterns`. From there, drill into a single template with `get_log_pattern_series`, or rank the biggest movers with `get_log_dimension_changes`. All times are RFC3339, with `from_time` inclusive and `to_time` exclusive.
-
-Template text is masked, so it is not a search query. To read the raw lines behind a pattern, pass the app, host, severity, and time range from a result to the log analysis tools such as `analyze_logs_for_root_cause_time_range`. Add keywords from the pattern's exemplar, an example raw line that `find_log_patterns` and `get_log_pattern_series` return when you set `include_exemplars` to `true`.
-
-Counts are written as each window fills and trail real time by seconds. A window or point marked `partial: true` is still filling, for example while a backlog drains, so its lower count is not a drop in traffic.
-
-<Note>
-These log tools appear in the tool list, and are callable, only when Mezmo reports that your account has distilled log data. If your account has no such data, the tools are hidden and do not appear. Mezmo evaluates availability automatically per account, and there is no feature flag or toggle to turn on. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
-</Note>
-
-#### `get_log_overview`
-
-Returns per-window totals, severity counts, distinct hosts, novel-pattern counts, and the error counts of the apps with the most errors over a time range. Use it first to pick a range to narrow with `find_log_patterns`.
-
-A window's `novel_patterns` count includes each template first seen in that window, in any app, that had at least 5 events in that window. The threshold matches the `find_log_patterns` default `min_count`, so a template too small to rank as a change there isn't counted here either. The count is taken at the resolution the overview reads, so it can be lower than the number of novel patterns `find_log_patterns` returns for the same range.
-
-**Parameters:**
-
-- `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 30 days into the past.
-- `top_apps_limit` (optional): Number of top-error apps to list per window, from 0 to 20. At `0`, no window lists any apps. Defaults to `5`. Can't be combined with `error_apps`.
-- `error_apps` (optional): From 1 to 20 app names whose errors each window lists in place of the top-error apps, so you can follow those apps across windows. An app with no errors in a window is left out of that window. Can't be combined with `top_apps_limit`.
-- `resolution` (optional): The window width, either `5m` or `1h`. Without it, the service chooses. This setting can only coarsen the service's choice, so `5m` is rejected for a range the service reads at `1h`. Use `1h` for ranges of a day or more.
-
-`novel_patterns` is null during your account's warm-up period, near its first window; `query_info.history_insufficient` reports this.
-
-**Example:**
-"Give me a log overview for the checkout-api over the last hour"
-
-#### `find_log_patterns`
-
-Finds ranked log patterns (templates) in a time range against a baseline. By default it orders changed patterns first, then by severity, then by change score, then by count. The change score measures how far a pattern's volume rose against the baseline, smoothing small counts so that a sudden burst of a pattern that was rare or absent in the baseline still scores high. A pattern counts as changed when it is novel with at least `min_count` events, or its change score passes the service's change threshold.
-
-A pattern is novel when its template was first seen inside the range, in the apps the query covers. Each template is judged on its own, so a new variant of a familiar message, such as one with a new URL path, reads as novel. A novel pattern with fewer than `min_count` events is still flagged `novel`, but it isn't ranked as changed.
-
-Each pattern also reports a deviation: its count divided by its baseline count, with the baseline scaled to the length of the current range. Deviation is null when the baseline count is below `min_sample_count`. Because a burst from nothing has a null deviation, use `changed_only` or `sort` set to `change_score` to find one. `min_deviation` and `sort` set to `deviation` don't surface it.
-
-Each pattern lists the apps that emitted it, with each app's versions and namespaces. The response also includes overflow: per-app counts of line-unique output that didn't reduce to a template.
-
-**Parameters:**
-
-- `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 90 days into the past.
-- `baseline_from_time` and `baseline_to_time` (optional): The baseline window to compare against. Set both or neither. Defaults to a same-length window immediately before `from_time`. The baseline can reach up to 90 days into the past.
-- `apps` (optional): Limit results to specific apps. Novelty is judged within these apps.
-- `namespaces` (optional): Limit results to specific namespaces. Unlike `apps`, this doesn't narrow novelty, so a pattern is novel only if it is new to the queried apps in every namespace.
-- `severities` (optional): Limit results to one or more severity levels.
-- `q` (optional): Case-insensitive substring filter on the masked template text.
-- `novel_only` (optional): Return only novel patterns with at least `min_count` events. Defaults to `false`.
-- `changed_only` (optional): Return only changed patterns. Defaults to `false`.
-- `min_count` (optional): The fewest events a novel pattern needs to count as changed. Defaults to `5`.
-- `min_deviation` (optional): Minimum deviation to include. Leaves out patterns whose deviation is null.
-- `min_sample_count` (optional): The smallest baseline count a deviation is computed from. Patterns with a smaller baseline count report a null deviation. Defaults to `10`.
-- `sort` (optional): Sort field, highest first. One of `change_score`, `deviation`, `count`, or `first_seen`. With `deviation`, patterns with a null deviation sort last.
-- `limit` (optional): Maximum number of patterns to return, from 1 to 500. Defaults to `50`.
-- `include_exemplars` (optional): Return one example raw line, with its host, per pattern and overflow entry. Defaults to `false`. Exemplars add a third to a half to the response size, so request them once a pattern is worth reading a raw line for.
-
-When the baseline history is insufficient (`query_info.history_insufficient`), the deviation, change score, novel, and changed fields are null, and results fall back to severity-then-count order. If `query_info` reports `truncated`, narrow the range or raise `limit`.
-
-**Example:**
-"Find the log patterns that changed most in the payment-service in the last 2 hours"
-
-#### `get_log_pattern_series`
-
-Returns one template's per-window counts over a time range, for a `template_id` from `find_log_patterns`.
-
-**Parameters:**
-
-- `template_id` (required): The template to chart, from a `find_log_patterns` result. A value of `"0"` is rejected.
-- `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 90 days into the past.
-- `app` (optional): Limit the series to one app.
-- `version` (optional): Limit the series to one app version. Requires `app`; providing `version` without `app` is rejected.
-- `namespace` (optional): Limit the series to one namespace. Doesn't require `app`.
-- `breakdown` (optional): Add one series per app, per app version, or per app and namespace. One of `app`, `version`, or `namespace`. Use it to find which app carries a template or to compare a rollout. With `namespace`, events with an unknown namespace appear as their own series.
-- `include_exemplars` (optional): Return one example raw line per point. Defaults to `false`.
-
-**Example:**
-"Show the per-hour trend for that template over the last day"
-
-#### `get_log_dimension_changes`
-
-Ranks apps, hosts, or nodes by how much their errors grew against a baseline. Changed records come first, then records are ordered by change score, errors, and count. As with `find_log_patterns`, a burst of errors from a value with no baseline errors shows in the change score, not the deviation. Each record's `share` is its portion of all errors that match the filters.
-
-**Parameters:**
-
-- `dimension` (required): What to rank. One of `apps`, `hosts`, or `nodes`.
-- `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 30 days into the past.
-- `baseline_from_time` and `baseline_to_time` (optional): The baseline window to compare against. Set both or neither. Defaults to a same-length window immediately before `from_time`. The baseline can reach up to 30 days into the past.
-- `app`, `host`, and `node` (optional): Limit results to a single app, host, or node. Filter to one value to check whether errors on that host, for example, rose.
-- `namespace` (optional): Limit results to one namespace. Otherwise, an app's record sums all its namespaces.
-- `min_sample_count` (optional): The smallest baseline error count a deviation is computed from. Records with a smaller baseline error count report a null deviation. Defaults to `10`.
-- `limit` (optional): Maximum number of records to return, from 1 to 500. Defaults to `50`.
-
-Host and node results carry their apps, which you can use to filter a `find_log_patterns` call.
-
-**Example:**
-"Which hosts had the biggest jump in errors over the last 6 hours compared to the day before?"
-
-### 12. Metric Analysis
-
-These tools read Mezmo's analysis of your account's metric series: how each series is classified and which anomalies were found on it. Values are kept in five-minute buckets. Tools that page return a `next_offset` whenever a page is full, so the next page can be empty.
-
-<Note>
-These tools need metric data. They appear in the tool list, and are callable, only when metric analysis is available for your account and the account has analyzed metric series seen within the past month. Otherwise the tools are hidden. If an agent calls one of these tools while it is unavailable, the server responds with a `tool not found` error, the same as for an unknown tool.
-</Note>
-
-#### `get_metric_analysis_overview`
-
-Gets an overview of your account's analyzed metric series: how many there are, when they were first and last seen, and how many fall in each classification (emission pattern, variability, seasonality, classification confidence, and metric kind). Series not classified yet count as unknown. The counts of series seen in the past week and past month tell live series from stale ones. Use it first, then `list_metric_analysis_series` or `find_metric_analysis_anomalies`.
-
-Takes no parameters.
-
-**Example:**
-"Give me an overview of my analyzed metrics"
-
-#### `list_metric_analysis_series`
-
-Lists your account's analyzed metric series, most recently seen first, each with its classification and the anomalies it started in the past day. A series not classified yet has empty classification fields, and a reason code says why a verdict is unknown, for example `insufficient_history`. Each result includes a `series_fingerprint` to pass to `get_metric_analysis_series_values`.
-
-**Parameters:**
-
-- `app` (optional): Only series emitted by this service name. An empty string matches series without a service name
-- `environment` (optional): Only series from this environment. An empty string matches series without an environment
-- `emission_pattern` (optional): `continuous`, `irregular`, `scheduled`, or `unknown`
-- `variability` (optional): `spiky`, `stable`, `variable`, or `unknown`
-- `seasonality` (optional): `seasonal`, `notSeasonal`, `notApplicable`, or `unknown`
-- `min_last_seen` (optional): Only series last seen at or after this RFC3339 timestamp
-- `limit` (optional): Maximum series to return, from 1 to 1000. Defaults to `25`
-- `offset` (optional): Series to skip. Pass the previous response's `next_offset`
-- `include_active_periods` (optional): Return each series' observed daily activity windows. Defaults to `false`. They make up most of the response, so request them for a few series at a time
-
-**Example:**
-"List the spiky metric series for the checkout-service in production"
-
-#### `find_metric_analysis_anomalies`
-
-Finds anomalies that started within a time window across every analyzed metric series in your account, most recently active first, each with the series it was found on. An anomaly starts with a run of flagged five-minute buckets and ends with a run of clean ones; a single clean bucket does not end it. Its `ended_at` is projected four buckets past the last flagged one, so it is in the future while the anomaly is still open. `detectors` names what flagged it, for example `missed_schedule`. A `missed_schedule` anomaly steps by the series' reporting schedule instead of five minutes: for a series that reports every half hour, one step is six buckets.
-
-**Parameters:**
-
-- `from_time`, `to_time` (required): The window, as RFC3339 timestamps
-- `active_only` (optional): Return only anomalies still open now. Defaults to `false`. Let `to_time` reach the present, since buckets after `to_time` are not seen
-- `limit` (optional): Maximum anomalies to return, from 1 to 1000. Defaults to `50`
-- `offset` (optional): Anomalies to skip. Pass the previous response's `next_offset`
-
-**Example:**
-"Are there any open metric anomalies right now?"
-"Find metric anomalies that started in the last six hours"
-
-#### `get_metric_analysis_series_values`
-
-Gets one analyzed metric series' values in five-minute buckets over a time window, oldest first, from a `series_fingerprint` returned by `list_metric_analysis_series` or `find_metric_analysis_anomalies`. The row shape depends on the series' metric kind: gauge, sum, histogram, exponential histogram, or summary. Use it to see the values around an anomaly. One page holds up to 1000 buckets, about 83 hours.
-
-**Parameters:**
-
-- `series_fingerprint` (required): The `series_fingerprint` from a series or anomaly result
-- `from_time`, `to_time` (required): The window, as RFC3339 timestamps
-- `limit` (optional): Maximum rows to return, from 1 to 1000. Defaults to `288`, one day of five-minute buckets
-- `offset` (optional): Rows to skip. Pass the previous response's `next_offset`
-- `include_buckets` (optional): Return the raw bucket distribution of histogram rows. Defaults to `false`
-
-If the fingerprint names no series in your account, or the series has no data in the window, the response holds no series and no values.
-
-**Example:**
-"Show me the values of that anomalous series around the anomaly"
-
-### 13. Exclusion Rules
-
-#### `list_exclusion_rules`
-
-Lists your account's log [exclusion rules](/docs/excluding-log-lines). Each rule has a query that selects log lines to exclude from indexing. When a rule's `indexonly` is `true`, matching lines are kept out of the index only; they still reach live tail and alerting. Each rule also reports whether it is active and the hosts and apps it applies to.
-
-Takes no parameters.
-
-**Use cases:**
-
-- Understanding why expected logs may be missing
-- Auditing current indexing filters
-
-**Example:**
-"Why am I not seeing logs from the batch-worker app? Check my exclusion rules"
-"List my active exclusion rules"
-
----
-
-## Query Syntax
-
-Many MCP tools accept a `query` parameter that filters logs. You can combine text search with fielded queries to find specific logs.
-
-### Text Search
-
-For basic searches, provide keywords. The query matches any logs containing those terms (case-insensitive, with automatic prefix-matching):
-
-```none
-connection timeout
-
-```
-
-Prefix-matching is automatic. For example, `timeout` matches `timeout`, `timeouts`, and `timeout_error` without needing a wildcard.
-
-### Fielded Search
-
-Use `field:value` syntax to search specific structured fields:
-
-```none
-app:payment-service
-level:error
-host:prod-api-01
-
-```
-
-#### Common Fields
-
-These fields are available in most log data:
-
-| Field | Description | 
-| ---- | ---- | 
-| `app` | Application or service name | 
-| `host` | Hostname or server identifier | 
-| `level` | Log level (error, warn, info, debug) | 
-| `env` | Environment (production, staging, dev) | 
-| `source` | Log source identifier | 
-| `tag` | Tags applied to the log | 
-| `namespace` | Kubernetes namespace | 
-| `pod` | Kubernetes pod name | 
-| `node` | Kubernetes node name | 
-
-#### Nested Fields
-
-For nested or JSON fields, use dotted paths:
-
-```none
-user.id:12345
-request.body.status:failed
-kubernetes.labels.app:frontend
-
-```
-
-### Numeric Comparisons
-
-Query numeric fields using comparison operators:
-
-```none
-status:>=400
-latency_ms:<100
-response_time:>500
-
-```
-
-### Field Existence
-
-Use `field:*` to match logs where a specific field is present:
-
-```none
-error_code:*
-user.id:*
-
-```
-
-This is useful for finding logs that have a particular field, regardless of its value.
-
-<Warning>
-The `*` character is only valid for field existence checks (`field:*`). Do not use wildcards in query terms or field values (for example, `pod:vector-*` or `host:prod-*`). Prefix-matching is automatic, so `pod:vector` already matches `vector-gen14-abc`, `vector-prod-01`, and similar values.
-</Warning>
-
-### Combining Queries
-
-Combine multiple conditions to narrow your search:
-
-```none
-level:error app:checkout-service status:>=500
-
-```
-
----
-
-## Query Protection for Large Log Volumes
-
-Mezmo MCP protects against queries that would process too much data. This keeps performance fast and ensures queries finish quickly.
-
-### How It Works
-
-When you run a tool that processes logs, Mezmo MCP checks how many entries match your query:
-
-- **Confirmation prompt**: If your query matches a large number of logs, the server asks you to confirm before proceeding. You can narrow your query or confirm to continue.
-- **Query rejection**: If your query matches an extremely large number of logs, the request is rejected. Try narrowing your time range or adding more specific filters.
-
-### Affected Tools
-
-These tools have query protection:
-
-- `analyze_logs_for_root_cause_relative_time` / `analyze_logs_for_root_cause_time_range`
-- `deduplicate_logs_relative_time` / `deduplicate_logs_time_range`
-- `get_correlated_timeline_relative_time` / `get_correlated_timeline_time_range`
-- `get_log_histogram`
-- `group_logs_by_field`
-
-### Tips for Working with Large Datasets
-
-If you see a confirmation prompt or rejection:
-
-1. **Narrow your time range.** Try "last 1 hour" instead of "last 24 hours".
-2. **Add filters.** Use fielded search to target specific logs (for example, `app`, `host`, `level`, `namespace`, or `pod`). See [Query Syntax](#query-syntax) for the full list.
-3. **Confirm when appropriate.** If you've reviewed the log count and want to proceed, confirm the prompt.
-
-### Retention Window Limits
-
-Queries must fall within your account's retention window. If you query logs outside this window, you'll receive an error showing the valid time range. For example, querying logs from 6 months ago on a 7-day retention account will fail.
-
-<Tip>
-Use relative time ranges like `last 15 minutes` or `last 1 hour` to ensure your queries stay within retention.
-</Tip>
-
----
-
-## Best Practices
-
-- Start broad for root-cause analysis
-- If the query is too narrow, our RCA can't do its thing. Cast a wide net, and if needed, specify app/service/level in subsequent queries.
-- Prefer `analyze_logs_for_root_cause` or `deduplicate_log` tools for insights
-- These tools deduplicate and groups similar logs for better summaries, allowing the results to fit into finite LLM context windows.
-- Use relative time ranges
-- Prefer values like `last_15_minutes`, `last_hour` when supported.
-- Keep prompts simple; add filters gradually
-- Add filters step by step. See [Query Syntax](#query-syntax) for available fields.
-
----
+Every tool comes from one endpoint, `https://mcp.mezmo.com/mcp`. Several Mezmo services provide the tools behind it, and your client shows them as one list. This page groups the tools by the job they do.
 
 ## Installation
 
-### Requirements
+You need:
 
-- A Mezmo **Service Key** (generate one in your Mezmo dashboard under Settings &gt; API Keys; see [Mezmo docs](/docs/ingestion-key#ingestion-and-service-keys) for details)
-- Node.js ≥ 18 (only needed for clients that use the `mcp-remote` bridge)
-- One of the supported MCP clients below
+- A Mezmo **Service Key**. Generate one in your Mezmo dashboard under Settings &gt; API Keys. See [Ingestion and service keys](/docs/ingestion-key) for details.
+- An MCP client.
+- Node.js ≥ 18, only for clients that use the `mcp-remote` bridge.
 
-For every client we follow a simple rule:
+Then connect your client:
 
-1. **Supports remote URL? →** configure it with a `url` that points to `https://mcp.mezmo.com/mcp` and include the `Authorization` header.
-2. **StdIO-only client? →** use the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge:
-
-```bash
-AUTH_HEADER="Bearer <SERVICE KEY>" npx mcp-remote https://mcp.mezmo.com/mcp \
-  --header "Authorization:${AUTH_HEADER}"
-
-```
-
----
-
-## Client Configurations
-
-#### AURA
-
-[AURA](https://github.com/mezmo/aura) is Mezmo's open-source agentic SRE harness. It's MCP-native, so you can point an AURA agent at the Mezmo MCP server and its tools become available at runtime for root-cause analysis, log queries, and pipeline management.
-
-Add a `[mcp.servers.mezmo]` block to your AURA config (`config.toml` or a file in your `configs/` directory):
-
-```toml
-[mcp.servers.mezmo]
-transport = "http_streamable"
-url = "https://mcp.mezmo.com/mcp"
-description = "Mezmo root-cause analysis, log analysis, and pipeline management"
-
-[mcp.servers.mezmo.headers]
-Authorization = "Bearer <SERVICE KEY>"
-```
-
-<Tip>
-AURA renders header values as Liquid templates, so you can keep your Service Key out of the config file and read it from the environment instead: `Authorization = "Bearer {{ env.MEZMO_SERVICE_KEY | default: '' }}"`.
-</Tip>
-
-See the [AURA quickstart](/aura/quickstart) and the bundled [`incident-response-mezmo.toml`](https://github.com/mezmo/aura/blob/main/examples/complete/incident-response-mezmo.toml) example for a full agent that pairs Mezmo with other MCP servers.
-
-#### Cursor
-
-Cursor **natively supports remote MCP servers**, so you only need a remote configuration.
-
-[Install Mezmo MCP Server in Cursor](https://cursor.com/en-US/install-mcp?name=mezmo&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5tZXptby5jb20vbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxTRVJWSUNFIEtFWT4ifX0=)
-
-Clicking the **Install MCP Server** badge opens Cursor and automatically adds the `mezmo` entry to your `~/.cursor/mcp.json` with a placeholder for the Service Key. After it’s created, edit the file and replace `<SERVICE KEY>` with your actual Mezmo service key. Restart Cursor for changes to take effect. The final configuration should look like the example below.
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Windsurf
-
-Windsurf also supports remote servers via the `serverUrl` field.
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "serverUrl": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Trae
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### VS Code’s Copilot Chat or Visual Studio 2022
-
-```json
-"mcp": {
-  "servers": {
-    "mezmo": {
-      "type": "http",
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Zed
-
-```json
-{
-  "context_servers": {
-    "mezmo": {
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Gemini CLI
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Claude Code
-
-<Tip>
-The Mezmo plugin for Claude Code connects Mezmo MCP with your personal access token, so you don't add the server by hand. If you use the plugin, skip the command below. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
-</Tip>
-
-```bash
-claude mcp add --transport http mezmo https://mcp.mezmo.com/mcp \
-  --header "Authorization: Bearer <SERVICE KEY>"
-
-```
-
-#### Claude Desktop
-
-```json
-{
-  "mcpServers": {
-    "Mezmo": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### BoltAI
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Windows (CMD)
-
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "command": "cmd",
-      "args": [
-        "/c",
-        "npx",
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
-
-```
-
-#### Augment Code
-
-Add a new MCP and enter:
+1. **If it supports a remote URL,** configure it with a `url` that points to `https://mcp.mezmo.com/mcp`, and include the `Authorization` header.
+2. **If it supports only stdio,** use the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge:
 
 ```bash
 AUTH_HEADER="Bearer <SERVICE KEY>" npx mcp-remote https://mcp.mezmo.com/mcp \
   --header "Authorization:${AUTH_HEADER}"
-
 ```
 
-#### Roo Code
+For the exact configuration for each client, and for connection problems, see [Set Up an MCP Client](./mezmo-mcp-clients). For Claude Code and Codex, the Mezmo plugin connects Mezmo MCP for you. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
 
-Roo Code supports remote URLs:
+## Choose a Tool
 
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "type": "streamable-http",
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
+| What you want to do | Start with | Reference |
+| ---- | ---- | ---- |
+| Find what changed between two time windows | `get_log_overview`, `find_metric_analysis_anomalies`, or `find_degraded_service_edges` | [Insights tools](./mezmo-mcp-insights-tools) |
+| Find the root cause in raw logs | `analyze_logs_for_root_cause_relative_time` | [Log tools](./mezmo-mcp-log-tools) |
+| See what agents already ran during an incident | `get_ledger_investigation` | [Agent tools](./mezmo-mcp-agent-tools#ledger) |
+| Work on an investigation with other people and agents | `open_investigation` | [Agent tools](./mezmo-mcp-agent-tools#investigations) |
+| Find out why a tool call was blocked or held | `list_governance_decision` | [Agent tools](./mezmo-mcp-agent-tools#governance) |
+| Build, change, or check a pipeline | `list_pipelines` | [Pipeline tools](./mezmo-mcp-pipeline-tools) |
 
-```
+## All Tools
 
-#### ZenCoder
+### Insights
 
-```json
-{
-  "command": "npx",
-  "args": [
-    "mcp-remote",
-    "https://mcp.mezmo.com/mcp",
-    "--header",
-    "Authorization:${AUTH_HEADER}"
-  ],
-  "env": {
-    "AUTH_HEADER": "Bearer <SERVICE KEY>"
-  }
-}
+These tools read Mezmo's analysis of your telemetry, so an agent can find where to look before it reads raw data. See [Insights Tools](./mezmo-mcp-insights-tools).
 
-```
+| Tool | What it does |
+| ---- | ---- |
+| `get_log_overview` | Summarizes log volume, severity, new patterns, and the apps with the most errors |
+| `find_log_patterns` | Ranks log patterns by how much they changed against a baseline |
+| `get_log_pattern_series` | Charts one log pattern over time |
+| `get_log_dimension_changes` | Ranks apps, hosts, or nodes by how much their errors grew |
+| `get_metric_analysis_overview` | Summarizes your analyzed metric series |
+| `list_metric_analysis_series` | Lists metric series with their classification |
+| `find_metric_analysis_anomalies` | Finds metric anomalies that started in a time window |
+| `get_metric_analysis_series_values` | Reads one metric series' values |
+| `get_service_graph` | Shows which services call each other |
+| `find_degraded_service_edges` | Finds service calls that got slower than a baseline |
+| `list_service_latency_summaries` | Reads latency between two services over time |
+| `get_service_failure_rates` | Charts failure rates by service, edge, or operation |
+| `get_service_failures` | Lists individual service failures |
+| `list_failed_traces` | Lists traces with at least one failed span |
+| `get_trace_spans` | Reads one trace's spans |
 
-#### Amazon Q Developer CLI
+### Logs
 
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
+These tools search and analyze your raw logs. See [Log Tools](./mezmo-mcp-log-tools), which also covers query syntax and limits.
 
-```
+| Tool | What it does |
+| ---- | ---- |
+| `analyze_logs_for_root_cause_relative_time`, `analyze_logs_for_root_cause_time_range` | Deduplicates, clusters, and analyzes logs to suggest root causes |
+| `deduplicate_logs_relative_time`, `deduplicate_logs_time_range` | Removes duplicate log entries |
+| `get_correlated_timeline_relative_time`, `get_correlated_timeline_time_range` | Builds one timeline of logs across sources |
+| `group_logs_by_field` | Counts or aggregates logs by a field |
+| `get_log_histogram` | Charts log volume over time |
+| `list_log_fields` | Lists the fields you can query |
+| `list_exclusion_rules` | Lists the rules that keep logs out of the index |
+| `get_current_time`, `relative_time_to_time_range` | Gets the time, and converts phrases such as "last 5 minutes" to a time range |
 
-#### Qodo Gen
+### Agents and Investigations
 
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "url": "https://mcp.mezmo.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
+These tools show what agents did, what Mezmo allowed, and where an investigation stands. See [Agent Tools](./mezmo-mcp-agent-tools).
 
-```
+| Tool | What it does |
+| ---- | ---- |
+| `get_ledger_investigation` | Shows what agents and people ran for one incident |
+| `list_ledger_entries` | Lists the tool calls for one service or agent session |
+| `open_investigation` | Joins an investigation, or creates one |
+| `get_investigation` | Reads an investigation's record, findings, and activity |
+| `list_investigations` | Lists open or closed investigations |
+| `add_investigation_finding` | Adds a finding and its evidence |
+| `close_investigation`, `reopen_investigation` | Closes an investigation with its outcome, or reopens it |
+| `list_ai_investigations`, `get_ai_investigation` | Reads the root cause analyses that Mezmo AURA produces |
+| `list_governance_decision`, `get_governance_decision` | Shows which tool calls were allowed, denied, or held, and why |
+| `list_governance_policy`, `get_governance_policy` | Reads your governance policies and their rules |
 
-#### JetBrains AI Assistant
+### Memory
 
-```json
-{
-  "mcpServers": {
-    "mezmo": {
-      "command": "npx",
-      "args": [
-        "mcp-remote",
-        "https://mcp.mezmo.com/mcp",
-        "--header",
-        "Authorization:${AUTH_HEADER}"
-      ],
-      "env": {
-        "AUTH_HEADER": "Bearer <SERVICE KEY>"
-      }
-    }
-  }
-}
+These tools let agents reuse lessons your team has reviewed, and keep private progress notes. Memory isn't generally available, so they don't appear for most accounts. To ask about it, [contact us](https://www.mezmo.com/contact). See [Memory](./mezmo-mcp-agent-tools#memory).
 
-```
+| Tool | What it does |
+| ---- | ---- |
+| `mezmo_memory_brief` | Gives a short brief of the reviewed lessons that fit a problem |
+| `mezmo_memory_search` | Searches lessons, evidence, and past investigations |
+| `mezmo_memory_read`, `mezmo_memory_expand` | Reads one record, alone or with its evidence and related records |
+| `mezmo_memory_evidence` | Reads one piece of cited evidence |
+| `mezmo_memory_propose`, `mezmo_memory_proposal_status` | Proposes a lesson, and checks what happened to it |
+| `mezmo_memory_feedback` | Reports whether a lesson helped |
+| `mezmo_memory_checkpoint`, `mezmo_memory_working_state` | Saves and reads your private notes for an investigation |
+| `mezmo_memory_resume` | Picks up an investigation from an earlier session |
+| `mezmo_memory_describe` | Shows Memory's operations and limits, and your permissions |
 
-#### Warp
+### Pipelines
 
-```json
-{
-  "Mezmo": {
-    "command": "npx",
-    "args": [
-      "mcp-remote",
-      "https://mcp.mezmo.com/mcp",
-      "--header",
-      "Authorization:${AUTH_HEADER}"
-    ],
-    "env": {
-      "AUTH_HEADER": "Bearer <SERVICE KEY>"
-    },
-    "working_directory": null,
-    "start_on_launch": true
-  }
-}
+These tools find, build, and run pipelines. Some of them change your account. See [Pipeline Tools](./mezmo-mcp-pipeline-tools).
 
-```
+| Tool | What it does |
+| ---- | ---- |
+| `list_pipelines`, `get_pipeline`, `get_pipeline_health` | Lists pipelines, and reads one's configuration or health |
+| `get_node_catalog`, `search_pipeline_node_schemas`, `get_pipeline_node_schema` | Finds the sources, processors, and destinations you can use |
+| `create_pipeline`, `create_pipeline_from_manifest` | Creates an empty draft, or a whole pipeline in one call |
+| `add_pipeline_source`, `add_pipeline_transform`, `add_pipeline_destination` | Adds a component |
+| `update_pipeline_component`, `delete_pipeline_component` | Changes or deletes a component |
+| `create_pipeline_access_key` | Creates an access key for a source |
+| `tap_pipeline_component` | Shows live events from a component |
+| `publish_pipeline`, `pause_pipeline`, `unpause_pipeline` | Publishes a draft, or pauses and resumes a pipeline |
 
-#### OpenCode
+## When a Tool Is Missing
 
-```json
-"mcp": {
-  "mezmo": {
-    "type": "remote",
-    "url": "https://mcp.mezmo.com/mcp",
-    "headers": {
-      "Authorization": "Bearer <SERVICE KEY>"
-    },
-    "enabled": true
-  }
-}
+Your client lists only the tools your account can use now. If an agent calls a tool that isn't listed, the server responds with a `tool not found` error, the same as for an unknown tool.
 
-```
+| Tools | Appear when |
+| ---- | ---- |
+| Log patterns, such as `find_log_patterns` | Mezmo reports that your account has distilled log data. |
+| Metric analysis, such as `find_metric_analysis_anomalies` | Metric analysis is available for your account, and the account has analyzed metric series seen within the past month. |
+| Traces, such as `get_service_graph` | Mezmo has analyzed trace data from your account within roughly the last 24 hours. |
+| Investigations and governance, such as `open_investigation` and `list_governance_decision` | The feature is available for your account. |
+| Memory, such as `mezmo_memory_brief` | Memory is turned on for your account. |
 
-#### Codex CLI
+For logs, metrics, and traces, Mezmo checks this for each account automatically, and there's no setting to turn on. If your account meets the condition and a tool is still missing:
 
-<Tip>
-The Mezmo plugin for Codex adds the Mezmo MCP server with only its Ledger tools turned on. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
-</Tip>
+- Check whether your client filters tools. For example, the Mezmo plugin for Codex turns on only the Ledger tools.
+- Reconnect your client. If one of the services behind Mezmo MCP is unavailable, its tools drop out of the list and the rest keep working.
 
-Add to `~/.codex/config.toml`:
+A tool can also be listed and still refuse a call, because your key or role is missing a permission. For governance and investigation tools, the error names the permission. See [roles and permissions](/docs/rbac).
 
-```none
-[mcp_servers.mezmo]
-command = "npx"
-args = [
-  "mcp-remote",
-  "https://mcp.mezmo.com/mcp",
-  "--header",
-  "Authorization:${AUTH_HEADER}",
-]
-env = { AUTH_HEADER = "Bearer <SERVICE KEY>" }
+## Try It
 
-```
+Once your client is connected, ask in plain language, and the agent picks the tools. Replace the services, incident IDs, and times with your own.
 
-Codex [defaults to being sandboxed](https://github.com/openai/codex/blob/main/docs/sandbox.md), so you'll also need to give it network access. If you want to run in a sandbox mode of `workspace-write` for example, add this:
+**Find what changed:**
 
-```none
-[sandbox_workspace_write]
-network_access = true
+- "Checkout errors went up around 14:00 UTC. What changed in the logs, metrics, and traces?"
+- "Which service calls are slower today than they were yesterday?"
+- "Are there any open metric anomalies right now?"
 
-```
+**Work an incident:**
 
-You can either start with a flag like `codex --sandbox workspace-write` or set a default mode with:
+- "What have agents already run for PagerDuty incident Q1ABC2DEF? Don't change anything yet."
+- "Open an investigation for that incident, titled 'Checkout errors after the 14:00 deploy'."
+- "Have we seen this before? Check Memory for reviewed lessons that fit, and test them against live data."
+- "Find the root cause in checkout's error logs from the last 30 minutes, and add what you find to the investigation."
 
-```none
-sandbox_mode = "workspace-write"
+**Check on your agents:**
 
-```
+- "What did agents run against checkout/prod in the last 24 hours?"
+- "Which tool calls are waiting for approval right now?"
+- "Why was my agent's last tool call denied? Which rule matched?"
 
----
+**Manage pipelines:**
 
-## Troubleshooting
+- "Are all my pipelines healthy? Include any error logs."
+- "Create a draft pipeline that receives logs over HTTP, drops debug lines, and sends the rest to Mezmo Log Analysis."
 
-### 1. `npx` argument-escaping bug
+If the agent says it doesn't have a tool for one of these, see [When a Tool Is Missing](#when-a-tool-is-missing).
 
-Some clients pass command-line arguments to `npx` without quoting spaces. This can split the `Authorization` header (e.g. `Bearer` and the token become separate arguments) and cause authentication failures.
+## Related Topics
 
-**Work-around:** store the header in an environment variable and pass it without spaces:
-
-```json
-{
-  "command": "npx",
-  "args": [
-    "mcp-remote",
-    "https://mcp.mezmo.com/mcp",
-    "--header",
-    "Authorization:${AUTH_HEADER}"
-  ],
-  "env": {
-    "AUTH_HEADER": "Bearer <SERVICE KEY>"
-  }
-}
-
-```
-
-### 2. Lost connection to the Mezmo MCP server
-
-If your client shows an error such as “server disconnected” or stops responding to MCP commands:
-
-1. Disable or remove the **Mezmo** MCP entry in your client settings.
-2. Re-enable (or re-add) the same entry, or simply restart the client.
-
-This forces the client to establish a fresh connection to the Mezmo MCP backend.
-
-### 3. 401/403 authentication errors
-
-- Verify the `Authorization` header is present and formatted as `Bearer <SERVICE KEY>`.
-- If using `npx mcp-remote`, prefer the environment variable approach to avoid splitting the header.
-- Regenerate your Service Key in Mezmo and try again if issues persist.
-
----
-
-## Next Steps
-
-Once your client is configured you can immediately run natural-language commands such as
-
-- `analyze my logs from the last 30 minutes and determine root cause for any issues that you find`
-- `list all my pipelines`
-- `show me details for pipeline <pipeline title>`
-- `deduplicate error logs from the last 30 minutes for app "my-app-frontend"`
-- `create a pipeline that ingests from HTTP, drops unnecessary data, and stores the rest in Log Analysis`
-- `tap the source component on <pipeline title> and show me a sample of live events`
-
-Enjoy streamlined observability with Mezmo + AI! 🎉
+- [Set Up an MCP Client](./mezmo-mcp-clients)
+- [Mezmo for Agents](./mezmo-for-agents)
+- [Find What Changed With Insights](./agents-insights)
+- [Read What an Agent Ran With the Ledger](./agents-ledger)

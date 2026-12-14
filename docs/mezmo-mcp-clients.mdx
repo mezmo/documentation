@@ -1,0 +1,446 @@
+---
+title: "Set Up an MCP Client"
+description: "Configure Cursor, Claude, VS Code, AURA, and other MCP clients for Mezmo MCP, and fix common connection problems."
+---
+
+Each section below shows the configuration for one client. Before you begin, get a Mezmo Service Key. See [Installation](./mezmo-mcp#installation). Replace `<SERVICE KEY>` with your key.
+
+## AURA
+
+[AURA](https://github.com/mezmo/aura) is Mezmo's open-source agentic SRE harness. It's MCP-native, so you can point an AURA agent at the Mezmo MCP server and its tools become available at runtime for root-cause analysis, log queries, and pipeline management.
+
+Add a `[mcp.servers.mezmo]` block to your AURA config (`config.toml` or a file in your `configs/` directory):
+
+```toml
+[mcp.servers.mezmo]
+transport = "http_streamable"
+url = "https://mcp.mezmo.com/mcp"
+description = "Mezmo root-cause analysis, log analysis, and pipeline management"
+
+[mcp.servers.mezmo.headers]
+Authorization = "Bearer <SERVICE KEY>"
+```
+
+<Tip>
+AURA renders header values as Liquid templates, so you can keep your Service Key out of the config file and read it from the environment instead: `Authorization = "Bearer {{ env.MEZMO_SERVICE_KEY | default: '' }}"`.
+</Tip>
+
+See the [AURA quickstart](/aura/quickstart) and the bundled [`incident-response-mezmo.toml`](https://github.com/mezmo/aura/blob/main/examples/complete/incident-response-mezmo.toml) example for a full agent that pairs Mezmo with other MCP servers.
+
+## Cursor
+
+Cursor **natively supports remote MCP servers**, so you only need a remote configuration.
+
+[Install Mezmo MCP Server in Cursor](https://cursor.com/en-US/install-mcp?name=mezmo&amp;config=eyJ1cmwiOiJodHRwczovL21jcC5tZXptby5jb20vbWNwIiwiaGVhZGVycyI6eyJBdXRob3JpemF0aW9uIjoiQmVhcmVyIDxTRVJWSUNFIEtFWT4ifX0=)
+
+Clicking the **Install MCP Server** badge opens Cursor and automatically adds the `mezmo` entry to your `~/.cursor/mcp.json` with a placeholder for the Service Key. After it’s created, edit the file and replace `<SERVICE KEY>` with your actual Mezmo service key. Restart Cursor for changes to take effect. The final configuration should look like the example below.
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Windsurf
+
+Windsurf also supports remote servers via the `serverUrl` field.
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "serverUrl": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Trae
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## VS Code’s Copilot Chat or Visual Studio 2022
+
+```json
+"mcp": {
+  "servers": {
+    "mezmo": {
+      "type": "http",
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Zed
+
+```json
+{
+  "context_servers": {
+    "mezmo": {
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Gemini CLI
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Claude Code
+
+<Tip>
+The Mezmo plugin for Claude Code connects Mezmo MCP with your personal access token, so you don't add the server by hand. If you use the plugin, skip the command below. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
+</Tip>
+
+```bash
+claude mcp add --transport http mezmo https://mcp.mezmo.com/mcp \
+  --header "Authorization: Bearer <SERVICE KEY>"
+
+```
+
+## Claude Desktop
+
+```json
+{
+  "mcpServers": {
+    "Mezmo": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## BoltAI
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Windows (CMD)
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Augment Code
+
+Add a new MCP and enter:
+
+```bash
+AUTH_HEADER="Bearer <SERVICE KEY>" npx mcp-remote https://mcp.mezmo.com/mcp \
+  --header "Authorization:${AUTH_HEADER}"
+
+```
+
+## Roo Code
+
+Roo Code supports remote URLs:
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "type": "streamable-http",
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## ZenCoder
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "mcp-remote",
+    "https://mcp.mezmo.com/mcp",
+    "--header",
+    "Authorization:${AUTH_HEADER}"
+  ],
+  "env": {
+    "AUTH_HEADER": "Bearer <SERVICE KEY>"
+  }
+}
+
+```
+
+## Amazon Q Developer CLI
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Qodo Gen
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "url": "https://mcp.mezmo.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## JetBrains AI Assistant
+
+```json
+{
+  "mcpServers": {
+    "mezmo": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.mezmo.com/mcp",
+        "--header",
+        "Authorization:${AUTH_HEADER}"
+      ],
+      "env": {
+        "AUTH_HEADER": "Bearer <SERVICE KEY>"
+      }
+    }
+  }
+}
+
+```
+
+## Warp
+
+```json
+{
+  "Mezmo": {
+    "command": "npx",
+    "args": [
+      "mcp-remote",
+      "https://mcp.mezmo.com/mcp",
+      "--header",
+      "Authorization:${AUTH_HEADER}"
+    ],
+    "env": {
+      "AUTH_HEADER": "Bearer <SERVICE KEY>"
+    },
+    "working_directory": null,
+    "start_on_launch": true
+  }
+}
+
+```
+
+## OpenCode
+
+```json
+"mcp": {
+  "mezmo": {
+    "type": "remote",
+    "url": "https://mcp.mezmo.com/mcp",
+    "headers": {
+      "Authorization": "Bearer <SERVICE KEY>"
+    },
+    "enabled": true
+  }
+}
+
+```
+
+## Codex CLI
+
+<Tip>
+The Mezmo plugin for Codex adds the Mezmo MCP server with only its Ledger tools turned on. See [Set Up Claude Code or Codex for Mezmo](./agents-quickstart).
+</Tip>
+
+Add to `~/.codex/config.toml`:
+
+```none
+[mcp_servers.mezmo]
+command = "npx"
+args = [
+  "mcp-remote",
+  "https://mcp.mezmo.com/mcp",
+  "--header",
+  "Authorization:${AUTH_HEADER}",
+]
+env = { AUTH_HEADER = "Bearer <SERVICE KEY>" }
+
+```
+
+Codex [defaults to being sandboxed](https://github.com/openai/codex/blob/main/docs/sandbox.md), so you'll also need to give it network access. If you want to run in a sandbox mode of `workspace-write` for example, add this:
+
+```none
+[sandbox_workspace_write]
+network_access = true
+
+```
+
+You can either start with a flag like `codex --sandbox workspace-write` or set a default mode with:
+
+```none
+sandbox_mode = "workspace-write"
+
+```
+
+## Troubleshooting
+
+### `npx` argument-escaping bug
+
+Some clients pass command-line arguments to `npx` without quoting spaces. This can split the `Authorization` header (e.g. `Bearer` and the token become separate arguments) and cause authentication failures.
+
+**Work-around:** store the header in an environment variable and pass it without spaces:
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "mcp-remote",
+    "https://mcp.mezmo.com/mcp",
+    "--header",
+    "Authorization:${AUTH_HEADER}"
+  ],
+  "env": {
+    "AUTH_HEADER": "Bearer <SERVICE KEY>"
+  }
+}
+
+```
+
+### Lost connection to the Mezmo MCP server
+
+If your client shows an error such as “server disconnected” or stops responding to MCP commands:
+
+1. Disable or remove the **Mezmo** MCP entry in your client settings.
+2. Re-enable (or re-add) the same entry, or simply restart the client.
+
+This forces the client to establish a fresh connection to the Mezmo MCP backend.
+
+### 401/403 authentication errors
+
+- Verify the `Authorization` header is present and formatted as `Bearer <SERVICE KEY>`.
+- If using `npx mcp-remote`, prefer the environment variable approach to avoid splitting the header.
+- Regenerate your Service Key in Mezmo and try again if issues persist.
+
+If you're connected and a tool is missing from the list, see [When a Tool Is Missing](./mezmo-mcp#when-a-tool-is-missing).
+
+## Related Topics
+
+- [Mezmo MCP](./mezmo-mcp)
+- [Set Up Claude Code or Codex for Mezmo](./agents-quickstart)
