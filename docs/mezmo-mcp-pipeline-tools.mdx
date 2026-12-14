@@ -1,0 +1,145 @@
+---
+title: "Pipeline Tools"
+description: "Reference for the Mezmo MCP tools that find, build, publish, pause, and inspect Mezmo pipelines."
+---
+
+These [Mezmo MCP](./mezmo-mcp) tools work on your Mezmo pipelines. Some of them create, edit, publish, pause, or delete. Have the agent confirm with you before it uses those.
+
+## Find and Inspect Pipelines
+
+### `list_pipelines`
+
+Lists available Mezmo v3 pipelines.
+
+**Example:**
+"Show me all the Mezmo pipelines"
+"What pipelines are configured?"
+
+### `get_pipeline`
+
+Gets details for a specific Mezmo v3 pipeline, including root-level DAG/configuration fields such as `sources`, `transforms`, and `sinks` when returned by the Mezmo API.
+
+**Parameters:**
+
+- `pipeline_id` (required): UUID of the pipeline
+
+**Example:**
+"Show me the details for pipeline 123e4567-e89b-12d3-a456-426614174000"
+"What's the configuration of the production-logs pipeline?"
+
+### `get_pipeline_health`
+
+Gets the health of a pipeline's sources, transforms, and destinations. If you don't specify a `pipeline_id`, it returns the health of every pipeline in your account. Sources and destinations report their traffic, and each component can carry health log entries with a level, a message, a last-seen time, and whether the entry is stale.
+
+**Parameters:**
+
+- `pipeline_id` (optional): UUID of the pipeline. Omit it to get every pipeline in your account
+- `include_logs` (required): Whether to include component health log entries
+
+**Example:**
+"Is pipeline 123e4567-e89b-12d3-a456-426614174000 healthy?"
+"Show me the health of all my pipelines, including any error logs"
+
+### `tap_pipeline_component`
+
+Taps live events from a deployed pipeline component via `/pipeline/{pipeline_id}/tap/{component_id}`.
+
+**Parameters:**
+
+- `pipeline_id` (required): UUID of the pipeline
+- `component_id` (required): UUID of the source or processor component to tap
+- `timeout` (optional): Seconds to wait for events. Defaults to `2`
+- `limit` (optional): Maximum events to return, capped at `100` to keep agent context bounded. Defaults to `100`
+
+The tap is live. It returns only events that the component outputs after the tap starts, and it stops when `limit` events arrive or `timeout` seconds pass. Events from before the call aren't returned. An empty result means no events passed through the component during that window, and it says nothing about earlier traffic.
+
+You can tap sources and processors, but not sinks, because sinks have no output. Use `get_pipeline` first to find the component ID, and treat returned event data as potentially sensitive.
+
+**Example:**
+"Tap the http-source component on pipeline 123e4567-e89b-12d3-a456-426614174000 and show me a sample of live events"
+
+## Build and Edit Pipelines
+
+### `create_pipeline`
+
+Creates an empty draft Mezmo pipeline. Sources, transforms, and destinations are added separately, and this tool does not publish the pipeline.
+
+**Parameters:**
+
+- `title` (required): Pipeline title
+- `deploy_type` (optional): Pipeline deploy type. Defaults to `saas`
+- `deployment_groups` (optional): Deployment groups for the pipeline
+
+**Example:**
+"Create a new pipeline called 'checkout-service-logs'"
+
+### `create_pipeline_from_manifest`
+
+Creates a pipeline end to end from a manifest: creates the pipeline, adds sources, optionally creates generated access keys, adds transforms/processors, adds destinations/sinks, and publishes only when `publish` is explicitly `true`.
+
+**Parameters:**
+
+- `title` (required): Pipeline title
+- `deploy_type`, `deployment_groups`, `config` (optional): Same as `create_pipeline`
+- `sources`, `transforms`, `destinations` (optional): Arrays of node specs, each with an `alias`, `type`, optional `title`, `description`, `user_config`, `inputs`, and `access_key`
+- `publish` (optional): Publish the pipeline once created. Defaults to `false`
+
+Node `inputs` can reference other nodes by alias (for example `alias.Default` or `alias.outputs[0]`) or by raw UUID, letting the agent wire the whole DAG in one call.
+
+**Example:**
+"Create a pipeline named 'payments-pipeline' with an HTTP source feeding a JSON parser transform and a Datadog destination, and publish it"
+
+### Pipeline node discovery
+
+Use these tools to discover and inspect the source, transform/processor, and destination/sink schemas available from the [Mezmo API](/docs/api) before building a pipeline:
+
+- `get_node_catalog`: Returns the raw `GET /pipeline/node` catalog.
+- `search_pipeline_node_schemas`: Searches source, transform/processor, and destination/sink node schemas by `kind` and/or a free-text `query`, without surfacing nested JSON Schema fragments as selectable nodes.
+- `get_pipeline_node_schema`: Inspects a single node schema (`node_type`, optional `kind`) before constructing a Mezmo API request body.
+
+**Example:**
+"What source node types are available for HTTP ingestion?"
+"Show me the schema for the datadog-agent destination"
+
+### Building and editing pipelines
+
+- `add_pipeline_source`: Adds a source node to an existing pipeline from catalog/schema-backed payload fields (`pipeline_id`, `node_type`, optional `title`, `description`, `user_config`, `extra_fields`).
+- `add_pipeline_transform`: Adds a transform/processor node, wired to upstream nodes via raw UUIDs or aliases (`pipeline_id`, `node_type`, `inputs`, optional `title`, `description`, `user_config`, `extra_fields`).
+- `add_pipeline_destination`: Adds a destination node, mapped to the Mezmo API pipeline sink endpoint (same parameters as `add_pipeline_transform`).
+- `create_pipeline_access_key`: Creates a source gateway access key (`gateway_route_id`, `title`, optional `key_type`, `extra_fields`). Generated secret values are redacted from the MCP response.
+- `update_pipeline_component`: Updates an existing source, transform/processor, or destination/sink with a raw `PUT` payload (`pipeline_id`, `component_id`, `kind`, `payload`). Inspect `get_pipeline` and the relevant node schema first.
+- `delete_pipeline_component`: Deletes an existing source, transform/processor, or destination/sink (`pipeline_id`, `component_id`, `kind`). Use explicit confirmation before calling this, since it's destructive.
+
+**Example:**
+"Add an HTTP source to pipeline 123e4567-e89b-12d3-a456-426614174000"
+"Delete the old-syslog-source component from that pipeline"
+
+## Run Pipelines
+
+### `publish_pipeline`
+
+Publishes a pipeline's current draft configuration.
+
+**Parameters:**
+
+- `pipeline_id` (required): UUID of the pipeline
+
+<Note>
+`publish_pipeline` is never called automatically by `create_pipeline_from_manifest` unless `publish` is explicitly set to `true`, so draft pipelines stay unpublished until you confirm.
+</Note>
+
+### `pause_pipeline` / `unpause_pipeline`
+
+Sets a pipeline's `processing_status` to `disabled` or `enabled` respectively. Neither tool publishes or edits the pipeline DAG.
+
+**Parameters:**
+
+- `pipeline_id` (required): UUID of the pipeline
+
+**Example:**
+"Pause pipeline 123e4567-e89b-12d3-a456-426614174000"
+"Unpause the checkout-service-logs pipeline"
+
+## Related Topics
+
+- [Mezmo MCP](./mezmo-mcp)
