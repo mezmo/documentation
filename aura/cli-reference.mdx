@@ -562,10 +562,7 @@ A prompt sent normally stops when you press Esc or Ctrl-C, or when the CLI quits
 
 The status line's `claim` segment shows whether the session is claimed: `claimed by you` during your turn, and `claimed by another client` while another client's run goes on it. When the server is unreachable or no longer has the session, the conversation turns read-only and refuses prompts.
 
-<Note>**The claim system is still in development.** The runtime API has no authentication, so a claim doesn't identify who holds it. A claim lasts only as long as one of these:
-
-- A run started with `POST /aura/runs`, until the run ends
-- A connection to the session's events stream that claims the session, until the connection closes
+<Note>**The claim system is still in development.** The runtime API has no authentication, so a claim doesn't identify who holds it. A client claims a session by reading the session's events stream with `claim=true`, and the claim lasts until that connection closes. A chat completion request also claims its session while it's connected. A run started with `POST /aura/runs` doesn't claim the session, but no other run can start on the session until it ends.
 
 While a client holds a claim, no other run can start on the session. A client that keeps a claiming events stream open blocks every run, including its own, because a claim token that identifies the holder doesn't exist yet.</Note>
 

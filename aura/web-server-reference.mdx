@@ -177,7 +177,7 @@ The `GET /aura/sessions` filters match these values:
 
 The `GET /aura/runs` filter `status` takes `preparing`, `running`, `stopping`, `finished`, `failed`, `cancelled`, or `parked`, and `pending_approval` takes `true` or `false`.
 
-A session that has a claim refuses new runs. A run started with `POST /aura/runs` claims its session until it ends, and an events stream opened with `claim=true` claims it until the connection closes. Don't hold a claiming events stream open while you start runs, because the server refuses them with `409`.
+A session refuses a new run while a run is going on it, and while a client holds its claim. One client at a time can claim a session, by opening its events stream with `claim=true`. The claim lasts until that connection closes. A chat completion request also claims its session while it's connected. A run started with `POST /aura/runs` doesn't claim its session. To follow your own run as its claimant, start it first, then open the events stream with `claim=true`. Don't hold a claiming events stream open while you start runs, because the server refuses them with `409`.
 
 The list routes return one page at a time. Pass `limit` (default `100`, maximum `1000`) and pass the previous page's `next_cursor` as `cursor` to read the next page. To resume an events stream where you left off, pass the last event's `id` and `seq` as `after_id` and `after_seq`.
 
@@ -204,7 +204,7 @@ The body accepts these fields. The server refuses a body with any other field.
 | `agent` | The agent to run, by `alias` or `name`. An unknown agent returns `400`. |
 | `session_id` | The session to run on. Any value works as a name: AURA maps it to a session ID that starts with `cs_`, and the same name always maps to the same session. Omit it to start a new session. |
 | `timeout_secs` | How long the run can take, from `1` to `86400`. Defaults to `STREAMING_TIMEOUT_SECS`. |
-| `liveness_policy` | `continue` (default) keeps the run going when no client watches it. `cancel` stops the run once no client watches it. While at least one client still watches, the run keeps going. |
+| `liveness_policy` | What happens when the client that claims the run's session disconnects. `continue` (default) keeps the run going. `cancel` stops the run. Clients that read events without `claim=true` never stop the run, and they don't keep a `cancel` run going after the claiming client leaves. A `cancel` run that no client claims runs until it ends. |
 | `fail_on_agent_mismatch` | When `true`, refuse the start if the session's current agent isn't `agent`. |
 
 To attach metadata to the run, send one or more `x-aura-metadata: key:value` headers, up to 16 pairs. Other request headers reach MCP servers the same way they do for chat completions. Client-side tools aren't available to a run started this way.
