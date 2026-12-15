@@ -544,21 +544,30 @@ In runtime API mode, the CLI keeps each conversation on the server as a runtime 
 AURA_RUNTIME_API=true aura --api-url http://localhost:8080
 ```
 
-The mode applies only to HTTP mode. There's no flag for it. Client-side tools aren't offered in this mode.
+Runtime API mode works only when the CLI connects to a server over HTTP. Standalone mode doesn't support it, and `AURA_RUNTIME_API` has no effect there. Client-side tools aren't offered in runtime API mode.
+
+Chat completion requests also create runtime sessions on the server. You can read and follow those sessions through the [runtime API](/aura/web-server-reference#runtime-api), but keep the two kinds of clients separate. The CLI doesn't support attaching to a session that a chat completion request started and taking control of it.
 
 These commands are available only in runtime API mode:
 
 | Command                   | Description                                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |
 | `/sessions`               | List the server's runtime sessions                                                                |
-| `/attach <session id>`    | Watch a runtime session, or take control of it. Sessions whose IDs start with `cl_` belong to chat completion requests and can only be watched. |
+| `/attach <session id>`    | Watch a runtime session, or take control of it. Sessions whose IDs start with `cl_` belong to chat completion requests. You can watch them, but the CLI doesn't support taking control of them. |
 | `/detach`                 | Leave this session and start a new conversation, as `/clear` does                                 |
 | `/send-detached <prompt>` | Send a prompt whose run keeps going if the CLI quits                                              |
-| `/stop`                   | Cancel the run going on this conversation's session, including a detached run                     |
+| `/stop`                   | Cancel the run going on this conversation's session, including a detached run or a run another client started |
 
 A prompt sent normally stops when you press Esc or Ctrl-C, or when the CLI quits. A prompt sent with `/send-detached` keeps running until it finishes or you `/stop` it. Runs that other clients start on your session appear at the idle prompt.
 
-The status line's `claim` segment shows who controls the session: `claimed by you` during your turn, and `claimed by another client` while another client's run goes on it. When the server is unreachable or no longer has the session, the conversation turns read-only and refuses prompts.
+The status line's `claim` segment shows whether the session is claimed: `claimed by you` during your turn, and `claimed by another client` while another client's run goes on it. When the server is unreachable or no longer has the session, the conversation turns read-only and refuses prompts.
+
+<Note>**The claim system is still in development.** The runtime API has no authentication, so a claim doesn't identify who holds it. A claim lasts only as long as one of these:
+
+- A run started with `POST /aura/runs`, until the run ends
+- A connection to the session's events stream that claims the session, until the connection closes
+
+While a client holds a claim, no other run can start on the session. A client that keeps a claiming events stream open blocks every run, including its own, because a claim token that identifies the holder doesn't exist yet.</Note>
 
 Conversations in this mode live on the server, not in `~/.aura/conversations/`. The CLI keeps a local copy of each session's events in `~/.aura/sessions/`. `--resume` and `/resume` accept the session ID's hex prefix, with or without `cs_`. If you set `x-chat-session-id` in `AURA_EXTRA_HEADERS`, the CLI stays on the session it names.
 

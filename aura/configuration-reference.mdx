@@ -646,7 +646,11 @@ Unlike every other section on this page, the session store is **not configured i
 
 By default, cross-request session state (A2A tasks, parked HITL approvals, and skill-invocation logs) lives in process memory. Correct for a single pod, the CLI, and local dev. Behind a load balancer with multiple replicas, configure a shared Redis/Valkey backend and every cross-request flow works no matter which pod serves each request: A2A `message:send` → poll → `list` → history-by-context, A2A `subscribe`/`cancel` against a task executing on another pod, and conversational HITL approvals resolved by a `POST /v1/approvals/{id}` that lands away from the pod that parked them.
 
-An experimental `sqlite` backend keeps only session journals, the record of each session's events, in a SQLite database so they survive a restart. A2A tasks, HITL approvals, skill logs, and run records stay in process memory. To use it, set `AURA_SESSION_STORE=sqlite` and set `AURA_SESSION_STORE_SQLITE_PATH` to the database file, or to `:memory:` for a database that a restart clears. The backend requires building with the `session-store-sqlite` cargo feature, which the release Docker image doesn't include. On a build without it, the server stops at startup.
+An experimental `sqlite` backend keeps only session journals, the record of each session's events, in a SQLite database on disk. A2A tasks, HITL approvals, skill logs, and run records stay in process memory.
+
+AURA doesn't read the journals back when it restarts, so sessions don't come back. After a restart, a session created before it exists only in the database file, not in AURA. Still, prefer `sqlite` over the in-memory store for runtime sessions. The in-memory store drops sessions on purpose once it passes a limit. It was a stopgap during runtime development and will be phased out.
+
+To use it, set `AURA_SESSION_STORE=sqlite` and set `AURA_SESSION_STORE_SQLITE_PATH` to the database file, or to `:memory:` for a database that a restart clears. The backend requires building with the `session-store-sqlite` cargo feature, which the release Docker image doesn't include. On a build without it, the server stops at startup.
 
 ```bash
 export AURA_SESSION_STORE=redis                          # memory (default) | redis

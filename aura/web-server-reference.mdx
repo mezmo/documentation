@@ -163,9 +163,21 @@ The runtime API is off by default. Start the server with `AURA_RUNTIME_API=true`
 | `GET /aura/runs/{id}` | Show one run: its `status`, agent, start and end times, token usage, and pending approvals. |
 | `GET /aura/runs/{id}/events` | Stream one run's events as SSE. The stream ends when the run ends. |
 | `POST /aura/runs/{id}/cancel` | Cancel a run, with an optional JSON body `{"reason": "..."}`. Returns `202` while the run stops, or `200` if it had already ended. |
-| `GET /aura/sessions` | List sessions. Filter with `state`, `agent`, or `client_session_id`. |
+| `GET /aura/sessions` | List sessions. Filter with `state`, `agent`, or `client_session_id`, described below. |
 | `GET /aura/sessions/{id}` | Show one session, with its current and last run. |
-| `GET /aura/sessions/{id}/events` | Stream a session's events as SSE across all of its runs. |
+| `GET /aura/sessions/{id}/events` | Stream a session's events as SSE across all of its runs. Pass `claim=true` to claim the session while the stream is open. |
+
+The `GET /aura/sessions` filters match these values:
+
+| Filter | Matches |
+|---|---|
+| `state` | Where the session stands: `preparing` (its agent is being prepared for a run), `running`, `blocked` (a run waits on HITL approvals), `stopping` (a run is ending after a stop), `parked` (the last run parked and can be resumed), or `done` (no run is going). |
+| `agent` | The agent of the session's newest run, by its `alias`, or by its `name` when it has no alias. |
+| `client_session_id` | The session ID the client knows the session by. For a chat completion session, it's the `x-chat-session-id` the client sent or the server generated. Sessions started with `POST /aura/runs` have none. |
+
+The `GET /aura/runs` filter `status` takes `preparing`, `running`, `stopping`, `finished`, `failed`, `cancelled`, or `parked`, and `pending_approval` takes `true` or `false`.
+
+A session that has a claim refuses new runs. A run started with `POST /aura/runs` claims its session until it ends, and an events stream opened with `claim=true` claims it until the connection closes. Don't hold a claiming events stream open while you start runs, because the server refuses them with `409`.
 
 The list routes return one page at a time. Pass `limit` (default `100`, maximum `1000`) and pass the previous page's `next_cursor` as `cursor` to read the next page. To resume an events stream where you left off, pass the last event's `id` and `seq` as `after_id` and `after_seq`.
 
@@ -192,7 +204,7 @@ The body accepts these fields. The server refuses a body with any other field.
 | `agent` | The agent to run, by `alias` or `name`. An unknown agent returns `400`. |
 | `session_id` | The session to run on. Any value works as a name: AURA maps it to a session ID that starts with `cs_`, and the same name always maps to the same session. Omit it to start a new session. |
 | `timeout_secs` | How long the run can take, from `1` to `86400`. Defaults to `STREAMING_TIMEOUT_SECS`. |
-| `liveness_policy` | `continue` (default) keeps the run going when no client watches it. `cancel` stops the run when the client watching it leaves. |
+| `liveness_policy` | `continue` (default) keeps the run going when no client watches it. `cancel` stops the run once no client watches it. While at least one client still watches, the run keeps going. |
 | `fail_on_agent_mismatch` | When `true`, refuse the start if the session's current agent isn't `agent`. |
 
 To attach metadata to the run, send one or more `x-aura-metadata: key:value` headers, up to 16 pairs. Other request headers reach MCP servers the same way they do for chat completions. Client-side tools aren't available to a run started this way.
