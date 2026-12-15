@@ -80,10 +80,10 @@
         ]
       },
       {
-        "tab": "Platform",
+        "tab": "Observability",
         "groups": [
           {
-            "group": "Platform Overview",
+            "group": "Overview",
             "pages": [
               "mezmo-platform"
             ]
