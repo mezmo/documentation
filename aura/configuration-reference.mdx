@@ -646,6 +646,8 @@ Unlike every other section on this page, the session store is **not configured i
 
 By default, cross-request session state (A2A tasks, parked HITL approvals, and skill-invocation logs) lives in process memory. Correct for a single pod, the CLI, and local dev. Behind a load balancer with multiple replicas, configure a shared Redis/Valkey backend and every cross-request flow works no matter which pod serves each request: A2A `message:send` → poll → `list` → history-by-context, A2A `subscribe`/`cancel` against a task executing on another pod, and conversational HITL approvals resolved by a `POST /v1/approvals/{id}` that lands away from the pod that parked them.
 
+An experimental `sqlite` backend keeps only session journals, the record of each session's events, in a SQLite database so they survive a restart. A2A tasks, HITL approvals, skill logs, and run records stay in process memory. To use it, set `AURA_SESSION_STORE=sqlite` and set `AURA_SESSION_STORE_SQLITE_PATH` to the database file, or to `:memory:` for a database that a restart clears. The backend requires building with the `session-store-sqlite` cargo feature, which the release Docker image doesn't include. On a build without it, the server stops at startup.
+
 ```bash
 export AURA_SESSION_STORE=redis                          # memory (default) | redis
 export AURA_SESSION_STORE_URL=redis://valkey:6379        # redis:// or rediss:// (Valkey compatible)
