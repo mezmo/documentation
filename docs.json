@@ -29,7 +29,34 @@
     "tabs": [
       {
         "tab": "Home",
-        "pages": ["index"]
+        "anchors": [
+          {
+            "anchor": "Home",
+            "pages": [
+              "index"
+            ]
+          },
+          {
+            "anchor": "Find what changed",
+            "href": "/docs/agents-insights",
+            "icon": "magnifying-glass"
+          },
+          {
+            "anchor": "See what the last agent did",
+            "href": "/docs/agents-ledger",
+            "icon": "list-check"
+          },
+          {
+            "anchor": "Require approval before a risky action",
+            "href": "/docs/agents-governance-check",
+            "icon": "shield"
+          },
+          {
+            "anchor": "Reuse what your team learned",
+            "href": "/#reuse-what-your-team-learned",
+            "icon": "book-open"
+          }
+        ]
       },
       {
         "tab": "Mezmo for Agents",
