@@ -10,6 +10,10 @@ your OTLP endpoint using standard environment variables (for example
 `OTEL_EXPORTER_OTLP_ENDPOINT`) to export traces. No endpoint set means no
 OTel layer is installed.
 
+On `aura webserver`, the same endpoint also receives the server's
+[metrics](./metrics#push-metrics-over-otlp). If your collector accepts traces
+only, such as Phoenix, set `AURA_METRICS_OTLP=false`.
+
 AURA emits spans using the [OpenInference](https://github.com/Arize-ai/openinference/tree/main/spec)
 semantic convention (`llm.*`, `tool.*`, `input.*`, `output.*`) rather than the
 `gen_ai.*` conventions. Any `gen_ai.*` attributes from underlying provider
