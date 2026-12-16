@@ -1,0 +1,421 @@
+---
+title: "Agent Tools"
+description: "Reference for the Mezmo MCP tools that read the Ledger, work on investigations, explain governance decisions, and reuse reviewed lessons."
+---
+
+These [Mezmo MCP](./mezmo-mcp) tools help agents and people work on the same problem. They show what agents already ran, keep a shared record of an investigation, and explain why a tool call was allowed, denied, or held.
+
+## Which Investigation Tool to Use
+
+Mezmo has three records with "investigation" in the name. Their IDs aren't interchangeable.
+
+| Record | What it holds | Tools |
+| ---- | ---- | ---- |
+| Investigation | A shared record that people and agents open, add findings to, and close | `open_investigation` and the other [Investigations](#investigations) tools |
+| Ledger investigation | The tool calls that agents recorded for one incident | [`get_ledger_investigation`](#get_ledger_investigation) |
+| AI Investigation | A root cause analysis that Mezmo AURA produces | `list_ai_investigations` and [`get_ai_investigation`](#get_ai_investigation) |
+
+## Ledger
+
+The Ledger records the tool calls that coding agents make. These tools only read it. For how calls get recorded, see [Read What an Agent Ran With the Ledger](./agents-ledger).
+
+Each entry is one tool call with its outcome, and any approval:
+
+| Outcome | Meaning |
+| ---- | ---- |
+| `ran` | The call ran. |
+| `failed` | The call ran and failed. |
+| `not_run` | The call was blocked before it ran. |
+| `no_result` | The call ended, but the agent never reported how it went. |
+| `running` | The call started less than 10 minutes ago, and no end is recorded yet. |
+| `unconfirmed` | The call started more than 10 minutes ago, and no end is recorded. Don't assume that it ran, or that it didn't. |
+
+<Warning>
+Both tools read the last 24 hours unless you set `from_time`. For an older incident, set it. Otherwise, work that was already done looks like it never happened.
+</Warning>
+
+### `get_ledger_investigation`
+
+Shows what agents and people already ran, changed, or are waiting on approval for during one incident. Call it before you change anything. It returns an entry for each tool call, what each agent wrote between its calls, and a digest to quote.
+
+**Parameters:**
+
+- `incident_key`: The incident's key, as `pagerduty:<incident id>`, `jira:<issue key>`, or `slack:<channel id>`. Use the PagerDuty incident if there is one, then the Jira issue, then the Slack channel. Give this or `investigation_id`, not both.
+- `investigation_id`: The Ledger investigation's ID, if you already know it
+- `from_time` (optional): Start of the range, as an RFC3339 timestamp. The tool reads the 24 hours from this time, up to now. Defaults to 24 hours ago
+- `utc_offset` (optional): Your UTC offset, such as `-0800`, to show the digest's times in your time zone
+
+**Example:**
+"What has already been run for PagerDuty incident Q1ABC2DEF? Don't change anything yet"
+
+### `list_ledger_entries`
+
+Lists the tool calls that agents made against one service, or in one agent session, oldest first.
+
+**Parameters:**
+
+- `target`: The service and environment, as `service/env`, such as `checkout/prod`. Give this or `session_id`, not both.
+- `session_id`: One agent session's ID
+- `from_time` (optional): Earliest call to include, as an RFC3339 timestamp. Defaults to 24 hours ago
+- `to_time` (optional): Latest call to include, as an RFC3339 timestamp. Defaults to now
+- `limit` (optional): Most entries to return. When there are more, the newest are kept and `truncated` is `true`. Defaults to `50`
+- `utc_offset` (optional): Your UTC offset, such as `-0800`
+
+**Example:**
+"List what agents ran against checkout/prod since 9 AM UTC"
+
+## Investigations
+
+An investigation is a shared record of one problem. An agent or a person opens it, adds findings with evidence, and closes it with an outcome. Other agents can join it and pick up where the work stands.
+
+Reading needs the `investigation` Read permission. Opening, adding findings, closing, and reopening need `investigation` Write.
+
+### `open_investigation`
+
+Joins an existing investigation, or creates one, so that the agent's work is recorded on it. What happens depends on what you give it:
+
+- With `investigation_id`, it joins that investigation.
+- With `reference`, it joins the open investigation about that incident, issue, channel, or link. If there isn't one, it creates one.
+- With neither, it returns your account's open investigations to choose from. If none is open, it creates one.
+
+**Parameters:**
+
+- `investigation_id` (optional): The investigation to join
+- `reference` (optional): What the investigation is about. Give a `source` of `pagerduty`, `jira`, `slack`, or `url`, an `id` that's the item's ID or a link to it, and optionally a `label`
+- `title` (optional): The title. Required when the call creates an investigation
+- `direction` (optional): What you're looking into, and why
+- `create` (optional): Set to `true` to create an investigation when you give neither `investigation_id` nor `reference`
+
+The reply's `result` is `joined`, `created`, `choose`, or `closed`. If it's `closed`, the agent's work isn't recorded on it. Reopen it first if you want to continue.
+
+**Example:**
+"Open an investigation for PagerDuty incident Q1ABC2DEF, titled 'Checkout latency after the 14:00 deploy'"
+
+### `get_investigation`
+
+Reads one investigation: its record, its findings, and the tool calls agents made while they worked on it, newest first. Reading doesn't join the investigation. To work on it, call `open_investigation`.
+
+**Parameters:**
+
+- `investigation_id` (required): The investigation's ID
+- `findings_cursor` (optional): `findings_next_cursor` from an earlier reply, to read older findings
+- `activity_cursor` (optional): `activity_next_cursor` from an earlier reply, to read older tool calls
+
+**Example:**
+"Catch me up on this investigation. What's been found, and what's still open?"
+
+### `list_investigations`
+
+Lists your account's investigations, most recently active first.
+
+**Parameters:**
+
+- `state` (optional): `open` or `closed`. Defaults to `open`
+- `mine` (optional): Set to `true` to list only the ones you've taken part in. Defaults to `false`
+- `limit` (optional): Most investigations to return, from 1 to 50. Defaults to `20`
+- `cursor` (optional): `next_cursor` from an earlier reply. It keeps that list's filters
+
+**Example:**
+"Which investigations are open right now?"
+
+### `add_investigation_finding`
+
+Records something the agent established, with the evidence for it. You can add a finding to a closed investigation, and it stays closed.
+
+**Parameters:**
+
+- `investigation_id` (required): The investigation's ID
+- `content` (required): The finding, as 1 to 5 values. Use a `text` value, in Markdown by default, or a `json` value for a table or a series
+- `about` (optional): The time range the finding is about, as `from` and `to`
+- `links` (optional): Up to 10 web pages that support the finding, each with a `url` and an optional `label`
+- `cites` (optional): Up to 10 Ledger call numbers whose results show the finding. Works only with the Mezmo plugin, which turns the numbers into evidence. Without the plugin, the call is refused, so use `links` instead
+- `headline` (optional): One line on where the investigation stands
+
+**Example:**
+"Add a finding that the error rate rose right after the 14:00 deploy, and link the dashboard"
+
+### `close_investigation`
+
+Closes an investigation with its outcome. If it's already closed, you get the recorded outcome back.
+
+**Parameters:**
+
+- `investigation_id` (required): The investigation's ID
+- `result` (required): `resolved` when the problem is fixed, or `no_action` when nothing needed doing
+- `summary` (required): What happened, and how it ended
+- `cause` and `fix` (optional): The cause, and what fixed it
+- `rests_on` (optional): Up to 20 finding IDs that the cause and fix rest on
+
+**Example:**
+"Close the investigation as resolved. Rolling back the deploy fixed it"
+
+### `reopen_investigation`
+
+Reopens a closed investigation, and keeps its earlier outcome. The call is refused if one of its references, such as the incident, now belongs to another open investigation.
+
+**Parameters:**
+
+- `investigation_id` (required): The investigation's ID
+
+**Example:**
+"Reopen that investigation. The errors are back"
+
+## AI Investigations
+
+An AI investigation is an AI-generated root-cause and analysis record for your account. Mezmo triggers investigations internally, for example from a Pipeline Node Alert. These two tools read and list existing investigations; they do not create them. Your account needs the appropriate investigation permission to use these tools; this is managed through your account's [roles and permissions](/docs/rbac). For the full feature guide, see [AI Investigations](/docs/ai-investigations).
+
+### `list_ai_investigations`
+
+Lists AI-generated investigations for your account.
+
+**Parameters:**
+
+- `state` (optional): filter by investigation state; one of `triggered`, `investigating`, or `completed`
+- `last_id` (optional): pagination cursor; the id of the last investigation from the previous page
+- `updated_since` (optional): an RFC3339 date-time; returns only investigations updated since then
+- `limit` (optional): maximum number of results, from 1 to 1000. Defaults to `1000`
+
+To fetch the next page, pass the last returned investigation's id as `last_id`.
+
+**Example:**
+"List my completed AI investigations from the last day"
+"Show me AI investigations that are still investigating"
+
+### `get_ai_investigation`
+
+Gets details for a specific AI investigation by id. A returned investigation includes its state and the AI's root-cause findings, such as a confidence score and suggested resolution.
+
+**Parameters:**
+
+- `investigation_id` (required): the id of the investigation to retrieve
+
+**Example:**
+"Show me the details for investigation 66f1a2b3c4d5e6f7a8b9c0d1"
+
+## Governance
+
+[Agent Governance](./agent-governance) decides whether an agent's tool calls are allowed, denied, or held for a person to approve. These tools only read decisions and policies. An agent can't use them to approve a call or change a policy.
+
+Reading decisions needs the `workflow` Read permission. Reading policies needs `policy` Read.
+
+### `list_governance_decision`
+
+Lists governance decisions, newest first, 25 to a page. Each one shows the agent, the policy, the status, and the verdict for each tool call. A decision is the same record as a [workflow](./governance-workflows) in the web app.
+
+**Parameters:**
+
+- `status` (optional): One or more of `pending`, `approved`, `denied`, `expired`, or `orphaned`. A `pending` decision is waiting for a person. An `orphaned` one ended because the agent stopped waiting
+- `agent_id` (optional): Only decisions for this agent
+- `policy_id` (optional): Only decisions judged by this policy
+- `request_id` (optional): Only decisions made for this request
+- `cursor` (optional): `meta.nextCursor` from the previous reply. Keep the same filters on every page
+
+Filters combine, so a decision must match all of them.
+
+**Example:**
+"Which tool calls are waiting for approval right now?"
+
+### `get_governance_decision`
+
+Explains one decision: who asked, every rule in the policy and how it fared against each tool call, and what a person decided afterward.
+
+**Parameters:** give exactly one.
+
+- `decision_id`: The ID the agent recorded the request under. Use this when someone reports a blocked call
+- `workflow_id`: The ID from `list_governance_decision`
+
+If no decision is found for an ID, the request may never have reached a policy. That happens when the agent isn't registered, is deactivated, or has no policy.
+
+**Example:**
+"Why was this tool call denied? Which rule matched?"
+
+### `list_governance_policy`
+
+Lists your account's governance policies, newest first, 50 to a page. Each one shows its name, its default action, its approving role, whether it's the account's default policy, and how many rules it has.
+
+**Parameters:**
+
+- `cursor` (optional): `meta.nextCursor` from the previous reply
+
+**Example:**
+"List our governance policies and their default actions"
+
+### `get_governance_policy`
+
+Reads one policy in full: its rules, its default action, its approving role, and whether it has an open draft.
+
+**Parameters:**
+
+- `policy_id` (required): The policy's ID, from `list_governance_policy`
+
+**Example:**
+"Show me the rules in our production policy, and explain what each one blocks"
+
+## Memory
+
+Memory holds lessons that your team reviewed after past incidents, with the evidence behind them. These tools find lessons that fit a new problem, propose new ones, and keep an agent's private notes between sessions. Memory isn't generally available, so they don't appear for most accounts. To ask about it, [contact us](https://www.mezmo.com/contact).
+
+A lesson is history, not proof about the current problem. Have the agent check it against live data before relying on it.
+
+The tools need a memory permission on your key or role. Some also take advanced parameters that aren't listed here. Your client shows them in each tool's schema.
+
+### `mezmo_memory_brief`
+
+Returns a short brief of the top reviewed lessons for a problem. Each lesson comes with the live checks that confirm it, and the fix paired with it. Call it once, when an investigation starts.
+
+**Parameters:**
+
+- `service`, `environment` (required): Where the problem is
+- `symptoms` (required): What's wrong, in one sentence
+- `observations` (optional): Up to 30 things you've seen, as separate items
+- `patterns` (optional): Up to 30 log pattern IDs from `find_log_patterns`. Lessons that cite one of them match directly
+- `min_fit` (optional): From 0 to 1. Leaves out lessons that match your symptoms and observations less closely than this
+- `max_chars` (optional): Longest brief to return, from 500 to 16000 characters. Defaults to `4000`
+
+**Example:**
+"Checkout in prod is timing out on database calls. Do we have a reviewed lesson for this?"
+
+### `mezmo_memory_search`
+
+Searches reviewed lessons, evidence, and past investigations. Use it when a new symptom appears. Each lesson shows the conditions it applies under, its limitations, and any records that contradict it. The reply includes a `trace_id` to use with `mezmo_memory_feedback`.
+
+**Parameters:**
+
+- `query` (required): What to search for
+- `service`, `environment` (required): Where the problem is
+- `observations` (optional): Up to 30 things you've seen
+- `hypotheses` (optional): Up to 10 possible causes
+- `patterns` (optional): Up to 30 log pattern IDs from `find_log_patterns`
+- `include_historical` (optional): Set to `true` to include historical records. Defaults to `false`
+
+**Example:**
+"Search Memory for connection pool exhaustion in checkout/prod"
+
+### `mezmo_memory_read`
+
+Reads one record in full.
+
+**Parameters:**
+
+- `record_id` (required): The record's ID, from a brief or a search
+- `version` (optional): An exact version of the record
+
+### `mezmo_memory_expand`
+
+Reads a record with its evidence and related records, so you can see what a lesson is based on.
+
+**Parameters:**
+
+- `record_id` (required): The record's ID
+- `max_hops` (optional): How far to follow related records, from 0 to 2. Defaults to `1`
+- `include_evidence` (optional): Whether to include the evidence. Defaults to `true`
+
+**Example:**
+"What is that lesson based on? Show me the evidence"
+
+### `mezmo_memory_evidence`
+
+Reads an excerpt of one piece of cited evidence, and where it came from.
+
+**Parameters:**
+
+- `evidence_id` (required): The evidence ID that a record cites
+- `selector` (optional): The source selector, to read one part of the evidence
+- `max_chars` (optional): Longest excerpt to return, from 1 to 20000 characters. Defaults to `12000`
+
+### `mezmo_memory_propose`
+
+Proposes a lesson, including one about what didn't work. Cite only evidence that the agent saw.
+
+**Parameters:**
+
+- `statement` (required): The lesson, from 8 to 2000 characters
+- `service`, `environment` (required): Where the lesson applies
+- `evidence_ids` (required): Up to 40 evidence IDs that support it
+- `claim_type` (optional): `diagnostic_observation`, `causal_explanation`, `remediation_advice`, `action_precondition`, `procedure`, or `counterexample`. Defaults to `diagnostic_observation`
+- `conditions`, `limitations` (optional): When the lesson applies, and when it doesn't
+- `counterevidence_ids` (optional): Evidence IDs that contradict it
+- `checks` (optional): Up to 3 read-only Mezmo tool calls that confirm the lesson still holds, each with what its result should show
+
+The reply's status says what happens next:
+
+| Status | Meaning |
+| ---- | ---- |
+| `needs_review` | A person decides. |
+| `governance_pending` | A governance approver decides. |
+| `needs_evidence` | Gather the evidence listed in `required_evidence`. |
+| `quarantined` | Some of the source text looked like an instruction. |
+| `rejected` | The lesson was refused. See `reason_codes`. |
+| `published` | Agents can reuse the lesson. |
+
+**Example:**
+"Propose a lesson from this incident, and cite the evidence we found"
+
+### `mezmo_memory_proposal_status`
+
+Checks a lesson you proposed, including the reviewer's reasons and any request for more evidence.
+
+**Parameters:**
+
+- `proposal_id` (required): The proposal's ID
+
+### `mezmo_memory_feedback`
+
+Reports whether a lesson helped. Feedback doesn't rewrite a lesson. To correct one, propose a narrower or contradicting lesson with evidence.
+
+**Parameters:**
+
+- `record_id` (required): The record's ID
+- `verdict` (required): `helpful`, `not_helpful`, `wrong`, or `outdated`
+- `trace_id` (optional): The `trace_id` from the reply that returned the record
+- `note` (optional): Why, in up to 1000 characters
+
+**Example:**
+"That lesson is outdated. We replaced that database last month"
+
+### `mezmo_memory_checkpoint`
+
+Saves your private notes on an investigation, so you can continue in a later session. Notes aren't reviewed lessons, and only you can read them.
+
+**Parameters:**
+
+- `service`, `environment`, `investigation_id`: Which investigation the notes are for. The `investigation_id` is a stable ID that you choose. Use the same one in every session
+- `snapshot_id`: An existing snapshot's ID, if you use one instead of the three parameters above
+- `expected_version` (required): The notes' current version, from `mezmo_memory_resume` or `mezmo_memory_working_state`. Use `0` for a new investigation
+- `state` (required): The notes. Give a `goal`, and optionally `progress`, `hypotheses`, `open_questions`, `next_actions`, `blockers`, and a `status` of `active`, `paused`, `completed`, or `archived`
+
+If the version doesn't match, the notes changed since you read them. Read them again before you save.
+
+**Example:**
+"Save where we are on this investigation so I can pick it up tomorrow"
+
+### `mezmo_memory_working_state`
+
+Reads your private notes for one investigation, with their current version.
+
+**Parameters:**
+
+- `service`, `environment`, `investigation_id` (required): The investigation you saved the notes under
+
+### `mezmo_memory_resume`
+
+Picks up an investigation from an earlier session. It returns your private notes, and separately the lessons that match your query.
+
+**Parameters:**
+
+- `service`, `environment`, `investigation_id` (required): The investigation you saved the notes under
+- `query` (required): What to search lessons for
+
+**Example:**
+"Resume the checkout timeout investigation from yesterday"
+
+### `mezmo_memory_describe`
+
+Shows Memory's operations, limits, and retention, and what your role allows. It takes no parameters.
+
+## Related Topics
+
+- [Mezmo MCP](./mezmo-mcp)
+- [Read What an Agent Ran With the Ledger](./agents-ledger)
+- [Agent Governance](./agent-governance)
+- [AI Investigations](./ai-investigations)

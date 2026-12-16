@@ -1,0 +1,134 @@
+---
+title: "Set Up Claude Code or Codex for Mezmo"
+description: "Install the Mezmo plugin for Claude Code or Codex, and save a personal access token without pasting it into the chat."
+---
+
+Set up the Mezmo plugin for Claude Code or Codex once. Then new sessions of that client on your machine record the tool calls the plugin supports in the Mezmo Ledger, and connect to [Mezmo MCP](./mezmo-mcp). You can also turn on Mezmo Governance, so the agent asks Mezmo before it runs a tool call. Each plugin uses one Mezmo personal access token for all of these.
+
+This page covers Claude Code and Codex. For other coding agents and agent SDKs, see [Govern Coding Agents with Governance Plugins](./governance-coding-agents). To connect another MCP client straight to Mezmo MCP with a service key, see [Mezmo MCP](./mezmo-mcp#installation).
+
+## What Setup Turns On
+
+| Part | Claude Code | Codex |
+| ---- | ---- | ---- |
+| Ledger | On once setup saves a token. Records the tool calls listed in [What the Ledger Records](./agents-ledger#what-the-ledger-records). | On once setup saves a token, and the Mezmo hooks are trusted. Records the tool calls Codex runs a Mezmo hook for. |
+| Mezmo MCP | Adds the `mezmo` server. The session lists the tools Mezmo MCP makes available to your account. Claude Code asks before each MCP tool call unless you allow it. | Adds the `mezmo` server with only `get_ledger_investigation` and `list_ledger_entries` turned on. These run without asking. |
+| Governance | Off until you turn it on. Checks Bash and MCP tool calls. | Off until you turn it on. Checks each tool call Codex runs a hook for. |
+
+For what each plugin sends to Mezmo, see [What the Ledger Records](./agents-ledger#what-the-ledger-records). For how Governance decides, see [Check a Governance Decision With a Sandbox Call](./agents-governance-check).
+
+## Before You Begin
+
+- Use macOS or Linux, with Python 3.9 or later.
+- Use Claude Code 2.1.295 or later, or Codex 0.174.0 or later.
+- Create a personal access token. In Mezmo, go to **Settings** > **User Preferences** > **Access Tokens**, and select **Generate**. Mezmo shows the token once, so keep it ready to copy. A personal access token belongs to one Mezmo account. See [Generate Service and Ingestion Keys](./ingestion-key).
+
+<Warning title="Keep the token out of the chat">
+Don't paste the token into the agent's chat or into a command. The Ledger records each shell command's arguments, so a token in a command ends up in the Ledger. Each plugin reads the token another way, as the steps below describe.
+</Warning>
+
+## Install and Set Up the Plugin
+
+<Tabs>
+  <Tab title="Claude Code">
+    1. In Claude Code, add the Mezmo marketplace:
+
+       ```text
+       /plugin marketplace add mezmo/agent-plugins
+       ```
+
+    2. Install the plugin. It installs for every project on your machine.
+
+       ```text
+       /plugin install mezmo@mezmo
+       ```
+
+    3. In Mezmo, copy your personal access token.
+    4. In Claude Code, run `/mezmo:setup`.
+    5. When setup asks for the token, tell Claude that it's copied. Setup reads the token from the clipboard, prints only its first and last four characters, checks it with Mezmo, and saves it in the macOS Keychain, the Linux keyring, or a file under `~/.mezmo/keys` that only you can read.
+    6. Answer whether to turn on Governance. Setup turns Governance on only after Mezmo answers a test call. If it can't, setup leaves Governance off and says what failed.
+    7. Run `/reload-plugins`, or start a new session. The `mezmo` MCP server connects only in a session that starts after setup.
+
+    Without a clipboard, such as over SSH, setup creates an empty private file and tells you its path. Open the file in an editor, paste only the token, save it, and tell Claude. Setup reads the token and deletes the file.
+  </Tab>
+  <Tab title="Codex">
+    1. In a terminal, add the Mezmo marketplace:
+
+       ```bash
+       codex plugin marketplace add mezmo/agent-plugins
+       ```
+
+    2. Install the plugin:
+
+       ```bash
+       codex plugin add mezmo-governance@mezmo
+       ```
+
+    3. Start `codex`, and ask Codex to "set up Mezmo". Its `mezmo-setup` skill checks what's saved and gives you a command to run in your own terminal. Codex can't save the token itself, because its sandbox can't write to the Keychain or to `~/.mezmo`.
+    4. In your own terminal, outside Codex, run setup:
+
+       ```bash
+       ~/.mezmo/bin/mezmo-setup
+       ```
+
+    5. At the prompt, paste your personal access token. The prompt doesn't show what you paste. Setup checks the token with Mezmo, saves it in the macOS Keychain, the Linux keyring, or a file under `~/.mezmo/keys` that only you can read, and adds the `mezmo` server to Codex's `config.toml`.
+    6. Answer whether to turn on Governance. Setup turns Governance on only after Mezmo answers a test call.
+    7. Quit Codex completely, including the Codex app, the IDE extension, and every `codex` process, then start it again.
+    8. In Codex, run `/hooks`, and trust each Mezmo hook.
+
+    <Warning title="Trust the hooks again after each update">
+    When the Mezmo hooks aren't trusted, Codex skips them without a warning, so tool calls run without a Ledger record or a Governance check. Codex treats the hooks as changed after each plugin update. Run `/hooks` and trust them again after each update.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Check the Setup
+
+<Tabs>
+  <Tab title="Claude Code">
+    1. In a session that started after setup, run `/mezmo:test`.
+    2. Check the Mezmo environment and account the token belongs to.
+    3. Check the Ledger's last send. A working send shows `HTTP 202`. With no send yet, run the check in [Record and Read Back One Tool Call](./agents-ledger#record-and-read-back-one-tool-call).
+    4. Check that the `mezmo` MCP server connects.
+    5. Check whether Governance is on.
+
+    When Governance is on, the prompt footer shows this session's Governance checks, such as `Mezmo · Governance 14 ✓ 1 ✗`. To print the same status as text, run `/mezmo`.
+  </Tab>
+  <Tab title="Codex">
+    - In your own terminal, run `~/.mezmo/bin/mezmo-setup --status`. It shows the MCP URL, whether a token is saved, and whether the Ledger and Governance are on. It also shows the `mezmo` entry in Codex's `config.toml`. It never prints the token.
+
+    Then run the check in [Record and Read Back One Tool Call](./agents-ledger#record-and-read-back-one-tool-call) to confirm that Codex sends records.
+  </Tab>
+</Tabs>
+
+## Troubleshoot Setup
+
+### The `mezmo` MCP Tools Aren't Available
+
+The session started before setup. In Claude Code, run `/reload-plugins` or start a new session. In Codex, quit Codex completely and start it again.
+
+### The Ledger's Last Send Shows `HTTP 401`
+
+Mezmo rejected the token. The token is wrong, expired, or belongs to another Mezmo environment. Create a new personal access token, then run setup again.
+
+### Claude Code Blocks Every Call, Including `/mezmo:setup`
+
+Governance is on, but Claude Code has no working token for this environment. Setup's own steps are Bash calls, so Governance blocks them too.
+
+1. Type `/mezmo:governance-off`. Only you can run this command. Claude can't.
+2. Run `/mezmo:setup governance` with a working personal access token.
+
+## Remove the Setup
+
+- In Claude Code, run `/mezmo:remove`. Uninstalling the plugin doesn't remove the saved token or settings.
+- For Codex, run `~/.mezmo/bin/mezmo-setup --remove` in your own terminal.
+
+Claude Code and Codex share `~/.mezmo/config.json` and the saved tokens on one machine. Removing the setup for one removes it for the other.
+
+## Related Topics
+
+- [Read What an Agent Ran With the Ledger](./agents-ledger)
+- [Check a Governance Decision With a Sandbox Call](./agents-governance-check)
+- [Find What Changed With Insights](./agents-insights)
+- [Claude Code plugin README on GitHub](https://github.com/mezmo/agent-plugins/tree/main/claude-code)
+- [Codex plugin README on GitHub](https://github.com/mezmo/agent-plugins/tree/main/codex)

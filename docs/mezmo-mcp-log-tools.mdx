@@ -1,0 +1,319 @@
+---
+title: "Log Tools"
+description: "Reference for the Mezmo MCP tools that search, group, chart, and analyze raw logs, with query syntax and limits."
+---
+
+These [Mezmo MCP](./mezmo-mcp) tools work on your raw logs. To find which apps, patterns, or time ranges are worth reading first, start with the [Insights tools](./mezmo-mcp-insights-tools).
+
+Tools that end in `_relative_time` take a range such as the last 30 minutes. Tools that end in `_time_range` take a start and an end.
+
+## Log Analysis & Root Cause Detection
+
+### `analyze_logs_for_root_cause_relative_time`
+
+Fetches, processes (deduplicates, clusters), and analyzes logs to determine potential root causes for incidents within a relative time range.
+
+**Use cases:**
+
+- Investigating recent incidents
+- Finding root causes of system failures
+- Analyzing error patterns
+
+**Example:**
+"Analyze the logs from the last 30 minutes to find the root cause of API service returning 500 errors"
+
+### `analyze_logs_for_root_cause_time_range`
+
+Similar to the relative time version but uses absolute time ranges.
+
+**Example:**
+"What caused the database connection pool to be exhausted between 10 AM and 11 AM today in the backend app?"
+
+## Log Deduplication
+
+### `deduplicate_logs_relative_time`
+
+Removes duplicate log entries within a relative time range.
+
+**Example:**
+"Deduplicate the error logs from the payment service in the last 15 minutes"
+
+### `deduplicate_logs_time_range`
+
+Deduplicates logs within an absolute time range.
+
+**Example:**
+"Remove duplicate exception logs from the web frontend between 2 PM and 3 PM yesterday"
+
+## Correlated Timeline
+
+### `get_correlated_timeline_relative_time`
+
+Builds a correlated timeline of logs across multiple sources within a relative time range. Groups logs by a source field (like app, host, or any custom field) to help with root cause investigation.
+
+**Use cases:**
+
+- Investigating incidents across multiple services or hosts
+- Understanding the sequence of events leading to a failure
+- Correlating errors across apps in a distributed system
+
+**Example:**
+"Show me a correlated timeline of error logs from all apps in the last 30 minutes"
+
+### `get_correlated_timeline_time_range`
+
+Same as above, but uses absolute time ranges.
+
+**Example:**
+"Build a timeline of all warnings and errors between 10 AM and 11 AM today, grouped by host"
+
+### Key options
+
+- **Grouping field**: Logs are grouped by `_app` by default. You can also group by `_host`, `level`, or any custom field
+- **Deduplication mode**: Use `template` mode (default) to show one example per unique log pattern, or `none` for raw chronological order
+- **Limits**: Control how many logs per source and total timeline events to return
+
+## Log Grouping & Aggregation
+
+### `group_logs_by_field`
+
+Groups logs by a specific field and returns distribution of values with optional metric aggregation.
+
+**Use cases:**
+
+- "Which apps generate the most errors?"
+- "What is the p95 latency per host?"
+- "Which pods are producing the most logs?"
+
+**Examples:**
+
+"Which apps are generating the most errors? Show me the top 10"
+
+"What's the p95 latency for each host between 9 AM and 10 AM today?"
+
+"Show me the average memory usage by pod in the production namespace"
+
+## Log Visualization
+
+### `get_log_histogram`
+
+Returns a time-series histogram of log volume over time.
+
+**Use cases:**
+
+- Visualizing log activity patterns
+- Identifying spikes or anomalies
+- Understanding when incidents occurred
+
+**Examples:**
+
+"Show me a histogram of error logs over the last hour"
+
+"Create a histogram of API 500 errors from 8 AM to 12 PM today with 5-minute buckets"
+
+"Visualize warning logs from the production namespace over the last hour with 30-second granularity"
+
+## Field Discovery
+
+### `list_log_fields`
+
+Lists available structured fields that can be used in log queries.
+
+**Use cases:**
+
+- Discovering available fields for queries
+- Finding field names like "app", "host", "level", "namespace", "pod", "node"
+
+**Examples:**
+
+"What log fields are available?"
+
+"Show me all fields that contain 'kubernetes'"
+
+"List all fields that start with 'http'"
+
+"Find all fields ending with `_ms` (timing metrics)"
+
+"Is there an 'app' field in the logs?"
+
+"Show me fields that start with 'request' and end with 'time'"
+
+OpenTelemetry logs keep their resource attributes under `_meta`, such as `_meta.k8s_namespace_name`. See [How OTel logs land in Log Analysis](/telemetry-pipelines/otel-collector#how-otel-logs-land-in-log-analysis).
+
+## Exclusion Rules
+
+### `list_exclusion_rules`
+
+Lists your account's log [exclusion rules](/docs/excluding-log-lines). Each rule has a query that selects log lines to exclude from indexing. When a rule's `indexonly` is `true`, matching lines are kept out of the index only; they still reach live tail and alerting. Each rule also reports whether it is active and the hosts and apps it applies to.
+
+Takes no parameters.
+
+**Use cases:**
+
+- Understanding why expected logs may be missing
+- Auditing current indexing filters
+
+**Example:**
+"Why am I not seeing logs from the batch-worker app? Check my exclusion rules"
+"List my active exclusion rules"
+
+## Time Utilities
+
+### `get_current_time`
+
+Returns the current server time in various formats.
+
+**Example:**
+"What time is it right now?"
+"Get the current timestamp"
+
+**Use cases:**
+
+- Determining time ranges for log analysis
+- Converting between time formats
+
+### `relative_time_to_time_range`
+
+Converts relative time expressions to absolute time ranges in milliseconds.
+
+**Examples:**
+
+"Convert 'last 5 minutes' to an absolute time range"
+"What's the timestamp range for '2 hours ago'?"
+
+## Query Syntax
+
+Many MCP tools accept a `query` parameter that filters logs. You can combine text search with fielded queries to find specific logs.
+
+### Text Search
+
+For basic searches, provide keywords. The query matches any logs containing those terms (case-insensitive, with automatic prefix-matching):
+
+```none
+connection timeout
+
+```
+
+Prefix-matching is automatic. For example, `timeout` matches `timeout`, `timeouts`, and `timeout_error` without needing a wildcard.
+
+### Fielded Search
+
+Use `field:value` syntax to search specific structured fields:
+
+```none
+app:payment-service
+level:error
+host:prod-api-01
+
+```
+
+#### Common Fields
+
+These fields are available in most log data:
+
+| Field | Description | 
+| ---- | ---- | 
+| `app` | Application or service name | 
+| `host` | Hostname or server identifier | 
+| `level` | Log level (error, warn, info, debug) | 
+| `env` | Environment (production, staging, dev) | 
+| `source` | Log source identifier | 
+| `tag` | Tags applied to the log | 
+| `namespace` | Kubernetes namespace | 
+| `pod` | Kubernetes pod name | 
+| `node` | Kubernetes node name | 
+
+#### Nested Fields
+
+For nested or JSON fields, use dotted paths:
+
+```none
+user.id:12345
+request.body.status:failed
+kubernetes.labels.app:frontend
+
+```
+
+### Numeric Comparisons
+
+Query numeric fields using comparison operators:
+
+```none
+status:>=400
+latency_ms:<100
+response_time:>500
+
+```
+
+### Field Existence
+
+Use `field:*` to match logs where a specific field is present:
+
+```none
+error_code:*
+user.id:*
+
+```
+
+This is useful for finding logs that have a particular field, regardless of its value.
+
+<Warning>
+The `*` character is only valid for field existence checks (`field:*`). Do not use wildcards in query terms or field values (for example, `pod:vector-*` or `host:prod-*`). Prefix-matching is automatic, so `pod:vector` already matches `vector-gen14-abc`, `vector-prod-01`, and similar values.
+</Warning>
+
+### Combining Queries
+
+Combine multiple conditions to narrow your search:
+
+```none
+level:error app:checkout-service status:>=500
+
+```
+
+## Query Protection for Large Log Volumes
+
+Mezmo MCP protects against queries that would process too much data. This keeps performance fast and ensures queries finish quickly.
+
+### How It Works
+
+When you run a tool that processes logs, Mezmo MCP checks how many entries match your query:
+
+- **Confirmation prompt**: If your query matches a large number of logs, the server asks you to confirm before proceeding. You can narrow your query or confirm to continue.
+- **Query rejection**: If your query matches an extremely large number of logs, the request is rejected. Try narrowing your time range or adding more specific filters.
+
+### Affected Tools
+
+These tools have query protection:
+
+- `analyze_logs_for_root_cause_relative_time` / `analyze_logs_for_root_cause_time_range`
+- `deduplicate_logs_relative_time` / `deduplicate_logs_time_range`
+- `get_correlated_timeline_relative_time` / `get_correlated_timeline_time_range`
+- `get_log_histogram`
+- `group_logs_by_field`
+
+### Tips for Working with Large Datasets
+
+If you see a confirmation prompt or rejection:
+
+1. **Narrow your time range.** Try "last 1 hour" instead of "last 24 hours".
+2. **Add filters.** Use fielded search to target specific logs (for example, `app`, `host`, `level`, `namespace`, or `pod`). See [Query Syntax](#query-syntax) for the full list.
+3. **Confirm when appropriate.** If you've reviewed the log count and want to proceed, confirm the prompt.
+
+### Retention Window Limits
+
+Queries must fall within your account's retention window. If you query logs outside this window, you'll receive an error showing the valid time range. For example, querying logs from 6 months ago on a 7-day retention account will fail.
+
+<Tip>
+Use relative time ranges like `last 15 minutes` or `last 1 hour` to ensure your queries stay within retention.
+</Tip>
+
+## Best Practices
+
+- **Start broad for root cause analysis.** A query that's too narrow can hide the cause. Cast a wide net first, then add an app, service, or level in later queries. See [Query Syntax](#query-syntax) for the fields you can use.
+- **Prefer the root cause and deduplication tools over raw lines.** They group similar logs, so the results fit in a model's context window.
+- **Use relative time ranges when you can.** A recent range is more likely to stay within your [retention window](#retention-window-limits).
+
+## Related Topics
+
+- [Mezmo MCP](./mezmo-mcp)
+- [Insights Tools](./mezmo-mcp-insights-tools)
