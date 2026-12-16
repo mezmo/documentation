@@ -79,11 +79,15 @@ To match the values an agent passes to a tool, select **Tool-Call Arguments** an
 | ---- | ---- |
 | **is (`eq`)** | Equals the value. |
 | **is not (`neq`)** | Doesn't equal the value, or is missing from the call. |
-| **greater than (`gt`)**, **at least (`gte`)**, **less than (`lt`)**, **at most (`lte`)** | Compares as a number. The value must be a number. |
+| **greater than (`gt`)**, **at least (`gte`)**, **less than (`lt`)**, **at most (`lte`)** | Compares as a number, including decimals. The value must be a number. |
 | **is one of (`in`)** | Equals one of the listed values. |
 | **is not one of (`nin`)** | Equals none of the listed values, or is missing from the call. |
 
-An argument name is up to 256 characters of printable ASCII, without spaces or periods, such as `path` or `-i`. To match a key inside an object argument, join the names with periods, such as `options.force`. Values are up to 512 characters. Values of `true` and `false` are compared as booleans, and numeric values as numbers.
+An argument name is up to 256 characters of printable ASCII, without spaces or periods, such as `path` or `-i`. To match a key inside an object argument, join the names with periods, such as `options.force`. Values are up to 512 characters.
+
+Mezmo compares the values `true` and `false` as booleans, and compares numbers by value as decimals. For example, `3` equals `3.0`, and `0.75` is greater than `0.5`. A number can have up to 4 digits after the decimal point, and must be between -922337203685477.5 and 922337203685477.5. Mezmo doesn't save a rule whose number value is outside these limits, such as `1e20`, and it denies a tool call that passes a number outside them.
+
+A number value doesn't match an argument that the agent passes as text. For example, a rule that checks for `0.75` doesn't match the argument `"0.75"`.
 
 ## Choose the Fallthrough
 
