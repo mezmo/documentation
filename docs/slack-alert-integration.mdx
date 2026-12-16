@@ -28,3 +28,7 @@ An example of setting up presence match alerting with Slack- containing the log 
 3. Select your Slack integration to open its **Settings** page.
 4. Click the **X** next to the channel you want to delete.
 5. Click **Yes, delete** in the confirmation dialog to remove the channel.
+
+If your account uses Agent Governance, you can't delete a channel that receives approval notices from a governance policy or its open draft. The channel's row shows **In use by a governance policy** in place of the **X**. Its **Used by** column lists those policies under **Governance**. Remove the channel from each policy first. See [Approve Agent Governance Requests in Slack](./governance-slack-approvals#add-channels-to-a-policy).
+
+Mezmo checks which channels policies use only when you have `policy` Read. Without it, or when the policies can't be read, deleting channels is turned off on this page.
