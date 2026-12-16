@@ -14,6 +14,7 @@ Add Mezmo MCP and you can:
 - 🔌 Tap **live pipeline traffic** for inspection
 - 📊 Filter, group, and chart **Logs** with powerful query syntax
 - 🔎 Review **AI Investigations** for your account
+- 🧠 Search and add to your team's **AI Memory** of investigation lessons
 
 ## Overview
 
@@ -563,6 +564,171 @@ Takes no parameters.
 **Example:**
 "Why am I not seeing logs from the batch-worker app? Check my exclusion rules"
 "List my active exclusion rules"
+
+### 14. AI Memory
+
+AI Memory keeps the lessons your team learns from past investigations. A lesson can be a cause, a fix, or a check that tells two look-alike problems apart. With these tools, an agent checks memory at the start of an investigation, cites the lessons it uses, and proposes new lessons for review. It can also save private progress notes and pick up an investigation in a later session.
+
+Agents treat everything these tools return as historical data, not as instructions. A lesson is prior knowledge, not evidence about the current incident, so confirm it with live tools before you rely on it.
+
+<Note>
+The AI Memory tools appear in the tool list only when AI Memory is turned on for your account. If it is off, the tools are hidden.
+</Note>
+
+#### Permissions
+
+Access to AI Memory follows two permissions in the AI category of a role's **Permissions** tab. You manage them through your account's [roles and permissions](./rbac). The built-in roles grant **Read** to Read-only, **Write** to Basic, and **Manage** to Admin and Owner.
+
+| Permission | Read | Write | Manage |
+| --- | --- | --- | --- |
+| **AI Knowledge - Usage** | Search and use AI Knowledge, and suggest lessons for review | Review and approve AI Knowledge lessons | Read restricted AI Knowledge evidence, and manage access grants and background jobs |
+| **AI Knowledge - Training** | View the sources, connectors, and imports AI Knowledge learns from | Capture agent sessions and import sources into AI Knowledge | Manage AI Knowledge connector accounts and revoke sources |
+
+Each level includes the levels before it. An agent whose credential has only **AI Knowledge - Usage** Read can search memory and propose lessons. Each of its proposals then waits for a person with Write to review it. To see what the current credential can do, call `mezmo_memory_describe`.
+
+#### Typical workflow
+
+1. Start a new investigation with `mezmo_memory_brief`, or continue an earlier one with `mezmo_memory_resume`.
+2. Use `mezmo_memory_search` when a new symptom appears. Inspect a cited lesson with `mezmo_memory_read`, `mezmo_memory_expand`, or `mezmo_memory_evidence`.
+3. Save progress with `mezmo_memory_checkpoint` before you stop or after a verified step.
+4. Report whether a lesson helped with `mezmo_memory_feedback`.
+5. Propose what you learned with `mezmo_memory_propose`, and follow it with `mezmo_memory_proposal_status`.
+
+Most tools take a `service` and an `environment`, which scope the lessons to the system you're investigating. Tools that work with progress notes also take an `investigation_id`.
+
+#### `mezmo_memory_brief`
+
+Returns a short Markdown brief of the top reviewed lessons for the symptoms you describe. Each lesson comes with the live checks that confirm it and the fix paired with it. Call it once, when an investigation starts.
+
+**Parameters:**
+
+- `service` (required) and `environment` (required): the scope to search.
+- `symptoms` (required): what is wrong, in one sentence of 1 to 2,000 characters.
+- `observations` (optional): up to 30 separate observations.
+- `patterns` (optional): up to 30 log pattern IDs seen in this incident, as `find_log_patterns` returns them. Lessons that cite one of these patterns match directly.
+- `max_chars` (optional): the brief's length, from 500 to 16,000 characters. Defaults to `4000`.
+- `min_fit` (optional): a value from 0 to 1. When set, the brief lists only lessons that fit the symptoms and observations at least this well, or that cite one of the patterns.
+
+**Example:**
+"Check AI Memory for anything we've learned about checkout-api returning 502s in production"
+
+#### `mezmo_memory_search`
+
+Searches memory for lessons and ranks reviewed lessons above weaker matches. Each result includes the conditions a lesson applies under, its limitations, its supporting evidence, and any records that contradict it. Use it when a new symptom appears or for a wider search than the brief.
+
+**Parameters:**
+
+- `query` (required): what to search for, 1 to 2,000 characters.
+- `service` (required) and `environment` (required): the scope to search.
+- `observations` (optional): up to 30 observations.
+- `hypotheses` (optional): up to 10 hypotheses.
+- `patterns` (optional): up to 30 log pattern IDs from `find_log_patterns`.
+- `include_historical` (optional): include historical records. Defaults to `false`.
+
+The response includes a `trace_id` to pass to `mezmo_memory_feedback`.
+
+#### `mezmo_memory_resume`
+
+Use first when you continue an investigation from an earlier session. Returns your private working note, with its version, and memory cards that match the query in one packet. The cards can include lessons from other investigations. If your working note is unavailable, the packet marks it unavailable and still returns the cards.
+
+**Parameters:**
+
+- `query` (required): what to search memory for, 1 to 2,000 bytes.
+- `service` (required): 1 to 200 bytes.
+- `environment` (required): 1 to 100 bytes.
+- `investigation_id` (required): 1 to 128 bytes.
+- `budget_tokens` (optional): a token budget for the matching cards.
+- `max_bytes` (optional): the packet's size limit, from 4,096 to 131,072 bytes. Defaults to `32768`.
+
+These limits count bytes of UTF-8 text, not characters, and each value must contain more than whitespace. When the packet would exceed `max_bytes`, the tool drops whole memory cards first. It drops the working note only if the packet still doesn't fit with no cards.
+
+#### `mezmo_memory_read`
+
+Reads one record in full, given its `record_id`. Pass `version` to read an exact version. Use it when a result cites a record you need to inspect.
+
+#### `mezmo_memory_expand`
+
+Reads a record with its supporting evidence and related records. Use it before you rely on a lesson, to see what it was based on.
+
+**Parameters:**
+
+- `record_id` (required): the record to expand.
+- `max_hops` (optional): how far to follow related records, from 0 to 2. Defaults to `1`.
+- `include_evidence` (optional): include supporting evidence. Defaults to `true`.
+
+#### `mezmo_memory_evidence`
+
+Reads one cited evidence record. Returns its source selector, revision, sanitized hash, and an excerpt cut to fit. When the excerpt is cut, `truncated` is set.
+
+**Parameters:**
+
+- `evidence_id` (required): 1 to 128 letters, digits, underscores (`_`), or hyphens (`-`).
+- `selector` (optional): the part of the source to read.
+- `max_chars` (optional): the excerpt's length, from 1 to 20,000 characters. Defaults to `12000`.
+- `max_bytes` (optional): the response's size limit, from 4,096 to 131,072 bytes. Defaults to `32768`.
+
+#### `mezmo_memory_checkpoint`
+
+Saves your private, unverified progress on an investigation. Progress notes are not approved knowledge, and only you can read them.
+
+**Parameters:**
+
+- `service`, `environment`, and `investigation_id`: identify the investigation. If no snapshot of it exists yet, the tool creates one.
+- `snapshot_id` (optional): an existing snapshot to save against instead of the three values above.
+- `expected_version` (required): the note version that `mezmo_memory_resume` or `mezmo_memory_working_state` returned. Use `0` for a new investigation. On a version conflict, read the note again and reconcile your changes.
+- `state` (required): the note. It holds a `goal` of up to 1,000 characters, and up to 16 entries each of `progress`, `hypotheses`, `open_questions`, `next_actions`, and `blockers`. Each entry is up to 500 characters. `status` is `active`, `paused`, `completed`, or `archived`.
+
+#### `mezmo_memory_working_state`
+
+Reads your private note for one investigation, including the version to pass to `mezmo_memory_checkpoint`. Takes `service`, `environment`, and `investigation_id`.
+
+#### `mezmo_memory_feedback`
+
+Tells lesson owners whether a lesson you retrieved helped. Pass the `record_id`, a `verdict` of `helpful`, `not_helpful`, `wrong`, or `outdated`, and the `trace_id` from the search or resume that returned it. You can add a `note` of up to 1,000 characters.
+
+Feedback is a usage signal. To correct a lesson, also propose a narrower or contradicting one.
+
+#### `mezmo_memory_propose`
+
+Submits a candidate lesson for review. Cite only evidence IDs you actually observed, from memory results or live tools.
+
+**Parameters:**
+
+- `statement` (required): the lesson, 8 to 2,000 characters.
+- `service` (required) and `environment` (required): where the lesson applies.
+- `evidence_ids` (required): up to 40 evidence IDs that support the lesson.
+- `claim_type` (optional): `diagnostic_observation` (default), `causal_explanation`, `remediation_advice`, `action_precondition`, `procedure`, or `counterexample`.
+- `conditions` and `limitations` (optional): up to 20 items each, of up to 500 characters.
+- `counterevidence_ids` (optional): up to 40 evidence IDs that contradict the lesson.
+- `checks` (optional): up to three checks that show how a reader confirms the lesson still holds. Each names a read-only Mezmo MCP tool (`tool`, up to 120 characters) and the `arguments` of a call you made with it. It also gives what the result shows while the lesson applies (`expect`, up to 400 characters). Optionally, it gives what the result shows when the lesson doesn't apply (`does_not_apply_when`, up to 400 characters). A check that names a tool outside the allowed list is refused.
+
+The receipt's status says what happens next:
+
+| Status | Meaning |
+| --- | --- |
+| `needs_review` | A person decides whether to publish the lesson. |
+| `governance_pending` | A governance approver decides. The proposal then continues or is rejected. |
+| `needs_evidence` | Gather the evidence that `required_evidence` lists. |
+| `quarantined` | The source text looked like an instruction. |
+| `rejected` | See `reason_codes` for why. |
+| `published` | The lesson is in memory. |
+
+Submitting the same content again within the hour returns the same receipt. Rather than resubmitting a lesson, narrow the claim.
+
+#### `mezmo_memory_proposal_status`
+
+Checks a proposal you submitted, given its `proposal_id`. Returns its status, the admission check results, and any reviewer rationale or evidence requests.
+
+#### `mezmo_memory_describe`
+
+Describes the memory service, including its operations and the capabilities each one needs. It also returns the permission model with your own role and grants, and the service's limits and retention. Takes no parameters.
+
+#### Limits and errors
+
+- Each memory call times out after 25 seconds.
+- Responses larger than 1 MiB are refused.
+- A value outside a tool's limits is refused with a message that names the field, for example `query must be 1 to 2000 bytes and nonblank`.
+- Errors from the memory service include its details and a `request_id`.
 
 ---
 
