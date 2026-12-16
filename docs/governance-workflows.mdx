@@ -17,7 +17,7 @@ Mezmo records a workflow for every request it evaluates against a policy, whatev
 | **Denied** | The policy denied a call, or a person denied the request. |
 | **Pending** | The policy held a call for approval, and the request is waiting for a person. |
 | **Expired** | Nobody approved or denied the request within the approval window. |
-| **orphaned** | The agent stopped waiting for the decision before anyone approved or denied the request. The request can no longer be approved, and the agent's held calls don't run. This happens only with agents that hold the connection open while they wait, such as AURA. |
+| **orphaned** | The agent stopped waiting for the decision before anyone approved or denied the request. The request can no longer be approved, and the agent's held calls don't run. This happens when an agent cancels a request it was waiting on. It also happens when an agent that holds the connection open while it waits, such as AURA, disconnects. |
 
 For how policies reach an outcome, see [Agent Governance Policies](./governance-policies#how-a-policy-decides). For the agents that send requests, see [Governed Agents](./governance-agents).
 
