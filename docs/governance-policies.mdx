@@ -135,6 +135,21 @@ The detail page shows:
 
 Select **Run Evaluation** to try sample tool calls against the policy. See [Evaluate a Policy](./governance-policy-testing#evaluate-a-policy).
 
+## Set the Account Default Policy
+
+Your account can have one default policy. Mezmo assigns it to each agent that you register without choosing a policy. Agents that already have a policy, or that you registered earlier without one, keep the policy they have.
+
+An account created by signing up starts with a default policy named **Default**. It has no rules, and its fallthrough is **Allow**, so it allows every tool call. Before you register agents that use it, add rules to it or make another policy the default.
+
+On the **Policies** page and on a policy's detail page, the default policy shows a **Default** badge.
+
+To make a policy the default, you need `policy` Write.
+
+1. Open the policy's detail page.
+2. Select **Make default**.
+
+The policy replaces the previous default. To leave your account without a default, open the default policy and select **Remove as default**. If someone else changes the default at the same time, Mezmo keeps their change and reloads the policy.
+
 ## Change a Policy
 
 To change a policy's rules, fallthrough, name, description, approving role, or notification channels, create a draft, edit it, and accept it. Accepting a draft creates a new revision, and the change takes effect from the next tool call. Changing a policy needs `policy` Write.
@@ -199,7 +214,7 @@ The revert takes effect immediately for every agent that uses the policy. A new 
 
 Deleting a policy also deletes its drafts, revisions, and test suite. Workflows that the policy decided keep their own record. Deleting a policy needs `policy` Manage.
 
-Before you begin, assign the policy's agents a different policy. Mezmo doesn't delete a policy that active agents still use. You also can't delete a policy while another editor holds an active draft of it.
+Before you begin, assign the policy's agents a different policy. Mezmo doesn't delete a policy that active agents still use. If you delete the account default policy, your account has no default until you make another policy the default. You also can't delete a policy while another editor holds an active draft of it.
 
 1. Open the policy's detail page.
 2. Select **Delete Policy**.

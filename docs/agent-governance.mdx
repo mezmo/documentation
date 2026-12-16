@@ -36,6 +36,8 @@ Mezmo records every evaluated request as a workflow, so you can review what each
 
 <Warning title="Agents without a policy are refused">
 If an agent has no policy assigned, Mezmo refuses every tool call it sends. Mezmo also refuses calls from credentials with no registered agent, and from a deactivated agent. These calls are refused before any policy is evaluated, so they aren't recorded as workflows. Assign a policy to each agent before you route its tool calls to Mezmo.
+
+If your account has a [default policy](./governance-policies#set-the-account-default-policy), Mezmo assigns it to each agent that you register without choosing a policy. An account created by signing up starts with a default policy named **Default** that allows every tool call. Change that policy or choose another default before you rely on it.
 </Warning>
 
 ## Set Up Agent Governance
