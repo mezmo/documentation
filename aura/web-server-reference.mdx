@@ -148,6 +148,156 @@ curl -X POST http://127.0.0.1:8080/v1/chat/completions \
   }'
 ```
 
+## Runtime API
+
+The runtime API lets a client start a run and leave, then come back later to read its status, follow its events, or cancel it. A chat completion request holds its connection for the whole run. A run started over the runtime API keeps going after the response is sent, so a scheduled job or alert handler can hand AURA a prompt without waiting on it.
+
+The runtime API is off by default. Start the server with `AURA_RUNTIME_API=true` (or `--runtime-api true`) to turn it on. With it off, the routes below return 404. At startup, the server logs `Runtime API routes: on` or `off`.
+
+<Warning>The runtime API routes have no built-in authentication. Anyone who can reach the server's port can list sessions, read their events, and cancel runs. Put the server behind a proxy or network policy that restricts access before you turn the runtime API on.</Warning>
+
+| Method and path | Description |
+|---|---|
+| `POST /aura/runs` | Start a run with no client attached. Returns `202` with the run's summary once the run is accepted. |
+| `GET /aura/runs` | List runs. Filter with `session_id`, `client_session_id`, `status`, or `pending_approval`. |
+| `GET /aura/runs/{id}` | Show one run: its `status`, agent, start and end times, token usage, and pending approvals. |
+| `GET /aura/runs/{id}/events` | Stream one run's events as SSE. The stream ends when the run ends. Takes `after_id` and `after_seq` only. |
+| `POST /aura/runs/{id}/cancel` | Cancel a run, with an optional JSON body `{"reason": "..."}`. Returns `202` while the run stops, `200` if it had already ended, or `404` for a run the server doesn't have. A `503` means the session store hasn't recorded the stop yet, and you can safely send the cancel again. A `500` means the store never will. |
+| `GET /aura/sessions` | List sessions. Filter with `state`, `agent`, or `client_session_id`, described below. |
+| `GET /aura/sessions/{id}` | Show one session, with its current and last run. |
+| `GET /aura/sessions/{id}/events` | Stream a session's events as SSE across all of its runs. Pass `claim=true` to claim the session while the stream is open, and `presence=true` to count the reader as present in the session's `observers`. |
+
+The `GET /aura/sessions` filters match these values:
+
+| Filter | Matches |
+|---|---|
+| `state` | Where the session stands: `preparing` (its agent is being prepared for a run), `running`, `blocked` (a run waits on HITL approvals), `stopping` (a run is ending after a stop), `parked` (the last run parked and can be resumed), or `done` (no run is going). |
+| `agent` | The agent of the session's newest run, by its `alias`, or by its `name` when it has no alias. |
+| `client_session_id` | The session ID the client knows the session by. For a chat completion session, it's the `x-chat-session-id` the client sent or the server generated. Sessions started with `POST /aura/runs` have none. |
+
+The `GET /aura/runs` filter `status` takes `preparing`, `running`, `stopping`, `finished`, `failed`, `cancelled`, or `parked`, and `pending_approval` takes `true` or `false`.
+
+A session refuses a new run while a run is going on it, and while a client holds its claim. One client at a time can claim a session, by opening its events stream with `claim=true`. The claim lasts until that connection closes. When [`AURA_RUNTIME_CHAT_COMPLETIONS`](#chat-completions-on-the-runtime) is on, a chat completion request also claims its session while it's connected. A run started with `POST /aura/runs` doesn't claim its session. To follow your own run as its claimant, start it first, then open the events stream with `claim=true`. Don't hold a claiming events stream open while you start runs, because the server refuses them with `409`.
+
+The list routes return one page at a time. Pass `limit` (default `100`, maximum `1000`) and pass the previous page's `next_cursor` as `cursor` to read the next page. A list response holds `runs` or `sessions` and `next_cursor`, which is `null` on the last page.
+
+On these routes, a session ID is `cs_` and 32 hex digits, or `cl_` and 32 hex digits for a session that serves chat completions. A route returns `404` with the type `not_found` for a run or session the server doesn't have.
+
+### Runs and Sessions
+
+A run, as `GET /aura/runs`, `GET /aura/runs/{id}`, `POST /aura/runs`, and the cancel route return it, has these fields:
+
+| Field | Description |
+|---|---|
+| `run_id` | The run's ID. |
+| `session_id` | The session the run is on. |
+| `client_session_id` | The ID the client knows the session by, or `null`. |
+| `agent` | The agent that runs, by its `alias`, or by its `name` when it has no alias. |
+| `status` | `preparing`, `running`, `stopping`, `finished`, `failed`, `cancelled`, or `parked`. |
+| `liveness` | What happens when the run goes unclaimed: `{"policy": "cancel", "grace_ms": 0}`. The `policy` is `cancel` or `continue`. |
+| `started_at`, `ended_at` | Unix time in milliseconds. `ended_at` is `null` while the run goes on. |
+| `usage` | Token usage: `prompt_tokens`, `completion_tokens`, and `total_tokens`. |
+| `first_event`, `latest_event` | The run's first event, its `Accepted`, and its newest event, each as `{"id", "seq"}`. |
+| `pending_approvals` | IDs of the HITL approvals the run waits on. |
+| `checkpoint` | Where a parked run's checkpoint is stored, or `null`. |
+| `observers` | The session's readers: `{"collecting", "claiming", "present"}` counts. |
+
+A session, as `GET /aura/sessions` and `GET /aura/sessions/{id}` return it, has these fields:
+
+| Field | Description |
+|---|---|
+| `session_id` | The session's ID. |
+| `client_session_id` | The ID the client knows the session by, or `null`. |
+| `agent` | The agent of the session's newest run. |
+| `state` | One of the `state` filter's values. A `blocked` session also has `on`, such as `{"kind": "approval", "decisions": [...]}`. |
+| `current_run` | The run going on the session, or `null`. |
+| `last_run` | The session's last run that ended, or `null`. |
+| `latest_event` | The session's newest event, as `{"id", "seq"}`, or `null`. |
+| `observers` | The same counts a run shows. |
+
+For example, a session whose one run has finished:
+
+```json
+{
+  "session_id": "cs_3f9a2c7e5b1d4f6a8c0e2b4d6f8a0c1e",
+  "client_session_id": null,
+  "agent": "devops",
+  "state": "done",
+  "current_run": null,
+  "last_run": "0193b1a0-0000-7000-8000-000000000001",
+  "latest_event": {"id": "0193b1a0-0000-7000-8000-0000000000aa", "seq": 7},
+  "observers": {"collecting": 0, "claiming": 0, "present": 0}
+}
+```
+
+### Read an Events Stream
+
+Both events routes send SSE messages of these kinds:
+
+| Message | Data |
+|---|---|
+| Unnamed | One session event as JSON, with its `id`, `seq`, `session_id`, `run_id`, `at`, and `payload`. |
+| `gap` | `{"resumed_at": <seq>}`. Events before `resumed_at` that the stream skipped are no longer held. |
+| `stream_closing` | `{"reason", "resume_after"}`, sent last when the stream closes early. `reason` is `server_shutting_down` or `store_unavailable`. `resume_after` is the `id` and `seq` to send next as `after_id` and `after_seq`. |
+| `unknown` | An event this server can't write as JSON, with its IDs, `seq`, and `at` but not its payload. |
+
+The stream also sends a `: heartbeat` comment every 15 seconds.
+
+To resume a stream where you left off, pass the last event's `id` and `seq` as `after_id` and `after_seq`. Send both or neither: one without the other returns `400`. When the server doesn't hold that event, such as after a restart, the stream opens with one `gap` and then sends every event the store holds.
+
+The session route also takes `claim=true` and `presence=true`. The run route takes neither, and either one returns `400`.
+
+### Start a Run
+
+```bash
+curl -X POST http://127.0.0.1:8080/aura/runs \
+  -H "Content-Type: application/json" \
+  -H "x-aura-metadata: source:nightly-check" \
+  -d '{
+    "agent": "devops",
+    "session_id": "nightly-health-check",
+    "messages": [
+      {"role": "user", "content": "Check the error rate of the checkout service."}
+    ]
+  }'
+```
+
+The body accepts these fields. The server refuses a body with any other field.
+
+| Field | Description |
+|---|---|
+| `messages` | Required. The conversation so far. The last message is the prompt. |
+| `agent` | The agent to run, by `alias` or `name`. An unknown agent returns `400`. |
+| `session_id` | The session to run on. A session ID the API returned, `cs_` and 32 hex digits, is used as it is, so pass it to run again on that session. Any other value works as a name: AURA maps it to a session ID that starts with `cs_`, and the same name always maps to the same session. Omit it to start a new session. |
+| `timeout_secs` | How long the run can take, from `1` to `86400`. Defaults to `STREAMING_TIMEOUT_SECS`. |
+| `liveness_policy` | What happens when the client that claims the run's session disconnects. `continue` (default) keeps the run going. `cancel` stops the run. Clients that read events without `claim=true` never stop the run, and they don't keep a `cancel` run going after the claiming client leaves. A `cancel` run that no client claims runs until it ends. |
+| `fail_on_agent_mismatch` | When `true`, refuse the start with `400` if the session's newest run was another agent's. AURA compares only runs this server process still holds in memory. |
+
+To attach metadata to the run, send one or more `x-aura-metadata: key:value` headers, up to 16 pairs. Other request headers reach MCP servers the same way they do for chat completions. Client-side tools aren't available to a run started this way.
+
+The response is the run's summary. Use its `run_id` to follow or cancel the run:
+
+```bash
+curl -N http://127.0.0.1:8080/aura/runs/<run_id>/events
+curl -X POST http://127.0.0.1:8080/aura/runs/<run_id>/cancel \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "no longer needed"}'
+```
+
+A start returns `409` with the type `session_busy` when the session already has a run going, and `409` with the type `session_claimed` when another client holds its claim. It returns `503` while the server shuts down or the session store isn't taking writes. Retry a `503` later. Errors use the OpenAI error shape, `{"error": {"message": "...", "type": "..."}}`.
+
+Run records are kept in each server process's memory, whatever session store you configure. A list shows only the runs of the instance that answers it, and a restart clears them.
+
+### Chat Completions on the Runtime
+
+By default, each chat completion request builds and runs its own agent. Start the server with `AURA_RUNTIME_CHAT_COMPLETIONS=true` (or `--runtime-chat-completions true`) to run chat completions on the runtime instead, so you can read and follow them on the runtime API routes. At startup, the server logs `Chat completions path: runtime` or `request-bound`.
+
+With it on:
+
+- A chat ID has up to four runtime sessions, each with an ID that starts with `cl_`. A request takes one with no run going, so one chat ID runs up to four requests at once. A fifth returns `409` with the type `session_busy`.
+- A streamed response carries `x-aura-run-id` and `x-aura-session-id`, the run that answers it and the session to read on `GET /aura/sessions/{id}/events`.
+- The response waits for the run to start before it sends headers. An agent that fails to build returns `500`, and a shutdown or a session store that isn't taking writes returns `503`. An orchestrated agent is built inside its stream, so its build errors arrive in the body after a `200`.
+
 ## Configuration
 
 The server uses the AURA TOML configuration system. See the [configuration reference](/aura/configuration-reference) for:
@@ -182,6 +332,8 @@ Example configurations are in the [`examples/`](https://github.com/mezmo/aura/tr
 | `AURA_SLACK_APP_TOKEN` | *(none)* | Slack app-level token (`xapp-`, scope `connections:write`) the ingress opens its Socket Mode connection with |
 | `AURA_SLACK_AGENT` | *(none)* | Agent name or alias the Slack ingress runs. Falls back to `DEFAULT_AGENT`, or to the only loaded config |
 | `AURA_SLACK_CONCURRENCY` | `4` | Maximum Slack messages answered at once; further messages wait for a slot |
+| `AURA_RUNTIME_API` | `false` | Serve the [runtime API](#runtime-api) routes under `/aura/runs` and `/aura/sessions`. Disabled by default. |
+| `AURA_RUNTIME_CHAT_COMPLETIONS` | `false` | Run chat completions on the runtime, where the runtime API can read and follow them. See [Chat Completions on the Runtime](#chat-completions-on-the-runtime) |
 | `DEFAULT_AGENT` | *(none)* | Agent name or alias used when `model` is omitted. Not needed when only one config is loaded. |
 | `AURA_CUSTOM_EVENTS` | `false` | Emit `aura.*` SSE events alongside OpenAI-compatible chunks |
 | `AURA_EMIT_REASONING` | `false` | Emit `aura.reasoning` events (requires `AURA_CUSTOM_EVENTS=true`) |

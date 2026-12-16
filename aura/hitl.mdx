@@ -159,6 +159,10 @@ Fields:
 | `origin` | Why approval was requested. `kind = "config_gate"` (a configured glob matched the tool call, carries the matched glob) or `kind = "agent_requested"` (the agent called `request_approval`, carries the reason). |
 | `items` | Tool call payloads awaiting approval. One item per request. Each item carries `tool_name` and `arguments`. For an MCP tool, it also carries `tool_namespace`, the `[mcp.servers.<name>]` key of the server that provides the tool. |
 
+Aura adds `response_type=sync` to the webhook URL's query string, unless the
+configured URL already sets `response_type`. To ask the receiver for another
+mode, set it in the URL, for example `https://approvals.example.com/hook?response_type=poll`.
+
 ## Webhook response
 
 Approve the tool call:
@@ -194,6 +198,7 @@ Response behavior:
 | `approved: true` | Runs the tool. | The worker receives the MCP tool result. |
 | `approved: false` | Tool does not run. | The worker receives a blocked-action message with the denial reason. |
 | Timeout | Tool does not run. | The worker receives a tool error: approval timed out. |
+| `207 Multi-Status` | Waits for the decision. | Aura polls `GET <webhook URL>?decision_id=<id>` once a second until the receiver answers with a status other than 207, then applies that answer like a response to the original request. If no decision arrives before the timeout, the tool does not run. |
 | Non-2xx response | Tool does not run. | The worker receives a tool error: approval channel error. |
 | Invalid JSON response, or a key other than `approved`, `reason`, or `decisions` | Tool does not run. | The worker receives a tool error: approval channel error. |
 

@@ -258,10 +258,11 @@ cargo build -p aura-cli --no-default-features
 
 | Variable                              | Description                                                                                                                                                         | Default                                               |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `AURA_API_URL`                        | Base API URL (paths like `/v1/chat/completions` are appended automatically)                                                                                         | `http://localhost:8080`                               |
+| `AURA_API_URL`                        | Base API URL, starting with `http://` or `https://` (paths like `/v1/chat/completions` are appended automatically). A value without a scheme, such as `localhost:8080`, stops the CLI at startup. | `http://localhost:8080`                               |
 | `AURA_API_KEY`                        | Bearer token for authentication                                                                                                                                     | _(none)_                                              |
 | `AURA_MODEL`                          | Model name to use (in standalone mode, selects agent by name/alias)                                                                                                 | _(none: omitted from request, server picks default)_ |
-| `AURA_EXTRA_HEADERS`                  | Additional HTTP headers as comma-separated `key:value` pairs (e.g. `x-chat-session-id:foo,authorization:Bearer …`); overrides the auto-injected `x-chat-session-id` | _(none)_                                              |
+| `AURA_EXTRA_HEADERS`                  | Additional HTTP headers as comma-separated `key:value` pairs (e.g. `x-chat-session-id:foo,authorization:Bearer …`); overrides the auto-injected `x-chat-session-id`. An `x-chat-session-id` longer than 255 characters stops the CLI at startup. | _(none)_                                              |
+| `AURA_RUNTIME_API`                    | In HTTP mode, send prompts over the server's runtime API instead of chat completions (see [Runtime API Mode](#runtime-api-mode)). The server must also run with `AURA_RUNTIME_API=true`. | `false`                                               |
 | `AURA_ENABLE_FINAL_RESPONSE_SUMMARY`  | Generate a one-line LLM-based title for each final response (adds an extra round-trip per turn). Set to `true` or `1` to enable.                                   | `false`                                               |
 | `AURA_ENABLE_CLIENT_TOOLS`            | Advertise CLI local tools to the model and execute them locally (see [Client-Side Tools](#client-side-tools))                                                       | `false`                                               |
 | `AURA_LOG_FILE`                       | Path to a file for diagnostic tracing logs. Unset → no logging. Set → events are appended to the file in both REPL and one-shot mode (see [Logging](#logging))      | _(none: no logging)_                                 |
@@ -276,7 +277,7 @@ aura [OPTIONS]
 
 | Flag                                       | Env Equivalent                       | Description                                                                                              |
 | ------------------------------------------ | ------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `--api-url <URL>`                          | `AURA_API_URL`                       | Base API URL                                                                                             |
+| `--api-url <URL>`                          | `AURA_API_URL`                       | Base API URL, starting with `http://` or `https://`                                                      |
 | `--api-key <KEY>`                          | `AURA_API_KEY`                       | Bearer token for authentication                                                                          |
 | `--model <MODEL>`                          | `AURA_MODEL`                         | Model name (HTTP: starting model; standalone: selects agent by name/alias)                               |
 | `--system-prompt <PROMPT>`                 | -                                    | System prompt (HTTP: see note below; standalone: append/replace agent prompt)                            |
@@ -318,6 +319,9 @@ model = "gpt-4o"
 system_prompt = "You are a helpful assistant."
 enable_client_tools = true   # opt in to local tool execution; default is false
 log_file = "/tmp/aura.log"  # append-only; see Logging section below
+
+[status_line]
+segments = ["model", "server", "context", "tokens"]  # see Status Line below
 ```
 
 <Note>**Note on system prompts:** In **HTTP mode**, `--system-prompt` is intended for OpenAI-compatible backends that support system messages. **AURA's server ignores system role messages**. The CLI will prompt you to confirm whether you're connecting to AURA or another service. In **standalone mode**, `--system-prompt` can append to or replace the agent's TOML-configured system prompt (you'll be asked which). In one-shot mode (`--query`), standalone silently appends; HTTP mode requires `--force`.</Note>
@@ -325,6 +329,22 @@ log_file = "/tmp/aura.log"  # append-only; see Logging section below
 <Warning>**Don't commit secrets.** A project `cli.toml` checked into source control will share `api_key` with everyone who clones the repo. Keep secrets in `~/.aura/cli.toml`, in `AURA_API_KEY`, or pass them with `--api-key`.</Warning>
 
 Any value set here is overridden by environment variables or CLI flags.
+
+### Status Line
+
+The REPL shows a status line under the input box. `[status_line] segments` in `cli.toml` picks the segments it shows and their order. Without it, the line shows every segment. A segment with nothing to show is left out, and a name the CLI doesn't know is dropped with a warning.
+
+| Segment | Shows |
+| --- | --- |
+| `model` | The selected model or agent |
+| `server` | In HTTP mode, the server's host. In [runtime API mode](#runtime-api-mode), also the session your prompts go on. |
+| `cwd` | The working directory, in standalone mode or with client-side tools on |
+| `git` | The current Git branch, in standalone mode |
+| `context` | The conversation's context size in tokens, as a meter when the agent sets `[agent.llm].context_window` |
+| `tokens` | Input and output tokens the conversation has used, with cached input tokens |
+| `scratchpad` | Tokens of tool output sent to the scratchpad, and tokens read back from it |
+| `mcp` | Connected MCP servers out of those configured |
+| `claim` | In runtime API mode, who holds the session's claim, or `read-only:` and the cause |
 
 ---
 
@@ -532,6 +552,42 @@ aura --resume abc123               # from the CLI
 /resume abc123                     # resume by ID prefix
 /rename my chat                    # name the current conversation
 ```
+
+---
+
+## Runtime API Mode
+
+In runtime API mode, the CLI keeps each conversation on the server as a runtime session. A run you start can keep going after you quit, and you can watch or take over sessions that other clients started. To turn it on, set `AURA_RUNTIME_API=true` in the CLI's environment and connect to a server that runs the [runtime API](/aura/web-server-reference#runtime-api):
+
+```bash
+AURA_RUNTIME_API=true aura --api-url http://localhost:8080
+```
+
+Runtime API mode works only when the CLI connects to a server over HTTP. Standalone mode doesn't support it, and `AURA_RUNTIME_API` has no effect there. Client-side tools aren't offered in runtime API mode.
+
+When the server runs with `AURA_RUNTIME_CHAT_COMPLETIONS=true`, chat completion requests also create runtime sessions on the server. You can read and follow those sessions through the [runtime API](/aura/web-server-reference#runtime-api), but keep the two kinds of clients separate. The CLI doesn't support attaching to a session that a chat completion request started and taking control of it.
+
+These commands are available only in runtime API mode:
+
+| Command                   | Description                                                                                       |
+| ------------------------- | ------------------------------------------------------------------------------------------------- |
+| `/sessions`               | List the server's runtime sessions                                                                |
+| `/attach <session id>`    | Watch a runtime session, or take control of it. Sessions whose IDs start with `cl_` belong to chat completion requests. You can watch them, but the CLI doesn't support taking control of them. |
+| `/detach`                 | Leave this session and start a new conversation, as `/clear` does                                 |
+| `/send-detached <prompt>` | Send a prompt whose run keeps going if the CLI quits                                              |
+| `/stop`                   | Cancel the run going on this conversation's session, including a detached run or a run another client started |
+
+A prompt sent normally stops when you press Esc or Ctrl-C, or when the CLI quits. A prompt sent with `/send-detached` keeps running until it finishes or you `/stop` it. Runs that other clients start on your session appear at the idle prompt.
+
+The [status line](#status-line)'s `claim` segment shows whether the session is claimed: `claimed by you` during your turn, and `claimed by another client` while another client's run goes on it. When the server is unreachable or no longer has the session, the conversation turns read-only and refuses prompts.
+
+<Note>
+**The claim system is still in development.** The runtime API has no authentication, so a claim doesn't identify who holds it. A client claims a session by reading the session's events stream with `claim=true`, and the claim lasts until that connection closes. When `AURA_RUNTIME_CHAT_COMPLETIONS` is on, a chat completion request also claims its session while it's connected. A run started with `POST /aura/runs` doesn't claim the session, but no other run can start on the session until it ends.
+
+While a client holds a claim, no other run can start on the session. A client that keeps a claiming events stream open blocks every run, including its own, because a claim token that identifies the holder doesn't exist yet.
+</Note>
+
+Conversations in this mode live on the server, not in `~/.aura/conversations/`. The CLI keeps a local copy of each session's events in `~/.aura/sessions/`. `--resume` and `/resume` accept the session ID's hex prefix, with or without `cs_`. If you set `x-chat-session-id` in `AURA_EXTRA_HEADERS`, the CLI stays on the session it names.
 
 ---
 

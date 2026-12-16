@@ -65,6 +65,8 @@ AURA takes the chat session ID from the first of these sources that the request 
 3. The `x-openwebui-chat-id` request header, which carries the Open WebUI chat ID
 4. A new ID that the server generates
 
+AURA reads the ID in lowercase, so `Review-1` and `review-1` name the same session, and responses return the lowercase form. An ID longer than 255 characters returns a `400` error.
+
 Streaming responses return the session ID in the `X-Chat-Session-Id` response header. Non-streaming responses return it in `metadata.chat_session_id`. Send the same ID on every turn of the conversation. A client that sends no session ID gets a new one on each request, so its skills don't carry over.
 
 This request continues a conversation, so AURA replays the skills recorded for `review-session-7f3a9c`:
@@ -98,6 +100,7 @@ AURA keeps skill logs in the server's session store, the same store that holds A
 | `memory` (default) | Process memory on each instance. A restart clears the logs, and past 1,024 logs the store evicts the least recently used one. | No time limit |
 | `file` | Files under `AURA_SESSION_STORE_PATH`, which survive a restart. | `AURA_SESSION_STORE_SKILLS_TTL_SECS` |
 | `redis` | Redis or Valkey, shared by every instance, so any instance can serve the next turn. | `AURA_SESSION_STORE_SKILLS_TTL_SECS` |
+| `sqlite` (experimental) | Process memory, the same as `memory`. This backend writes only session journals to disk. | Same as `memory` |
 
 `AURA_SESSION_STORE_SKILLS_TTL_SECS` defaults to `86400` (24 hours), and `0` disables expiry. Each `load_skill` or `read_skill_file` call restarts the timer, so a log expires that many seconds after the agent last calls a skill tool in the session. To configure the backend, see [Session Store](/aura/configuration-reference#session-store-durable-and-multi-pod-deployments).
 
