@@ -32,7 +32,7 @@ Register an agent before you connect it to Mezmo, so that Mezmo can recognize it
 Before you begin:
 
 - You need `agent` Write. To choose an existing service account, you also need `service_account` Read. To create one, you need `service_account` Write. See [Permissions](./agent-governance#permissions).
-- [Create a policy](./governance-policies#create-a-policy) for the agent. You can register an agent without a policy, but Mezmo refuses every tool call from it until you assign one.
+- [Create a policy](./governance-policies#create-a-policy) for the agent, or check your account's [default policy](./governance-policies#set-the-account-default-policy). If you don't choose a policy, Mezmo assigns the account default. With no default, the agent has no policy, and Mezmo refuses every tool call from it until you assign one.
 - Get the agent's instance ID. For an AURA agent, run [`aura governance info`](../aura/cli-reference#show-instance-ids-aura-governance-info) where the agent runs to print it. For a coding agent, choose an ID that is unique per machine, such as `claude-code-my-laptop`.
 
 To register an agent:
@@ -43,7 +43,7 @@ To register an agent:
 4. On the **Service Account** step, choose the service account the agent signs in with. The list shows only service accounts that no other agent uses. To create a service account, select **Create Service Account**, enter a name, and select **Create**.
 5. If you created a service account, copy its access key from the **New Service Account Key** window and store it securely, then select **Done**.
 6. Select **Continue**.
-7. On the **Policy** step, choose the policy for this agent, or choose **No policy (assign later)**. The step shows the policy's description, fallthrough, and number of rules. Select **View policy** to open the policy in a new browser tab.
+7. On the **Policy** step, choose the policy for this agent. To use your account's default policy, choose **Account default** followed by the policy's name. If your account has no default policy, this option is **No policy (assign later)**. The step shows the policy's description, fallthrough, and number of rules. Select **View policy** to open the policy in a new browser tab.
 8. Select **Register Agent**.
 
 The **Finished** step confirms the registration and shows the agent ID, the service account ID, and the configuration to add to AURA. You can open the same configuration later from the agent's row on the **AURA Agents** page. A coding agent uses only the `url` value in the `[hitl.route]` table. See [Govern Coding Agents with Governance Plugins](./governance-coding-agents#set-up-a-coding-agent-in-mezmo).
@@ -92,7 +92,7 @@ Edit an agent to change its name, description, service account, or policy.
 1. On the **AURA Agents** page, select **Edit** on the agent's row.
 2. On the **Details** step, change the name or description, then select **Continue**.
 3. On the **Service Account** step, keep or change the service account, then select **Continue**.
-4. On the **Policy** step, keep or change the policy.
+4. On the **Policy** step, keep or change the policy. Choosing **No policy (assign later)** removes the agent's policy. It doesn't assign the account default.
 5. Select **Save**.
 
 A new policy applies from the agent's next tool call. The **Finished** step shows the agent's AURA configuration again. It doesn't show the access key.
