@@ -7,6 +7,11 @@ description: "Send Mezmo Pipeline log data to any HTTP endpoint, with options fo
 You can send your Mezmo Pipeline log data to any HTTP endpoint.
 
 ## Configuration Options
+
+<Note>
+The **URI** and the proxy **HTTP(S) Endpoint** must each point to a host that resolves to a public IPv4 address. Mezmo blocks hosts that resolve to an internal, private, loopback, link-local, or other reserved address, and hosts that don't resolve. If either value fails this check, Mezmo doesn't save the destination and returns the error `Must be a valid URI`. An existing destination whose proxy endpoint points to an internal address fails the check the next time you save it.
+</Note>
+
 ### Basic
 
 Basic configuration options are exposed by default.
