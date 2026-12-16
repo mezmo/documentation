@@ -405,6 +405,8 @@ A window's `novel_patterns` count includes each template first seen in that wind
 
 `novel_patterns` is null during your account's warm-up period, near its first window; `query_info.history_insufficient` reports this.
 
+Mezmo keeps a capped number of templates per account each hour. If your account went over that cap in any hour of the last 60 days, new templates aren't counted. In that case, `novel_patterns` is null in every window, and `query_info.novel_patterns_null_reason` is `over_cap`.
+
 **Example:**
 "Give me a log overview for the checkout-api over the last hour"
 
@@ -421,22 +423,28 @@ Each pattern lists the apps that emitted it, with each app's versions and namesp
 **Parameters:**
 
 - `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 90 days into the past.
-- `baseline_from_time` and `baseline_to_time` (optional): The baseline window to compare against. Set both or neither. Defaults to a same-length window immediately before `from_time`. The baseline can reach up to 90 days into the past.
+- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 60 days into the past and be at most 3 days long. To cover a longer window, split it into 3-day calls.
+- `baseline_from_time` and `baseline_to_time` (optional): The baseline window to compare against. Set both or neither. Defaults to a same-length window immediately before `from_time`. The baseline can reach up to 60 days into the past and be at most 3 days long. To compare against an older period, move the baseline instead of lengthening it.
 - `apps` (optional): Limit results to specific apps. Novelty is judged within these apps.
 - `namespaces` (optional): Limit results to specific namespaces. Unlike `apps`, this doesn't narrow novelty, so a pattern is novel only if it is new to the queried apps in every namespace.
 - `severities` (optional): Limit results to one or more severity levels.
 - `q` (optional): Case-insensitive substring filter on the masked template text.
-- `novel_only` (optional): Return only novel patterns with at least `min_count` events. Defaults to `false`.
-- `changed_only` (optional): Return only changed patterns. Defaults to `false`.
+- `novel_only` (optional): Return only novel patterns with at least `min_count` events. Defaults to `false`. With this set, `query_info.total_matched` is an upper bound.
+- `changed_only` (optional): Return only changed patterns. Defaults to `false`. With this set, `query_info.total_matched` is an upper bound.
 - `min_count` (optional): The fewest events a novel pattern needs to count as changed. Defaults to `5`.
 - `min_deviation` (optional): Minimum deviation to include. Leaves out patterns whose deviation is null.
 - `min_sample_count` (optional): The smallest baseline count a deviation is computed from. Patterns with a smaller baseline count report a null deviation. Defaults to `10`.
-- `sort` (optional): Sort field, highest first. One of `change_score`, `deviation`, `count`, or `first_seen`. With `deviation`, patterns with a null deviation sort last.
+- `sort` (optional): Sort field, highest first. One of `change_score`, `deviation`, `count`, or `first_seen`. With `deviation`, patterns with a null deviation sort last. `first_seen` orders patterns by their first event in the current range.
 - `limit` (optional): Maximum number of patterns to return, from 1 to 500. Defaults to `50`.
 - `include_exemplars` (optional): Return one example raw line, with its host, per pattern and overflow entry. Defaults to `false`. Exemplars add a third to a half to the response size, so request them once a pattern is worth reading a raw line for.
 
 When the baseline history is insufficient (`query_info.history_insufficient`), the deviation, change score, novel, and changed fields are null, and results fall back to severity-then-count order. If `query_info` reports `truncated`, narrow the range or raise `limit`.
+
+Novelty and `first_seen` look back 60 days from the current hour, starting at `query_info.novelty_lookback_from`. For example, a range that starts 20 days ago is judged against 40 days of history. Novelty is judged only for the first 1,000 templates in the range that had no events in the day before it, taking the most severe templates first and then those with the most events. A novel template past those 1,000 can have `changed` set to `false`.
+
+Pattern lists at 5-minute resolution reach back 10 days, and hourly lists reach back 60 days.
+
+The `overflow` list holds events that aren't yet credited to a template. These include late-arriving events, templates beyond your account's hourly cap, and output where every line is unique. The first 20 apps are listed by name, and an `(other apps)` entry sums the rest. `query_info.overflow_app_total` counts every app with overflow. Overflow entries never include an exemplar.
 
 **Example:**
 "Find the log patterns that changed most in the payment-service in the last 2 hours"
@@ -449,7 +457,7 @@ Returns one template's per-window counts over a time range, for a `template_id` 
 
 - `template_id` (required): The template to chart, from a `find_log_patterns` result. A value of `"0"` is rejected.
 - `from_time` (required): Start of the range, as an RFC3339 timestamp.
-- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 90 days into the past.
+- `to_time` (required): End of the range, as an RFC3339 timestamp. The range can reach up to 60 days into the past, and up to 10 days into the past for 5-minute points.
 - `app` (optional): Limit the series to one app.
 - `version` (optional): Limit the series to one app version. Requires `app`; providing `version` without `app` is rejected.
 - `namespace` (optional): Limit the series to one namespace. Doesn't require `app`.
