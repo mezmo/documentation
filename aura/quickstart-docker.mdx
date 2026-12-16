@@ -53,6 +53,8 @@ By default, the coordinator and workers query the last 5 minutes of metrics, log
 | Phoenix | [http://localhost:6006](http://localhost:6006) | Inspect LLM traces |
 | AURA API | [http://localhost:8080](http://localhost:8080) | OpenAI-compatible API |
 
+The stack publishes these ports on `127.0.0.1` only, so they're reachable from the machine running Docker and not from other hosts on your network.
+
 **LibreChat first-time setup:** Create your user account on the signup page. The agent model is pre-configured as "Aura Orchestrator".
 
 ### Build the CLI from source

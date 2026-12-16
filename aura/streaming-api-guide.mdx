@@ -1135,4 +1135,6 @@ X-Accel-Buffering: no
 X-Chat-Session-Id: sess_xyz
 ```
 
-`X-Chat-Session-Id` carries the request's chat session ID. Send it back on later turns to continue the same session. For how AURA picks the ID, see [How AURA Identifies a Conversation](/aura/skills#how-aura-identifies-a-conversation).
+`X-Chat-Session-Id` carries the request's chat session ID, in lowercase. Send it back on later turns to continue the same session. For how AURA picks the ID, see [How AURA Identifies a Conversation](/aura/skills#how-aura-identifies-a-conversation).
+
+When the server runs with `AURA_RUNTIME_CHAT_COMPLETIONS=true`, a streamed response also carries `x-aura-run-id` and `x-aura-session-id`: the run that answers it and the runtime session it runs on. Read that session's events on `GET /aura/sessions/{id}/events`. See [Chat Completions on the Runtime](/aura/web-server-reference#chat-completions-on-the-runtime).
