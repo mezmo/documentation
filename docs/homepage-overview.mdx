@@ -1,0 +1,49 @@
+---
+title: "Homepage Overview Dashboard"
+description: "See the health of your logs, pipelines, metrics, and AI agents on the Mezmo homepage. Ask the Mezmo Assistant to investigate from there."
+---
+
+The Mezmo homepage is an overview of your account. It shows what needs attention, how your telemetry volume and health look over a time range you choose, and what changed. From the top of the page, you can also ask the [Mezmo Assistant](./use-ai-assistant) to look into something. Start here when you log in, or when you want a quick read on your account before you open a product.
+
+To open the homepage, select **Home** in the left navigation, or select **Go to Dashboard** at the end of onboarding.
+
+## What the Homepage Shows
+
+The homepage shows a section only for the products your account has and that you have permission to read. For example, the trace cards appear only when your account has trace analysis and you have `trace` Read. When a product is off for your account, the other cards fill its place.
+
+The homepage has these sections, from top to bottom:
+
+| Section | What it shows |
+| ---- | ---- |
+| **Ask bar** | A prompt for the Mezmo Assistant. See [Ask the Mezmo Assistant](#ask-the-mezmo-assistant). |
+| **Mezmo MCP banner** | A link to [Mezmo MCP](./mezmo-mcp), which brings the same data to AI tools that support the Model Context Protocol. |
+| **Needs attention** | Tiles for active AI investigations, pending Agent Governance approvals, open metric anomalies, failing or slow service dependencies, pipelines in error, and plan usage. Select a tile to open the page behind it. |
+| **Health and volume** | Charts of log lines, log errors, pipeline volume, Agent Governance enforcement outcomes, metric anomalies, and log flow rate. |
+| **What changed** | Up to three lists, such as the latest AI investigation, new log patterns from [Log Insights](./log-insights), and the tools Agent Governance blocked most. Products your account doesn't have are replaced by other lists, such as top pipeline destinations or the latest pipeline errors. |
+| **At a glance** | Summary chips, such as pipelines by state, muted alerts, log retention, and archive and restore status. They also cover Agent Governance coverage and your favorite views, boards, and screens. |
+
+If a card can't load, it shows **Couldn't load this card**. The other cards aren't affected. Select **Refresh** to try again.
+
+## Choose a Time Range
+
+The time range control above the **Needs attention** tiles sets the period most cards cover. Choose **1h**, **6h**, **24h**, or **3d**. The default is **24h**. Ranges longer than your account's log retention aren't offered.
+
+Some cards cover a fixed window instead, such as metric anomalies flagged today or the hourly log flow rate. Those cards say so in their footnote.
+
+The selected range is saved in the page URL as the `range` parameter, so you can share a link to the same view. The homepage doesn't refresh on its own. Select **Refresh** to read the latest data. The time next to **Updated** shows when the data was last read.
+
+## Ask the Mezmo Assistant
+
+When your account has the Mezmo Assistant, the homepage starts with an ask bar, **What should we look into?**
+
+1. Select the ask bar.
+2. Enter a question about your logs, pipelines, traces, metrics, or agents, and send it.
+
+The Mezmo Assistant window opens with the conversation, and the homepage stays in view underneath it. You can also open the assistant with a prompt link. See [Open the AI Assistant with a Prompt Link](./use-ai-assistant#open-the-ai-assistant-with-a-prompt-link).
+
+## Related Topics
+
+- [Use the Mezmo Assistant](./use-ai-assistant)
+- [Mezmo MCP](./mezmo-mcp)
+- [Agent Governance Overview Dashboard](./governance-overview-dashboard)
+- [Getting Started with the Mezmo Platform](../telemetry-pipelines/getting-started-with-the-mezmo-platform)
