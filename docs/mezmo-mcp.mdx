@@ -584,7 +584,7 @@ Access to AI Memory follows two permissions in the AI category of a role's **Per
 | **AI Knowledge - Usage** | Search and use AI Knowledge, and suggest lessons for review | Review and approve AI Knowledge lessons | Read restricted AI Knowledge evidence, and manage access grants and background jobs |
 | **AI Knowledge - Training** | View the sources, connectors, and imports AI Knowledge learns from | Capture agent sessions and import sources into AI Knowledge | Manage AI Knowledge connector accounts and revoke sources |
 
-Each level includes the levels before it. An agent whose credential has only **AI Knowledge - Usage** Read can search memory and propose lessons. Each of its proposals then waits for a person with Write to review it. To see what the current credential can do, call `mezmo_memory_describe`.
+Each level includes the levels before it. An agent whose credential has only **AI Knowledge - Usage** Read can search memory and propose lessons. Each of its proposals then waits for a person with Write to review it. To store new evidence with `mezmo_memory_submit_evidence`, the credential also needs **AI Knowledge - Training** Write. To see what the current credential can do, call `mezmo_memory_describe`.
 
 #### Typical workflow
 
@@ -592,7 +592,8 @@ Each level includes the levels before it. An agent whose credential has only **A
 2. Use `mezmo_memory_search` when a new symptom appears. Inspect a cited lesson with `mezmo_memory_read`, `mezmo_memory_expand`, or `mezmo_memory_evidence`.
 3. Save progress with `mezmo_memory_checkpoint` before you stop or after a verified step.
 4. Report whether a lesson helped with `mezmo_memory_feedback`.
-5. Propose what you learned with `mezmo_memory_propose`, and follow it with `mezmo_memory_proposal_status`.
+5. Store what you observed in live tools with `mezmo_memory_submit_evidence`.
+6. Propose what you learned with `mezmo_memory_propose`, citing that evidence, and follow it with `mezmo_memory_proposal_status`.
 
 Most tools take a `service` and an `environment`, which scope the lessons to the system you're investigating. Tools that work with progress notes also take an `investigation_id`.
 
@@ -662,10 +663,35 @@ Reads one cited evidence record. Returns its source selector, revision, sanitize
 
 **Parameters:**
 
-- `evidence_id` (required): 1 to 128 letters, digits, underscores (`_`), or hyphens (`-`).
+- `evidence_id` (required): the evidence record's ID, such as `urn:mezmo:memory:record:<uuid>`. It's 1 to 128 letters, digits, colons (`:`), underscores (`_`), or hyphens (`-`).
 - `selector` (optional): the part of the source to read.
 - `max_chars` (optional): the excerpt's length, from 1 to 20,000 characters. Defaults to `12000`.
 - `max_bytes` (optional): the response's size limit, from 4,096 to 131,072 bytes. Defaults to `32768`.
+
+#### `mezmo_memory_submit_evidence`
+
+Stores something you observed in this investigation, such as log lines or a tool result, as an evidence record that a lesson can cite. Copy the excerpt as you saw it, without paraphrasing it or adding conclusions. Pass the returned `evidence_id` to `mezmo_memory_propose`.
+
+The memory service redacts secrets from the text and the selector, and it can cut a long excerpt short. When it does, the result sets `redaction_applied` or `truncated`.
+
+**Parameters:**
+
+- `title` (required): one line that names what you observed, 1 to 500 characters.
+- `summary` (required): what the excerpt shows, 1 to 1,000 characters.
+- `excerpt` (required): the observed text itself.
+- `service` (required) and `environment` (required): the one service and environment the evidence is about. A wildcard (`*`) is refused.
+- `access_class` (optional): `public` (default) or `restricted`. Submitting restricted evidence also needs **AI Knowledge - Usage** Manage.
+- `selector` (optional): a JSON object of at most 2,048 bytes that says where the excerpt came from, such as the tool and query used.
+- `event_time` (optional): when the observed event happened, as an RFC 3339 timestamp.
+- `evidence_kind` (optional): a short label for the kind of evidence, such as `log_excerpt`, of 1 to 64 characters.
+
+Character limits count the text after leading and trailing whitespace is trimmed, and blank values are refused.
+
+This tool needs **AI Knowledge - Training** Write. A credential with only **AI Knowledge - Usage** Read is refused with `capability_missing`.
+
+<Warning>
+Each call stores a new evidence record. Don't repeat a call that succeeded or timed out, because a timed-out call may have stored the evidence. Retry only when the error says the memory service couldn't be reached and nothing was stored.
+</Warning>
 
 #### `mezmo_memory_checkpoint`
 
@@ -690,7 +716,7 @@ Feedback is a usage signal. To correct a lesson, also propose a narrower or cont
 
 #### `mezmo_memory_propose`
 
-Submits a candidate lesson for review. Cite only evidence IDs you actually observed, from memory results or live tools.
+Submits a candidate lesson for review. Cite only evidence IDs you actually observed, from memory results or from evidence you stored with `mezmo_memory_submit_evidence`.
 
 **Parameters:**
 
