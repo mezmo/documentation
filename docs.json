@@ -218,6 +218,7 @@
               "docs/the-usage-dashboard",
               "docs/billing-procedures",
               "docs/access-management-for-enterprise-organizations",
+              "docs/enterprise-managed-authorization",
               "docs/enterprise-saml-sso",
               "docs/okta-saml-setup",
               "docs/onelogin-saml-setup",

@@ -1,0 +1,68 @@
+---
+title: "Enterprise-Managed Authorization for AI Agents"
+description: "Connect AI agents to the Mezmo MCP server for your members through your identity provider, without a Mezmo sign-in."
+---
+
+<Note>
+This feature is only available for customers on an Enterprise plan, and is restricted to **Owner** and **Admin** user roles. Please contact your Customer Support Manager or [support@mezmo.com](mailto:support@mezmo.com) for more information.
+</Note>
+
+Enterprise-managed authorization lets the AI agents your organization uses connect to the [Mezmo MCP server](./mezmo-mcp) for your members without anyone signing in to Mezmo. Your identity provider vouches for the member, and the agent gets a Mezmo token that can do only what that member can do. Turn it on for your account when you want your identity provider, not each member, to decide which agents reach Mezmo.
+
+## How It Works
+
+When a member uses an agent, your identity provider signs an identity assertion for that member. This assertion is an Identity Assertion JWT Authorization Grant (ID-JAG). The agent presents the assertion to Mezmo and gets an access token for the member in return. Mezmo accepts the assertion only when your account has the feature on and trusts the issuer that signed it.
+
+The token the agent gets:
+
+- Works only with the Mezmo MCP server.
+- Lasts one hour. There is no refresh token, so the agent presents a new assertion to keep working.
+- Does no more than the member can do in the account, within the scope the assertion allows.
+- Names the agent as the actor, so you can tell a call the agent makes from one the member makes.
+
+The first time an agent presents an assertion for a member, Mezmo creates a service account in your account for that member and agent. It has the member's roles and any permissions given to the member directly. It never gets the **Owner** role, so an agent acting for an owner acts as an admin. Mezmo updates the service account whenever the member's roles or permissions change. If you delete the service account, its tokens stop working, and the agent's next assertion creates a new one.
+
+Mezmo issues a token only for an active member whose verified email address matches the email in the assertion. Mezmo never creates a member from an assertion.
+
+<Warning>
+Agents that connect this way skip Mezmo sign-in and Mezmo two-factor authentication. They also skip your account and enterprise sign-in rules, including [SAML SSO](./enterprise-saml-sso). Your account relies on each issuer you trust to verify your members. Trust only the issuer of your organization's identity provider.
+</Warning>
+
+## Turn On Enterprise-Managed Authorization
+
+Turn on the feature through the Mezmo API, then connect your identity provider to your account.
+
+Before you start, make sure you have:
+
+- An account on the Enterprise plan.
+- A [Personal Access Key](./ingestion-key#personal-access-keys-sta) for a user with the **Admin** or **Owner** role, stored in the `MZM_ACCESS_KEY` environment variable. A service key can't change these settings.
+- The issuer URL your identity provider signs identity assertions with. Copy it from your identity provider.
+
+1. Get your account's settings:
+
+   ```bash
+   curl -H "Authorization: Token $MZM_ACCESS_KEY" \
+        https://api.mezmo.com/v3/auth/enterprise/settings
+   ```
+
+   The `account` value in the response is your account's short ID.
+2. In your identity provider, enter your account's short ID as the tenant ID for Mezmo.
+3. Turn on the feature and list the issuers you trust:
+
+   ```bash
+   curl -X PUT \
+        -H "Authorization: Token $MZM_ACCESS_KEY" \
+        -H "Content-Type: application/json" \
+        -d '{"enabled": true, "issuers": ["<ISSUER URL>"]}' \
+        https://api.mezmo.com/v3/auth/enterprise/settings
+   ```
+
+   Enter each issuer URL exactly as your identity provider shows it, with no trailing slash. You can list up to 10 issuers. Mezmo accepts only issuers it knows verify the people they vouch for, and refuses the request when it can't trust an issuer in the list. The response shows the saved settings.
+
+Agents can now connect to the Mezmo MCP server for your members through the issuers you listed.
+
+## Turn Off or Remove an Issuer
+
+To turn off the feature, send the same `PUT` request with `"enabled": false` and your current `issuers`. Every token agents got through enterprise-managed authorization stops working right away. Mezmo keeps your issuer list, so you can turn the feature on again later.
+
+To stop trusting one issuer, send the `PUT` request with that issuer removed from `issuers`. Tokens agents got through that issuer stop working right away.
