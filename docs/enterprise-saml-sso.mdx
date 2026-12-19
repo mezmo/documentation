@@ -49,3 +49,15 @@ Most service providers will have an XML data file containing the SAML informatio
 - X509Certificate
 - NameIDFormat
 - SingleSignOnService
+
+## Sign In to Apps with SAML
+
+Some apps, such as MCP clients that connect to Mezmo, open a **Sign in to Mezmo** page to get access to your account. Members of an organization with SAML set up can sign in on this page through their identity provider. The page uses your existing SAML configuration, so you don't need to change anything in your identity provider.
+
+1. On the **Sign in to Mezmo** page, select the **Single Sign-On** tab.
+2. Enter your work email address, and then select **Continue**.
+3. Sign in with your identity provider.
+
+You can connect the app only to the account that owns the SAML configuration you signed in with. If the configuration belongs to an enterprise organization, you can also connect to an account under it.
+
+If the page shows `We could not find single sign-on for your email address`, Mezmo found no SAML configuration for your email domain. Sign in with your email and password, or ask your administrator. If it says the single sign-on certificate has expired, an administrator needs to upload a new X.509 certificate.
