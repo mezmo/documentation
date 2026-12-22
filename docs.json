@@ -174,6 +174,7 @@
             "pages": [
               "docs/view-log-data",
               "docs/log-insights",
+              "docs/metrics-insights",
               "docs/search-and-filter",
               "docs/visualize-log-data-with-graphs",
               "docs/use-screens-and-widgets-to-monitor-log-data",
