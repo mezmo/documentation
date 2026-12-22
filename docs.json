@@ -193,6 +193,7 @@
             "pages": [
               "docs/index-rate-alerts-overview",
               "docs/usage-alerts",
+              "docs/source-ingress-alerts",
               "docs/appoptics-alert-integration",
               "docs/datadog-alert-integration",
               "docs/email-alert-integration",
@@ -217,6 +218,7 @@
               "docs/manage-enterprise-organizations",
               "docs/variable-retention",
               "docs/the-usage-dashboard",
+              "docs/ingress-overview",
               "docs/billing-procedures",
               "docs/access-management-for-enterprise-organizations",
               "docs/enterprise-saml-sso",
