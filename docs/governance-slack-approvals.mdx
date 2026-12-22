@@ -3,6 +3,10 @@ title: "Approve Agent Governance Requests in Slack"
 description: "Set up Slack approval notices for Agent Governance policies, so approvers can approve or deny agent tool calls from Slack."
 ---
 
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
 Agent Governance can post a notice to Slack each time a policy holds an agent's tool call for approval. Approvers can approve or deny the request from the notice without opening Mezmo. Because a pending request expires after 15 minutes, Slack notices help approvers decide in time. This page explains how to set up Slack approvals and how approvers use them. For deciding in the Mezmo web app, see [Agent Governance Workflows](./governance-workflows).
 
 ## How Slack Approvals Work
@@ -48,6 +52,8 @@ Before you begin, you need `policy` Write, `role` Read, and `integration` Manage
 7. Finish the wizard, and create the policy or accept the draft.
 
 If a channel you need isn't listed, select **Manage Slack channels** to connect it in a new tab. Then select **Refresh list**.
+
+While a policy or its open draft notifies a channel, nobody can delete that channel from the Slack integration. To delete the channel, remove it from the policy first.
 
 A posted notice doesn't alert anyone unless they follow every message in the channel, so use **Also notify** or mentions to reach approvers. Each channel can have up to 10 mentions, and **@here** or **@channel** counts as one. Slack notifies people and groups by ID:
 

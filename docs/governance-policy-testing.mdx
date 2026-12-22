@@ -3,6 +3,10 @@ title: "Evaluate and Test Agent Governance Policies"
 description: "Dry-run sample tool calls through an Agent Governance policy, and keep test suites and saved test cases that catch unwanted changes before you accept a draft."
 ---
 
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
 Check how an Agent Governance policy decides before you rely on it, instead of testing with a live agent. Mezmo gives you two tools:
 
 - An **evaluation** sends a batch of sample tool calls through a policy once and shows the outcome for each call and each rule. Nothing is saved.
@@ -100,7 +104,7 @@ The **Test Suite** card on the policy's detail page shows the last run's pass co
 
 ## Reuse Test Cases Across Policies
 
-The **Test Cases** library holds test cases that belong to no policy. Save a case there once, then copy it into any policy's test suite or run it through any policy's evaluation. To open the library, select **AI Governance** in the left navigation, then select **Test Cases**.
+The **Test Cases** library holds test cases that belong to no policy. Save a case there once, then copy it into any policy's test suite or run it through any policy's evaluation. To open the library, select **Governance** in the left navigation, then select **Test Cases**.
 
 A test suite holds its own copy of each case. Editing or deleting a case in the library never changes a suite that already holds a copy.
 

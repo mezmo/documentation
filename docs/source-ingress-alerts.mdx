@@ -1,0 +1,91 @@
+---
+title: "Source Ingress Alerts"
+description: "Get notified when the data your Mezmo sources receive crosses an amount or rises or falls sharply."
+---
+
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
+Source ingress alerts notify you about the data your Mezmo sources receive. Use them to catch a source that floods your account, a source that stops sending, or a billing cycle that is heading over budget. To review ingress itself, see [Ingress Overview](./ingress-overview).
+
+There are two kinds of source ingress alert, each on its own page:
+
+- **Threshold Alerts** fire when source ingress goes above or below an amount you set.
+- **Surge Alerts** fire when the last hour of source ingress is unusually high or low compared with your normal hourly volume.
+
+All times on these pages are in UTC.
+
+## Before You Begin
+
+You need a role with the **Read** permission level for Usage and the **Write** permission level for Alerts. An alert's recipients include their credentials, so viewing an alert takes the same permission as changing one. See [Role-Based Access Control](./rbac).
+
+To open the pages, in the Mezmo Web App select **Usage**, and then select **Threshold Alerts** or **Surge Alerts** under **Ingress Data**.
+
+## How Source Ingress Alerts Work
+
+Each page holds one alert with a list of conditions. An alert holds up to 100 conditions. Mezmo checks the conditions every 5 minutes.
+
+- **Turn alerts on or off.** Use the toggle at the top of the page. When alerts are off, no conditions are checked and nobody is notified, but your conditions are kept.
+- **Default recipients.** Set the recipients that every condition notifies unless the condition names its own. Recipients can be email, Slack, PagerDuty, or webhook. A recipient list holds up to 50 recipients.
+- **Conditions.** Each condition has its own toggle, so you can pause one without deleting it. You can send each condition to different people, for example an email at one amount and a page at a higher one.
+- **Automated investigation.** In a condition, select **Start an automated investigation** to investigate which sources caused the alert when it fires. The findings are attached to the alert.
+
+Each condition shows a status:
+
+| Status | Meaning |
+| --- | --- |
+| **Off** | Alerts are off for the page. |
+| **Paused** | The condition's toggle is off. |
+| **Not checked yet** | Mezmo has not checked the condition yet. |
+| **Alerting** | The condition is firing. |
+| **OK** | The condition was checked and is not firing. |
+
+## Create a Threshold Alert Condition
+
+1. Go to **Usage &gt; Threshold Alerts**.
+2. If no default recipients are set, add them under **Default recipients**.
+3. Select **Add condition**.
+4. Select a **Window**:
+   - **Last 5 minutes**, **Last hour**, or **Last 24 hours**: a rolling window. Use a rolling window with **Below** to catch sources that stop sending.
+   - **Today**: a running total since midnight UTC.
+   - **Billing cycle**: a running total since the current billing cycle started.
+5. Under **Alert when ingress is**, select **Above** or **Below**, and enter the **Amount**. **Today** and **Billing cycle** only grow, so they can only alert above an amount.
+6. For a rolling window, under **How often to notify**, select **Hourly** or **Daily**. Mezmo notifies at that interval while the condition holds. A **Today** or **Billing cycle** condition notifies once when it crosses the amount. It notifies again only after the total resets, at midnight UTC or at the start of the next billing cycle.
+7. Under **Recipients**, keep **Default recipients** or select **Only these recipients** and add recipients for this condition.
+8. Optional: select **Start an automated investigation**.
+9. Select **Add condition**.
+
+Before you save, the form shows the window's current ingress and whether the condition would fire now. For **Today** and **Billing cycle**, it also says when the condition is likely to fire before the total resets.
+
+Each threshold alert lists the sources that changed the most.
+
+### Threshold Alerts Page
+
+- **Current state**: each window's source ingress as of the last refresh, against the conditions set on it. A **Today** or **Billing cycle** window that is not alerting yet shows **Projected to cross** when its projected total reaches a condition's amount.
+- **Chart**: select **Last 24 hours** to see ingress per hour with the last-hour conditions. Select **Billing cycle** to see the cycle's running total with the billing cycle conditions. The billing cycle projection uses the last 7 complete days.
+- **Conditions**: grouped into **Rolling windows** and **Today and billing cycle**.
+
+## Create a Surge Alert Condition
+
+A surge alert compares the last hour of ingress with your normal hour. The normal hour is the average hourly volume over up to the last 30 days. The typical spread is one standard deviation (σ), which is how much a typical hour varies from normal.
+
+1. Go to **Usage &gt; Surge Alerts**.
+2. If no default recipients are set, add them under **Default recipients**.
+3. Select **Add condition**.
+4. Under **Alert when the last hour is**, select **Above normal**, **Below normal**, or **Either way**.
+5. Enter the **Standard deviations** from normal that the last hour must reach. Use a higher value with its own recipients for a page.
+6. Optional: under **Ignore small changes**, enter a minimum difference in bytes. The condition then fires only when the last hour is also at least this far from normal. This helps when your volume is very steady.
+7. Optional: under **Wait for enough history**, enter the hours of history the normal hour needs before the condition can fire. Enter 1 to 166 hours.
+8. Under **How often to notify**, select **Hourly** or **Daily**. Mezmo notifies at that interval while the surge lasts.
+9. Under **Recipients**, keep **Default recipients** or select **Only these recipients** and add recipients for this condition.
+10. Optional: select **Start an automated investigation**.
+11. Select **Add condition**.
+
+Before you save, the form shows the ingress amount at which the condition fires and whether it would fire now.
+
+### Surge Alerts Page
+
+- **Summary tiles**: the last hour, the normal hour, the typical spread, the gap between the last hour and normal, and the history used.
+- **Chart**: ingress per clock hour, with the normal range (average ± 1σ) shaded and a dashed line where each condition fires.
+- **Biggest changes in the last hour**: each source's last hour against its own normal hour, ranked by the size of the change in bytes. Select **Open Ingress Overview** to look further.

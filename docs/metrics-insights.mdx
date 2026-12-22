@@ -1,0 +1,130 @@
+---
+title: "Metrics Insights"
+description: "Find services with anomalous OpenTelemetry metrics and see what changed in each series. Spot other services that went wrong at the same time."
+---
+
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
+Metrics Insights watches the OpenTelemetry metrics your pipelines receive and flags the ones that stop behaving normally. During an incident, use it to find the services with anomalous metrics and see what changed in a single series. You can also check which other services started having problems at the same time. Metrics Insights learns each series' normal behavior for you, so you don't set thresholds.
+
+## Prerequisites
+
+- A pipeline with an [OpenTelemetry Source](/telemetry-pipelines/open-telemetry-source) that receives metrics
+- Permission to read metrics in your account
+- To add or change overrides, permission to write metrics
+
+## How Metrics Insights Finds Anomalies
+
+Metrics Insights reads each metric as one or more series. A series is one stream of readings for one service and one set of attribute values. For example, `http.server.duration` from the `checkout` service splits into one series per `http.route`. Metrics Insights splits metrics by a default set of attributes, and you can add attributes for a metric with an [override](#split-a-metric-into-more-series).
+
+For each series, Metrics Insights works in these stages:
+
+1. **Learn the series.** Metrics Insights first learns how often the series reports: all the time, on a schedule, or irregularly. It also checks whether the values follow a daily or weekly pattern. Until it has learned this, the series is **not running detection**. This happens when a series has less than 24 hours of data. It also happens when a series reported too few times in the past 7 days to show a pattern. No action is needed. Metrics Insights checks again daily, and detection starts once there is enough data.
+2. **Check each 5-minute bucket.** Every 5 minutes, Metrics Insights compares the bucket that just ended with the series' history. Each check looks for one kind of change. See [What Each Finding Means](#what-each-finding-means). Results appear about four to nine minutes after the readings arrive.
+3. **Open and close anomalies.** An anomaly opens when three buckets in a row are flagged, and it ends after three buckets in a row aren't flagged. A check on the metric's value counts toward an anomaly only when the value differs from the expected value by at least 30%.
+
+### What Each Finding Means
+
+The **What changed** column on the Service and Series pages names the checks that flagged a series.
+
+| Finding | What it means |
+| --- | --- |
+| **Stopped reporting** | The series stopped sending readings. |
+| **Missed scheduled run** | A series that reports on a schedule didn't report when it was due. |
+| **Too few readings** | Fewer readings arrived than this time of day usually brings. |
+| **Sudden spike or dip** | The value moved sharply away from its last few readings. |
+| **Climbing or falling** | The value is rising or falling faster than its recent trend. |
+| **Level drifted** | The value settled at a different level from its longer history and stayed there. |
+| **Unusual spread** | Readings within each 5 minutes are further apart, or closer together, than usual. |
+| **Unusual for this time of day** | The value is outside what's expected for this time of day. Metrics Insights uses this check for series with a daily or weekly pattern. |
+
+A gap the series usually leaves isn't flagged as **Stopped reporting**. A weekly pattern needs four weeks of history, so until then only a daily pattern is recognized.
+
+## Open Metrics Insights
+
+On the Home page, select the **Metrics Insights** quick link.
+
+Metrics Insights has two tabs:
+
+- **Overview**: The services that report metrics in one environment, with drill-down pages for each service and series.
+- **Overrides**: The attributes that split each metric into series.
+
+## Find Services with Anomalies
+
+1. On the **Overview** tab, select the **Environment** to review. A service is an app in one namespace.
+2. Optional. Narrow the list with the **App** and **Namespace** filters.
+3. Optional. To see only the services with anomalies, set the health filter to **With anomalies**.
+4. Select a service card to open its Service page.
+
+The tiles at the top of the Overview count the apps, namespaces, and metrics reporting in the time range. **Detection coverage** shows the share of those series that are running detection. Each service card shows its anomalous metrics and any series that aren't running detection yet.
+
+## Review a Service's Metrics
+
+The Service page lists every metric the service reported in the time range. For each metric, the table shows its labels, its series, how many series are anomalous, and how many aren't running detection yet. To find a metric, enter part of its name in **Search this service's metrics**.
+
+The **Anomalous metrics** tile counts anomalies that are open now, whatever the time range. The table counts the anomalies in the range that are still open at its end.
+
+Some series can show the same labels. This happens when Metrics Insights replaces variable parts of a value with placeholders such as `<NUM>` or `<ID>`.
+
+To open a series, select **View chart** in its row.
+
+## Investigate a Series
+
+The Series page shows the series' scope, kind, and labels, and a chart of its values every 5 minutes. A sum shows its total. Other kinds show p50, the median reading, and p95, the reading 95% of readings fall below. The chart covers the selected time range.
+
+- Shading marks when a line was anomalous. An anomaly flagged on something the chart doesn't plot, such as spread or missing data, shades every line.
+- Dots mark the readings a check flagged.
+
+The **Anomalies on this series** table lists each anomaly with what changed, when it started, when it was last flagged, and when it ended. An anomaly that hasn't ended shows **Still anomalous**.
+
+### Find Services Anomalous at the Same Time
+
+When the series has an anomaly that started in the past 24 hours, the Series page shows a **Services anomalous around** card. It lists other services in the same environment with an open anomaly that started near this series' most recent anomaly. Each listed anomaly started within 15 minutes of it, and the closest start comes first. Starting together doesn't mean the anomalies are connected, but it shows you where to look next.
+
+1. In the **Services anomalous around** card, expand a service to see its anomalous metrics.
+2. To see one of those metrics, select **View chart**. To open the service's Service page, select **Open** followed by the service name.
+
+## Choose a Time Range
+
+The time range applies to every page in Metrics Insights and stays the same as you move between pages.
+
+- At the top of the page, select a preset: the last 1, 3, 6, 12, or 24 hours. The default is the last 3 hours.
+- Or set a custom range of up to 7 days.
+
+To read the latest data for the range, select **Refresh**.
+
+The page URL keeps the time range, the environment, the filters, and the page of results. To share a view, copy the URL from your browser's address bar.
+
+## Split a Metric into More Series
+
+Every metric is split by the service that sent it and by a default set of attributes. To see the defaults, open the **Overrides** tab and review **Defaults for every metric**. Add an override when one metric needs more attributes to tell its series apart, such as a tenant ID. Changes apply to data points written after you save.
+
+1. On the **Overrides** tab, select **Add override**.
+2. In **Metric**, pick a metric from the catalog, or enter the name of a metric you're about to start sending.
+3. In **Attributes**, add each attribute to split by.
+4. For each attribute, choose how to handle its values:
+   - **Keep exact**: Each distinct value becomes its own series. Use this for values with few variations, such as a customer tier.
+   - **Tokenize**: Mezmo replaces the variable parts of each value with tokens before choosing the series. Use this for IDs, paths, and hosts.
+5. Select **Add override**.
+
+An override can list up to 50 attributes, and an account can have up to 1,000 overrides. To return a metric to the defaults, open its override, then select **Delete override**.
+
+## Ask the Mezmo Assistant About Metric Anomalies
+
+In the [Mezmo Assistant](/docs/use-ai-assistant), type `/anomalies` and select **Metric anomalies**. The command adds a prompt that lists the metric anomalies that started in the last 24 hours, most recent first. It also asks the assistant to explain the ones that are still open. Change the time window in the prompt before you send it.
+
+The `/health` command also covers open metric anomalies. Both appear when Metrics Insights is on for your account and you have permission to read metrics.
+
+## Troubleshooting
+
+### The Overview Shows No OpenTelemetry Source Yet
+
+None of your pipelines has an OpenTelemetry Source. Select **Add an OpenTelemetry source** to open Pipelines, then add an [OpenTelemetry Source](/telemetry-pipelines/open-telemetry-source) and send it metrics.
+
+If a source exists but nothing has arrived in the time range, the Overview shows that there are no metrics in this range. Select a longer range, or check back once metrics arrive.
+
+### A Series Shows Stopped Reporting but the Exporter Is Sending Data
+
+Mezmo drops data points whose value is `NaN`, `Infinity`, or `-Infinity`. For a histogram or summary, this includes a non-finite sum, minimum, maximum, bucket boundary, or quantile. Some exporters, including Prometheus exporters, send `NaN` to mean "no value." A series that sends only `NaN` receives no data, so Metrics Insights can flag it as **Stopped reporting**. Check the exporter's output for non-finite values.

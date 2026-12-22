@@ -1,0 +1,56 @@
+---
+title: "Ingress Overview"
+description: "Track how much data your Mezmo sources receive, project it to the end of the billing cycle, and find the sources behind changes."
+---
+
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
+The Ingress Overview dashboard shows how much data your Mezmo sources receive. Use it to track ingress against your billing cycle and see where the cycle is likely to end. It also shows which sources are behind a change in volume. To be notified when ingress crosses an amount or changes suddenly, see [Source Ingress Alerts](./source-ingress-alerts).
+
+All dates and times on the dashboard are in UTC.
+
+## Open the Ingress Overview
+
+You need a role with the **Read** permission level for Usage. See [Role-Based Access Control](./rbac).
+
+In the Mezmo Web App, select **Usage**, and then select **Ingress Overview** under **Ingress Data**.
+
+## Choose a Time Range
+
+Select a range at the top of the dashboard:
+
+- **Current billing cycle**
+- **Last billing cycle**
+- **Last 7 days**
+- **Last 30 days**
+
+Mezmo keeps daily source ingress for two months. When a range reaches further back, the dashboard starts the range at the earliest kept day and says so.
+
+The **Current period total** and **Previous period total** tiles compare the selected range with the period of the same length before it. With **Current billing cycle** selected, the previous period is the same days of the last cycle. While the current cycle is shorter than the last one, a **Last billing cycle total** tile also shows the whole of the last cycle. This tile is hidden when the dashboard no longer has data for all of the last cycle.
+
+## Summary Tiles
+
+- **Source ingress this cycle**: the volume received so far in the current billing cycle.
+- **Projected at cycle end**: the expected total for the cycle, based on the daily average of the last complete days. It needs at least one complete day of data.
+- **Average flow today**: the rate of ingress today, with the volume received so far today.
+- **Sources sending data**: how many of your connected sources received data, and how many received none.
+- **Next billing cycle**: how many days remain until the next cycle starts.
+
+## Charts
+
+- **Daily source ingress**: the volume received each UTC day. Today is still filling. In the current billing cycle, the days after today show the projection for the rest of the cycle.
+- **Cycle-to-date vs last cycle**: the running total by day of the billing cycle, for this cycle and the last one.
+- **Biggest changes vs previous period**: the sources with the largest change in volume between the selected range and the period before it. Select **Chart** or **Table** to change the view. When the period before the range is older than two months, there is no previous period to compare.
+
+## Breakdown
+
+The **Breakdown** card lists ingress for the selected range, with each row's share of the total and its change.
+
+- Use **Group by** to group rows by **Total**, **Category**, **Type**, or **Source**. Categories are **Push** sources, **Pull** sources, and **Restoration**.
+- Enter text in the filter box to find rows by name, type, or category. For sources, the filter also matches the source's description.
+- Turn on **Stacked** to stack the series in the chart, or **Compare to total** to compare each series with the total.
+- Select **Download CSV** to download the breakdown. Along with each row's `category`, `type`, and `source`, the file has `source_title` and `source_description` columns with the source's name and description, plus its `bytes`, `share`, `previous_bytes`, `change_bytes`, and `active_days`.
+
+Pipeline sources and restorations appear by name, including deleted pipeline sources. Hover over a name to see the source's description and identifier. A source without a name appears by its identifier.

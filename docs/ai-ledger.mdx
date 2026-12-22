@@ -1,0 +1,121 @@
+---
+title: "Review Agent Work in the AI Ledger"
+description: "Follow the investigations your coding agents work on, review every tool call they make, and approve calls that Agent Governance holds."
+---
+
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
+The AI Ledger is the record of what your AI agents do in your Mezmo account. When an agent such as Claude Code or Codex works on a problem, it opens an investigation. The investigation records the agent's findings, the changes it makes, and how the work ended. The Ledger also keeps every tool call your agents send to Mezmo, whether or not the call belongs to an investigation. Use the Ledger to follow an investigation while agents work on it and to bring your own agent into it. You can also review the tool calls behind each finding, and approve calls that an [Agent Governance](./agent-governance) policy holds for a person.
+
+This page covers the Ledger pages in the Mezmo web app. Investigations that Mezmo AURA starts from a Pipeline node alert are a separate feature, described in [AI Investigations](./ai-investigations).
+
+## Before You Begin
+
+- Your account has the AI Ledger turned on. If the **Ledger** entry doesn't appear in the sidebar, contact Mezmo to have it turned on.
+- Your role grants the investigation read permission. To close or reopen an investigation, your role also needs the investigation write permission. Manage roles from your account's [Roles and Permissions](./rbac) page.
+- Your agents send their tool calls to Mezmo. The Claude Code and Codex governance plugins do this by default once they have a token. See [Govern Coding Agents with Governance Plugins](./governance-coding-agents).
+
+The Ledger has these pages, all under **Ledger** in the sidebar:
+
+- **Investigations**: the investigations in your account, and one page for each investigation
+- **Activity**: every tool call your agents made, in an investigation or not
+- **Session**: the tool calls from one agent session
+
+## How Investigations Work
+
+An investigation is a shared record of one piece of agent work, such as tracking down the cause of an incident. An agent opens the investigation, and the investigation appears in the Ledger. People can bring their own agents into an open investigation, so several people and agents can work on one problem.
+
+While the investigation is open, agents add findings. A finding is what an agent learned, with the tool calls it used as evidence. When the agents make changes, such as running a write command, the Ledger records those changes as well. Someone then closes the investigation with its result, a summary, and, optionally, the cause and what fixed it. A closed investigation can be reopened if the work isn't done.
+
+## Find an Investigation
+
+The **Investigations** list shows each investigation's status and title, what started it, the people on it, its number of findings, and its last activity. An investigation is started from a reference, such as a PagerDuty incident, or by an agent. To open the list, select **Ledger** in the sidebar, then select **Investigations**.
+
+When investigations are open, the **Ledger** entry in the sidebar shows how many, and the count refreshes every 30 seconds. Hover over **Ledger** to see the most recently active open investigations and when each was last active. Select one to open it. If more investigations are open than the hover list shows, select **View all open investigations** to open the list of open investigations.
+
+To narrow the list:
+
+- Select **All**, **Open**, or **Closed**.
+- Select **Mine** to show only the investigations you took part in.
+- In **Active in**, select a time range, such as **Last 7 days**, or set a custom range of up to 365 days. The list keeps the investigations that were active at some point in the range. The default is **Any time**.
+
+Select a row to open the investigation. The list refreshes every 10 seconds while the browser tab is visible.
+
+### Calls That Need Attention
+
+If an investigation has tool calls waiting for Agent Governance approval, a **Needs attention** card appears above the list. It names each such investigation and how many of its calls are waiting. Select **Review** to open the investigation with the waiting calls at the top. The card appears only when your role can read governance workflows. Calls from agent sessions that aren't in an investigation don't appear on the card. Find those on the [Workflows](./governance-workflows) page.
+
+## Read an Investigation
+
+The investigation's header shows its status and who opened it and when. It also shows the references the investigation started from, such as a PagerDuty incident, a Jira issue, or a Slack link. The page also lists the people on the investigation and the agents they used.
+
+The investigation has these tabs:
+
+- **Overview**: the summary, a strip of key events, and the story of the investigation. The story is grouped into stretches: **Opened**, **Finding the cause**, **Making changes**, **Closed**, and **Reopened**. Each stretch shows who opened or joined the investigation and with which agent, and the findings and changes in that stretch. Select a finding's evidence to see the tool calls behind it.
+- **Activity**: the tool calls in the investigation, shown as one lane per agent session over time. The lane legend marks each call as **Read**, **Write**, **Failed or denied**, or **Pending approval**, and marks each **Finding**.
+- **Outcome**: how the investigation ended, the cause, what fixed it, and the findings that influenced the outcome. This tab is available after the investigation is closed.
+
+An open investigation refreshes every 10 seconds while the browser tab is visible.
+
+## Join an Investigation With Your Agent
+
+Join an open investigation when you want your agent to pick up the work with what the other agents have found so far.
+
+1. Open the investigation.
+2. Select **Join**.
+3. Select **Copy** to copy the prompt `Join Mezmo investigation <id>`.
+4. Paste the prompt into Claude Code or Codex.
+
+Your agent gets the investigation's findings so far. The **Overview** tab then shows that you joined, and with which agent. **Join** isn't available on a closed investigation.
+
+## Close or Reopen an Investigation
+
+Close an investigation when the work is done, to record how it ended. You need the investigation write permission.
+
+1. Open the investigation.
+2. Select **Close investigation**.
+3. Select the result: **Resolved** or **No action needed**.
+4. Enter a summary.
+5. Optional. Enter the cause and what fixed it.
+6. Select **Close investigation**.
+
+The **Outcome** tab then shows the result. To continue the work later, open the investigation and select **Reopen**. You can't reopen an investigation if another open investigation now holds one of its references, such as the same incident. The page links to that investigation instead.
+
+## Review Tool Calls
+
+To see every tool call your agents made, select **Ledger** in the sidebar, then select **Activity**. The page counts the tool calls, the writes, the calls that failed or were denied, and the calls made outside any investigation.
+
+To narrow the calls:
+
+- Select a time range, from **Last hour** to **Last 30 days**.
+- Show the calls one by one with **Tool calls**, or grouped by agent session with **Sessions**.
+- Show **All** calls, only **Writes**, only **Failed or denied** calls, or only **Pending** calls.
+- Filter by investigation or by agent.
+
+Select a call to open its details. The details show the call's arguments and result. They also show the person, agent, session, and investigation, and the service the call reached. The person is marked **verified** when the agent used a personal Mezmo key. It's marked **reported** when the plugin sent the agent's git email and Mezmo matched the email to a user in your account.
+
+Select a session to open its **Session** page. That page shows the session's tool calls from the last 30 days and the investigations it took part in.
+
+## Review Governance Decisions
+
+When an Agent Governance policy governs an agent's session, each tool call shows a governance badge. Examples are **Allowed**, **Denied by policy**, **Waiting for approval**, **Approved**, **Denied**, or **Expired**. The badge appears on call rows, in the activity lanes, on the **Overview** timeline, and in the call's details.
+
+A call's details also have a **Governance** card. It shows the policy that checked the call and the workflow that records it. It also shows each step, from **Policy checked** and **Sent for approval** to **Waiting for a decision** and **Decided**. For a decided call, it shows who decided and when, and the reason they gave. It also shows where they decided: Mezmo, Slack, or Teams. To learn how policies and workflows decide calls, see [Agent Governance Workflows](./governance-workflows).
+
+## Approve or Deny Waiting Calls
+
+Decide a waiting call from the investigation when you're the one reviewing the agent's work. You need the governance workflow write permission. Mezmo still refuses a decision from someone outside the policy's approver role.
+
+1. Open the investigation. If calls are waiting for you, a card at the top says how many calls need your approval. You can also select **Review** on a waiting change in the **Making changes** stretch of the **Overview** tab.
+2. Optional. Enter a reason. Mezmo records the reason on the decision and returns it to the agent.
+3. Select **Approve** or **Deny**.
+
+Approving runs the call. A decision in Slack, Microsoft Teams, or on the Workflows page also takes the call off the waiting count. If you can't decide calls, the investigation says who can. Someone in the policy's approver role decides in Slack, Teams, or Governance. To decide from chat, see [Approve Agent Governance Requests in Slack](./governance-slack-approvals) or [Approve Agent Governance Requests in Microsoft Teams](./governance-teams-approvals).
+
+## Related
+
+- [Govern Coding Agents with Governance Plugins](./governance-coding-agents): Set up the plugins that send your agents' tool calls to the Ledger.
+- [Agent Governance Workflows](./governance-workflows): Review and decide governed requests across all agents.
+- [AI Investigations](./ai-investigations): Read the root cause investigations that Mezmo AURA starts.

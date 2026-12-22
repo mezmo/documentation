@@ -94,7 +94,8 @@
             "pages": [
               "docs/mezmo-mcp",
               "docs/use-ai-assistant",
-              "docs/ai-investigations"
+              "docs/ai-investigations",
+              "docs/ai-ledger"
             ]
           },
           {
@@ -123,6 +124,7 @@
               "docs/about-mezmo-log-analysis",
               "docs/concepts",
               "docs/mezmo-quick-start-guide",
+              "docs/homepage-overview",
               "docs/soc-2-compliance",
               "docs/hipaa-compliance",
               "docs/gdpr-compliance",
@@ -174,6 +176,7 @@
             "pages": [
               "docs/view-log-data",
               "docs/log-insights",
+              "docs/metrics-insights",
               "docs/search-and-filter",
               "docs/visualize-log-data-with-graphs",
               "docs/use-screens-and-widgets-to-monitor-log-data",
@@ -192,6 +195,7 @@
             "pages": [
               "docs/index-rate-alerts-overview",
               "docs/usage-alerts",
+              "docs/source-ingress-alerts",
               "docs/appoptics-alert-integration",
               "docs/datadog-alert-integration",
               "docs/email-alert-integration",
@@ -216,6 +220,7 @@
               "docs/manage-enterprise-organizations",
               "docs/variable-retention",
               "docs/the-usage-dashboard",
+              "docs/ingress-overview",
               "docs/billing-procedures",
               "docs/access-management-for-enterprise-organizations",
               "docs/enterprise-saml-sso",

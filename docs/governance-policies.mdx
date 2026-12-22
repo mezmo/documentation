@@ -3,9 +3,13 @@ title: "Agent Governance Policies"
 description: "Write Agent Governance policy rules that allow, deny, or hold agent tool calls for approval, assign approvers, and change policies safely through drafts and revisions."
 ---
 
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
 An Agent Governance policy decides, for every tool call an agent makes, whether the call runs (**Allow**), waits for a person to approve it (**Require Approval**), or is refused (**Deny**). This page explains how policies decide, and how to create, change, restore, and delete them. To check a policy with sample tool calls before you rely on it, see [Evaluate and Test Agent Governance Policies](./governance-policy-testing).
 
-To open your policies, select **AI Governance** in the left navigation, then select **Policies**. Viewing policies needs `policy` Read, and creating or changing them needs `policy` Write. See [Permissions](./agent-governance#permissions).
+To open your policies, select **Governance** in the left navigation, then select **Policies**. Viewing policies needs `policy` Read, and creating or changing them needs `policy` Write. See [Permissions](./agent-governance#permissions).
 
 ## How a Policy Decides
 
@@ -79,11 +83,15 @@ To match the values an agent passes to a tool, select **Tool-Call Arguments** an
 | ---- | ---- |
 | **is (`eq`)** | Equals the value. |
 | **is not (`neq`)** | Doesn't equal the value, or is missing from the call. |
-| **greater than (`gt`)**, **at least (`gte`)**, **less than (`lt`)**, **at most (`lte`)** | Compares as a number. The value must be a number. |
+| **greater than (`gt`)**, **at least (`gte`)**, **less than (`lt`)**, **at most (`lte`)** | Compares as a number, including decimals. The value must be a number. |
 | **is one of (`in`)** | Equals one of the listed values. |
 | **is not one of (`nin`)** | Equals none of the listed values, or is missing from the call. |
 
-An argument name is up to 256 characters of printable ASCII, without spaces or periods, such as `path` or `-i`. To match a key inside an object argument, join the names with periods, such as `options.force`. Values are up to 512 characters. Values of `true` and `false` are compared as booleans, and numeric values as numbers.
+An argument name is up to 256 characters of printable ASCII, without spaces or periods, such as `path` or `-i`. To match a key inside an object argument, join the names with periods, such as `options.force`. Values are up to 512 characters.
+
+Mezmo compares the values `true` and `false` as booleans, and compares numbers by value as decimals. For example, `3` equals `3.0`, and `0.75` is greater than `0.5`. A number can have up to 4 digits after the decimal point, and must be between -922337203685477.5 and 922337203685477.5. Mezmo doesn't save a rule whose number value is outside these limits, such as `1e20`, and it denies a tool call that passes a number outside them.
+
+A number value doesn't match an argument that the agent passes as text. For example, a rule that checks for `0.75` doesn't match the argument `"0.75"`.
 
 ## Choose the Fallthrough
 
@@ -134,6 +142,21 @@ The detail page shows:
 - **Revision History**: every revision of the policy. See [Revision History](#revision-history).
 
 Select **Run Evaluation** to try sample tool calls against the policy. See [Evaluate a Policy](./governance-policy-testing#evaluate-a-policy).
+
+## Set the Account Default Policy
+
+Your account can have one default policy. Mezmo assigns it to each agent that you register without choosing a policy. Agents that already have a policy, or that you registered earlier without one, keep the policy they have.
+
+An account created by signing up starts with a default policy named **Default**. It has no rules, and its fallthrough is **Allow**, so it allows every tool call. Before you register agents that use it, add rules to it or make another policy the default.
+
+On the **Policies** page and on a policy's detail page, the default policy shows a **Default** badge.
+
+To make a policy the default, you need `policy` Write.
+
+1. Open the policy's detail page.
+2. Select **Make default**.
+
+The policy replaces the previous default. To leave your account without a default, open the default policy and select **Remove as default**. If someone else changes the default at the same time, Mezmo keeps their change and reloads the policy.
 
 ## Change a Policy
 
@@ -199,7 +222,7 @@ The revert takes effect immediately for every agent that uses the policy. A new 
 
 Deleting a policy also deletes its drafts, revisions, and test suite. Workflows that the policy decided keep their own record. Deleting a policy needs `policy` Manage.
 
-Before you begin, assign the policy's agents a different policy. Mezmo doesn't delete a policy that active agents still use. You also can't delete a policy while another editor holds an active draft of it.
+Before you begin, assign the policy's agents a different policy. Mezmo doesn't delete a policy that active agents still use. If you delete the account default policy, your account has no default until you make another policy the default. You also can't delete a policy while another editor holds an active draft of it.
 
 1. Open the policy's detail page.
 2. Select **Delete Policy**.
