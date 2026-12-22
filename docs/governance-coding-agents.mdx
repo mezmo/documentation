@@ -3,6 +3,10 @@ title: "Govern Coding Agents with Governance Plugins"
 description: "Install the Mezmo Governance plugins so Claude Code, Codex, Cursor, and other coding agents check each tool call against your Mezmo policy before it runs."
 ---
 
+<Warning>
+This is an opt-in beta feature, please contact us to enable this for your account.
+</Warning>
+
 The Mezmo Governance plugins bring Agent Governance policies to coding agents and agent SDKs that don't run on [AURA](../aura/index). Before the agent runs a tool, such as a shell command or an MCP tool call, the plugin asks Mezmo whether the call can proceed. Mezmo decides with the same policies, approvals, and workflows that govern AURA agents. This page explains how to set up a coding agent in Mezmo, install its plugin, and check that the agent is governed.
 
 The plugins are open source in the [mezmo/agent-plugins repository on GitHub](https://github.com/mezmo/agent-plugins). The repository is the source of truth for each plugin's install steps, settings, and limits.
