@@ -138,6 +138,30 @@ Click any tool to expand its details:
 - **Result**: Output returned (successful calls)
 - **Error**: Error message (failed calls)
 
+## Explore Results in Interactive Views
+
+For some tools, the Mezmo Assistant shows an interactive view under the completed tool call, such as a chart or a pipeline graph. Use a view to explore a result without asking a follow-up question. For example, drag across a log volume chart to zoom in, and the view reruns the tool for the narrower range. Views aren't shown for failed tool calls.
+
+The Mezmo Assistant shows these views:
+
+| View | Shown for | What you can do |
+| ---- | ---- | ---- |
+| **Log volume explorer** | Log histograms | Drag to zoom, break the range down by a field, and select a value to filter to it. |
+| **Log overview** | Log overviews and changes by app, host, or node | See log volume by severity, the top error apps, and which apps, hosts, or nodes grew most. Drag to pick time windows. |
+| **Log patterns** | Log pattern analysis | Filter ranked patterns by severity, change, or text, and open a pattern to see its series by app and an example line. |
+| **Correlated timeline** | Correlated timelines | See log events from several sources on one timeline, and drag to zoom. |
+| **Service map** | Service graphs and degraded service edges | See service-to-service calls with their latency, highlight calls that degraded against a baseline, and select a service to list its calls. |
+| **Failed traces** | Failed traces and trace spans | Filter failed traces by service, and open a trace to see its spans as a waterfall. |
+| **Service failures** | Service failure rates, failures, and latency summaries | See failure rates by service, call, or operation, and the failure records behind them. |
+| **Metric anomalies** | Metric analysis overviews, analyzed metric series, metric anomalies, and series values | See open anomalies first, with the flagged range drawn on the metric series. Browse analyzed series with their classification and anomalies from the past day, and select a classification to list its series. |
+| **AI investigation** | AI investigations | Read an investigation as a report, with its summary, root cause, resolution steps, and timeline. See [AI Investigations](./ai-investigations). |
+| **Pipeline** | Pipelines, pipeline health, and publishing, pausing, resuming, or creating a pipeline | See pipelines with their health, open a pipeline as a graph with component health and configuration, and tap a component's live data. After the Mezmo Assistant publishes, pauses, resumes, or creates a pipeline, see what it did and open the pipeline. |
+| **Pipeline component editor** | Pipeline component schemas | Fill in a form for a new component or an existing one in the selected pipeline. The component is added or updated only after you confirm. |
+
+The view passes what you're looking at to the Mezmo Assistant with your next prompt, so you can ask about it directly. Some views add text to your prompt, such as a request for a service's failed traces. Review the text in the prompt input, then send it.
+
+If a view can't load, an error appears next to the tool name. You can still read the result in the tool's details.
+
 ## What the Mezmo Assistant Can Do
 
 The Mezmo Assistant uses specialized tools to help you work with your data:
