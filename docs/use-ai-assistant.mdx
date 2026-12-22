@@ -107,6 +107,7 @@ These commands add a ready-made prompt to the input. Review or change it, then s
 | Command | What it does |
 | --- | --- |
 | `/rca` | Finds the root cause of the current problem from recent error logs. With trace analysis, it starts from traces to find the failing service, then explains the failure with that service's error logs. |
+| `/whats-changed` | Compares your logs over a time range with the period before. Lists new or fast-growing log patterns and the apps, hosts, or nodes whose errors grew most. Requires [Log Insights](/docs/log-insights). |
 | `/health` | Gives a health check of log volume by severity and the apps with the most errors. It also covers service failure rates and pipeline health when you have access to that data. |
 | `/timeline` | Builds a correlated timeline of logs across apps to show which source had errors first and how the errors spread. |
 | `/slow` | Lists service calls whose latency degraded compared with a baseline, worst first. Requires trace analysis. |
