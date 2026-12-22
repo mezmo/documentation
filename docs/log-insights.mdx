@@ -11,17 +11,133 @@ Log Insights replaces the Data Profiler processor, which is retired. See [The Da
 
 Log Insights isn't turned on by default. To request it for your account, contact [Mezmo Support](mailto:support@mezmo.com).
 
+To use Log Insights, your role needs read access to logs, the same access that Live Tail needs.
+
 ## Which logs Log Insights reads
 
 Log Insights reads the logs your account sends to Mezmo. You don't need to add a processor to a pipeline. It reads:
 
 - Logs sent to an [OpenTelemetry source](/telemetry-pipelines/open-telemetry-source).
-- Logs sent to Mezmo Log Analysis with the Mezmo Agent. Agent logs don't carry namespace, version, or node fields, so Log Insights can't break these logs down by those fields.
+- Logs sent to Mezmo Log Analysis with the Mezmo Agent, after Mezmo Support turns this on for your account. Agent logs don't carry namespace, version, or node fields, so Log Insights can't break these logs down by those fields.
+
+If your account has no logs in Log Insights and no OpenTelemetry source in any pipeline, Log Insights shows **No OpenTelemetry source yet**. Select **Add an OpenTelemetry source** to open your pipelines, add the source, and send it logs. If you use the Mezmo Agent instead, contact Mezmo Support to have Log Insights read your agent logs.
 
 ## What to expect
 
 - Patterns appear within minutes of your first logs arriving.
-- Log Insights needs about 24 hours of log history before it can show which patterns are new or changing.
+- Log Insights needs about 24 hours of log history before it can show which patterns are new or changing. Until then, a note at the top of the page gives the time your data starts.
+
+## Open Log Insights
+
+Open Log Insights in either of these ways:
+
+- In the left navigation, select **Live Tail**, then select **Log Insights**.
+- On the Home page, select the **Log Insights** quick link.
+
+The Home page also has a **New log patterns** card, which counts the patterns first seen in the selected range. Select **All patterns** on the card to open the **Patterns** tab.
+
+Log Insights opens on the **Overview** tab. Its tabs are:
+
+| Tab | What it shows |
+| --- | --- |
+| **Overview** | An account timeline, the apps whose errors rose, and the error patterns and new patterns that changed most. |
+| **Patterns** | Every log pattern in the selected range, which you can filter, search, and sort. |
+| **Apps, hosts, nodes** | How errors and events changed for each app, host, and node. |
+
+## Choose what to compare
+
+The time range, comparison, and app you choose apply to every tab.
+
+1. At the top of the page, select a time range: **1h**, **6h**, **24h**, or **3d**. The default is **6h**.
+2. In the **compared with** list, select the period to compare against:
+   - **the period before**: the same length of time immediately before the selected range. This is the default.
+   - **the same time yesterday**
+   - **the same day last week**
+3. Optional. In the **app** list, select or enter an app name to show only that app. To show every app again, select the **×** on the app chip.
+
+To change the range end to the current time, select **Refresh**.
+
+To look at a shorter window inside the range, select a bar on the **Overview** timeline. Log Insights then compares that window with the same window in the comparison period. To clear it, select the window again or select **Clear focus**.
+
+The page URL keeps the tab, time range, comparison, and app filter, so you can bookmark a view or share it by copying the URL.
+
+## Read a change
+
+Log Insights compares each count in the selected range with the same count in the comparison period. A change chip beside the count shows the result:
+
+| Chip | Meaning |
+| --- | --- |
+| A ratio in red, such as **×3.3** | More than before. Red marks a rise in errors and orange marks a rise in warnings. |
+| A muted ratio, such as **×1.0** | About the same as before, or fewer. |
+| **▲** | More than before, from fewer than 10 before. |
+| **new** | First seen in this range. |
+
+When a count was under 10 before and hasn't risen, the chip shows a dash, because there are too few events to compare. Hover over a chip to see the counts it compares.
+
+## Overview tab
+
+Use the **Overview** tab to see what changed across your account at a glance. It has these sections:
+
+| Section | What it shows |
+| --- | --- |
+| **Account timeline** | Errors, warnings, all events, and new patterns over the range, next to the comparison period. Hover over a bar to see the counts. |
+| **When errors rose, by app** | A heat map of each app's errors over the range. A highlighted cell marks a window with more errors than the comparison period. Select an app name to show only that app. |
+| **Severity mix** | The count of each severity now and before, and the error rate. |
+| **Hosts and nodes whose errors changed most** | The hosts and nodes with the largest change in errors. Select a row to open it on the **Apps, hosts, nodes** tab. |
+| **Error patterns that changed** and **New patterns** | The top five of each. Select **All error patterns** or **All new patterns** to open the full list on the **Patterns** tab. |
+
+## Find patterns
+
+The **Patterns** tab lists the patterns in the selected range. Each row shows the pattern, its apps, and its event count now and before. It also shows the change and when the pattern was first seen. The line under a pattern shows how many of the range's windows it appeared in, such as **in 4 of 72 windows**.
+
+To narrow the list:
+
+- Select **All**, **Errors**, or **Warnings** to filter by severity.
+- Turn on **New** to show only the patterns first seen in this range.
+- Enter text in **Search pattern text** to find patterns that contain it.
+- Change the sort order. By default, changed patterns are listed first.
+
+The list shows up to 500 patterns. To see the rest, narrow the range, filter, or search.
+
+### How patterns are formed
+
+Log Insights forms a pattern by replacing the parts of a log line that vary with placeholders. These parts include timestamps, numbers, IDs, and IP addresses. Lines that are the same apart from those parts share a pattern. In a pattern, the highlighted parts are the ones that vary. For example:
+
+- `<*>` stands for a generated value, such as a long ID.
+- `{<OBJ>}` stands for a JSON object or similar structured payload that follows the message text. `[<OBJ>]` stands for an array of them. Message fields from the object, such as `status`, stay after the placeholder.
+
+Log Insights counts DEBUG and TRACE lines but doesn't form patterns from them.
+
+A pattern counts as new when Log Insights hasn't seen it in the previous 60 days. It also needs at least 5 events in its first window.
+
+## Open a pattern
+
+Select a pattern to open its details. The details show the pattern, its event counts now and before, and when it was first and last seen. They also include a chart of its events over the range, example lines, and the apps and versions that sent it.
+
+To see the log lines behind a pattern, use **Search the raw logs**:
+
+- Select **View in context** to open the log viewer on the most recent line in the selected range that matches the pattern. The line is highlighted among all the logs around it. If no line in the range matches, Log Insights shows **Recent example not found**.
+- Select **Open in log viewer** to search for the pattern in a new tab.
+
+## Apps, hosts, nodes tab
+
+Use the **Apps, hosts, nodes** tab to find the sources whose errors or events changed most. Select **Apps**, **Hosts**, or **Nodes**, then compare errors or events now against before on the chart or in the table. Select a row to see its share of all errors and its severity mix. For an app, select **Its patterns** to show that app's patterns on the **Patterns** tab.
+
+## See a log line's pattern in the log viewer
+
+Expand a log line in the log viewer to see a chart of that line's pattern over the 24 hours around it. A **This line** marker shows when the line was logged. Select **View in Log Insights** to open the pattern on the **Patterns** tab, filtered to the line's app.
+
+The chart doesn't appear for DEBUG and TRACE lines, or for lines that have no pattern.
+
+## Ask what changed with the Mezmo Assistant
+
+In the [Mezmo Assistant](/docs/use-ai-assistant), enter `/whats-changed` to add a prompt about your logs. The prompt asks what changed over a time range compared with a baseline. The answer lists new or fast-growing patterns and the apps, hosts, or nodes whose errors grew most. Change the time range or baseline in the prompt before you send it.
+
+## Pattern history and limits
+
+- Log Insights keeps pattern data in 5-minute windows for 10 days and in hourly windows for 60 days.
+- Log Insights keeps up to 100,000 distinct patterns for each hour of your account's logs. When an hour has more, Log Insights doesn't count new patterns for it. The **Overview** timeline then shows **Not counted** for new patterns, and the Home page **New log patterns** card shows a dash.
+- A note under the **Patterns** list counts the events that Log Insights hasn't yet credited to a pattern. These include late arrivals, patterns beyond the hourly limit, and lines unlike any other.
 
 ## The Data Profiler is retired
 
