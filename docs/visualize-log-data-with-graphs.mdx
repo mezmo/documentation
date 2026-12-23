@@ -5,9 +5,28 @@ description: "Use Boards and Graphs to chart log metrics over time with operatio
 
 Boards are collections of Graphs that enable you to visualize log data over time. Topics in this section will introduce you to basic concepts for Boards and Graphs, and show you how to [Create a Graph](/docs/create-a-graph) of HTTP response codes, [add Plots to compare data](/docs/add-a-plot-to-a-graph), and [add a Breakdown](/docs/add-a-breakdown-to-a-graph) to show which apps are sending the response codes.
 
-Boards
+## Boards
 
 **Boards** are a collection of Graphs. Both graphs and boards can be filtered and queried.
+
+### The Boards List
+
+Select **Boards** in the left-hand menu to open the Boards list. It shows every board in your account with its categories, the number of graphs it holds, and when it was last updated. Select a column heading to sort the list.
+
+- **Filter boards by name** narrows the list to boards whose names match what you enter.
+- The category menu shows only boards in one [Category](/docs/organize-visualizations-by-category), or only boards without one.
+- **All** and **Favorites** switch between every board and the boards you marked as favorites. Select the heart next to a board to add it to or remove it from your favorites.
+
+To create a board, select **New board**. See [Create a Graph](/docs/create-a-graph).
+
+### Board Actions
+
+If you can manage boards, the top of each board has these actions:
+
+- **Duplicate** copies the board under a new name. Open its menu to select **Edit details**, which changes the board's name and categories, or **Delete board**.
+- **Add graph** adds a graph at the end of the board.
+
+Select **Boards** above the board's name to return to the Boards list.
 
 <Note>
 Changes to the filters or date and time on a board, also changes the graphs.
@@ -25,7 +44,18 @@ You can also add live data to your board, by toggling **Live**.
 
 ## Graphs
 
-Graphs are used to aggregate metrics about your log lines over time. Graphs are displayed as a line graph. 
+Graphs are used to aggregate metrics about your log lines over time. Graphs are displayed as a line graph. To zoom in on a period, drag across the graph.
+
+### Graph Actions
+
+Open the menu on a graph and select **Show logs** to see the log lines behind the graph in the Log Viewer. If you can manage boards, the menu also has these actions:
+
+- **Edit graph** changes the graph's name and filter. The graph filter applies on top of the board filter.
+- **Duplicate graph** adds a copy of the graph to the board.
+- **Stack lines** or **Unstack lines** switches how the graph draws its plots.
+- **Half width** or **Full width** sets how much of the board's width the graph takes. Two half-width graphs sit side by side.
+- **Move up** and **Move down** change the graph's place on the board.
+- **Delete graph** removes the graph from the board.
 
 ### Graph Functions
 
