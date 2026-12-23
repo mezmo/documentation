@@ -40,3 +40,15 @@ Your domain is determined by the email address you used when creating your Mezmo
 </Frame>
 
 Use SSO for all child organizations. Learn more about [Enterprise SAML SSO](/docs/enterprise-saml-sso).
+
+## Who Can Sign In with Enterprise SAML
+
+Mezmo signs in someone who uses your enterprise's SAML sign-in only when they have an organization to go to. At least one of these must be true:
+
+- Your identity provider assigns them a Mezmo account or permissions when they sign in.
+- They're already a member of a Mezmo organization or of your Enterprise Organization.
+- [Discoverability](#discoverability) lets them find a child organization to join.
+
+When none of these is true, Mezmo doesn't create a user for them. The sign-in page tells them to contact their administrator to request access. To give them access, [invite them to an organization](/docs/manage-members#invite-users) or turn on discoverability for an organization they should join.
+
+On the join page, people who sign in with enterprise SAML can join or ask to join the organizations they discover. They can't create a new organization or start a trial from that page.
