@@ -721,7 +721,7 @@ Use relative time ranges like `last 15 minutes` or `last 1 hour` to ensure your 
 
 ### Requirements
 
-- A Mezmo **Service Key** (generate one in your Mezmo dashboard under Settings &gt; API Keys; see [Mezmo docs](/docs/ingestion-key#ingestion-and-service-keys) for details)
+- A Mezmo **Service Key** (generate one in your Mezmo dashboard under Settings &gt; API Keys; see [Mezmo docs](/docs/ingestion-key#ingestion-and-service-keys) for details), unless your client [signs in with OAuth](#sign-in-with-oauth)
 - Node.js ≥ 18 (only needed for clients that use the `mcp-remote` bridge)
 - One of the supported MCP clients below
 
@@ -735,6 +735,18 @@ AUTH_HEADER="Bearer <SERVICE KEY>" npx mcp-remote https://mcp.mezmo.com/mcp \
   --header "Authorization:${AUTH_HEADER}"
 
 ```
+
+### Sign In with OAuth
+
+If your MCP client supports OAuth sign-in for remote servers, you can connect with your Mezmo login instead of a Service Key. The client gets its own access to one Mezmo account, limited to the roles you give it.
+
+1. In your client, add `https://mcp.mezmo.com/mcp` as a remote server without an `Authorization` header.
+2. When the client opens the **Sign in to Mezmo** page in your browser, sign in with your email and password, or with Google, GitHub, or Heroku.
+3. If you turned on [two-factor authentication](/docs/manage-access#two-factor-authentication) for your Mezmo login, enter the code from your authenticator app or one of your backup codes, and select **Verify**. Each backup code works once. If you don't enter a code within a minute of your password, the page asks you to sign in again.
+4. Select the Mezmo account to connect the client to.
+5. Select the roles to give the client, and then select **Authorize**. The list shows only roles you hold, and the client can do only what those roles permit.
+
+Your browser returns to the client, which can now use the Mezmo MCP tools.
 
 ---
 
@@ -1166,6 +1178,12 @@ This forces the client to establish a fresh connection to the Mezmo MCP backend.
 - Verify the `Authorization` header is present and formatted as `Bearer <SERVICE KEY>`.
 - If using `npx mcp-remote`, prefer the environment variable approach to avoid splitting the header.
 - Regenerate your Service Key in Mezmo and try again if issues persist.
+
+### 4. Too many failed sign-in attempts
+
+If the **Sign in to Mezmo** page shows `Too many failed attempts. Please try again later.`, Mezmo has stopped accepting passwords or two-factor codes for your email on that page. The block starts after more than 30 failed passwords, or more than 30 failed two-factor codes, within 10 minutes. It lasts one hour, and the page refuses even the right password or code until it ends.
+
+- Wait an hour, and then sign in again.
 
 ---
 
